@@ -16,6 +16,7 @@ test("the workbench evidence assets are deployable", async ({ request }) => {
     "/projects/vrmac.svg",
     "/projects/motion-cues.png",
     "/projects/opencode-annotate.png",
+    "/projects/acode.svg",
     "/projects/stackjet.svg",
     "/blueprint/ink-field.png",
     "/projects/gallery/kaizen/session-overview.png",
@@ -23,6 +24,9 @@ test("the workbench evidence assets are deployable", async ({ request }) => {
     "/projects/gallery/vrmac/simulator-live.jpeg",
     "/projects/gallery/motion/current.png",
     "/projects/gallery/annotate/protocol.svg",
+    "/projects/gallery/acode/terminal.svg",
+    "/projects/gallery/acode/filesystem.svg",
+    "/projects/gallery/acode/runtime.svg",
     "/projects/gallery/stackjet/surface.svg",
   ];
 
@@ -42,7 +46,7 @@ test("scroll position selects the matching project evidence", async ({ page }) =
     ["#project-vrmac", "4", "VRMAC"],
     ["#project-motion-cues", "5", "MOTION CUES"],
     ["#project-opencode-annotate", "6", "OPENCODE ANNOTATE"],
-    ["#project-stackjet", "7", "STACKJET"],
+    ["#project-acode-beyond-android", "7", "ACODE"],
   ] as const;
 
   await page.waitForFunction(() => Array.from(document.images).every((image) => image.complete));

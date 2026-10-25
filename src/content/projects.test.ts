@@ -10,7 +10,7 @@ describe("project content", () => {
 
   it("keeps the approved flagship workspace sequence", () => {
     expect(featuredProjects).toHaveLength(6);
-    expect(featuredProjects.map((project) => project.slug)).toEqual(["kaizen-code", "snapshot", "vrmac", "motion-cues", "opencode-annotate", "stackjet"]);
+    expect(featuredProjects.map((project) => project.slug)).toEqual(["kaizen-code", "snapshot", "vrmac", "motion-cues", "opencode-annotate", "acode-beyond-android"]);
     expect(featuredProjects.map((project) => project.featuredOrder)).toEqual([1, 2, 3, 4, 5, 6]);
   });
 

@@ -136,7 +136,7 @@ export const projects: Project[] = [
   },
   {
     slug: "stackjet", index: "06", title: "Stackjet", shortTitle: "Stackjet", premise: "A remote file URL travels directly into cloud storage without using the person's device as a temporary warehouse.",
-    status: "Active build", maturity: "Google Drive upload workflow implemented", year: "2026", featuredOrder: 6,
+    status: "Active build", maturity: "Google Drive upload workflow implemented", year: "2026", featuredOrder: null,
     domains: ["WEB", "CLOUD", "TOOLING"], ownership: "Creator", visibility: "public", role: "Creator · full-stack product engineering",
     summary: "Stackjet evolves the original DriveUploader idea into a storage-operations platform. Its first live workflow authorizes Google Drive and orchestrates remote URL uploads with an inspectable event timeline.",
     challenge: "The normal download-then-upload flow wastes local storage, bandwidth, time, and battery—especially on a constrained device.",
@@ -154,7 +154,7 @@ export const projects: Project[] = [
   },
   {
     slug: "acode-beyond-android", index: "07", title: "Acode Beyond Android", shortTitle: "Acode", premise: "Platform contribution work carrying an Android-shaped mobile editor into iOS runtimes, filesystems, and terminals.",
-    status: "Contribution", maturity: "Substantial platform work; collaborative ownership", year: "2026", featuredOrder: null,
+    status: "Contribution", maturity: "Substantial platform work; collaborative ownership", year: "2026", featuredOrder: 6,
     domains: ["MOBILE", "NATIVE", "TOOLING"], ownership: "Contributor", visibility: "public", role: "Platform contribution · iOS runtime and terminal",
     summary: "I worked across Cordova, Objective-C, WebSockets, iSH, and ARM64 runtime boundaries to extend Acode's mobile development environment beyond Android.",
     challenge: "Filesystem paths, prepared plugin copies, terminal lifecycle, and executable runtimes all cross differently on iOS.",
@@ -163,6 +163,12 @@ export const projects: Project[] = [
     proof: ["Terminal WebSocket streaming and resize paths were implemented.", "Native file picking and sdcard-style routing were reconciled.", "Rootfs restoration and ARM64 runtime validation were integrated into the platform work."],
     lessons: "Platform contribution needs precise ownership language and evidence from the full runtime chain.",
     stack: ["Objective-C", "Cordova", "Bun", "WebSocket", "iSH", "ARM64"], links: [{ label: "Acode Foundation", href: "https://github.com/Acode-Foundation/Acode" }, { label: "My fork", href: "https://github.com/7HR4IZ3/Acode" }], module: "bridge",
+    media: { src: "/projects/acode.svg", alt: "Acode terminal streaming across the iOS runtime product capture", kind: "product-capture", width: 1200, height: 720, approved: true },
+    gallery: [
+      { src: "/projects/gallery/acode/terminal.svg", alt: "Acode terminal WebSocket streaming session capture", kind: "terminal-capture", width: 1200, height: 720, approved: true },
+      { src: "/projects/gallery/acode/filesystem.svg", alt: "Acode native filesystem routing across iOS and Android-style paths", kind: "architecture-capture", width: 1200, height: 720, approved: true },
+      { src: "/projects/gallery/acode/runtime.svg", alt: "Acode iSH rootfs and ARM64 runtime validation stack capture", kind: "architecture-capture", width: 1200, height: 720, approved: true },
+    ],
   },
   {
     slug: "checkaroundme", index: "08", title: "CheckAroundMe", shortTitle: "CheckAroundMe", premise: "A service-provider discovery platform developed as professional lead-engineering work.",
@@ -302,7 +308,7 @@ export const projects: Project[] = [
     decision: "Start mobile-first because developers increasingly browse code on phones, even if they edit on desktop.",
     proof: ["Monorepo with backend, mobile, web, and shared packages.", "Convex schema with users, repositories, files, snippets, bookmarks, and feed.", "Expo Router app with public and protected routes."],
     lessons: "Code discovery needs provenance and social context, not just search.",
-    stack: ["Expo", "Convex", "TypeScript", "Turborepo"], links: [{ label: "Source", href: "https://github.com/7HR4IZ3/oss-hub" }], module: "generic",
+    stack: ["Expo", "Convex", "TypeScript", "Turborepo"], links: [], module: "generic",
   },
   {
     slug: "video-creator", index: "19", title: "Video Creator", shortTitle: "Video Creator", premise: "An automated pipeline that turns an article into narration, assembled video, and multi-platform uploads.",
@@ -315,6 +321,18 @@ export const projects: Project[] = [
     proof: ["CLI and web interface for story browsing and video generation.", "Multi-platform uploader with OAuth proxy.", "Remotion rendering pipeline with AI scene boards."],
     lessons: "Automated content pipelines are fragile at every boundary: the value is in making each failure recoverable.",
     stack: ["Bun", "Remotion", "SvelteKit", "Express"], links: [], module: "generic",
+  },
+  {
+    slug: "transferly", index: "33", title: "Transferly", shortTitle: "Transferly", premise: "A web platform for local peer-to-peer file transfers between devices.",
+    status: "Lab", maturity: "Local working set", year: "2026", featuredOrder: null,
+    domains: ["WEB", "TOOLING"], ownership: "Creator", visibility: "public", role: "Creator · full-stack product engineering",
+    summary: "Transferly moves files directly between devices on the same network through the browser, avoiding remote storage as an intermediate stop.",
+    challenge: "Local transfers usually require matching apps on both ends, or route files through cloud storage even when the devices already share one network.",
+    intervention: "Built the platform around direct device connections: discovery and handshake handled by the web platform, transfer path kept between the two ends.",
+    decision: "Keep the bytes on the local path and let the platform broker only the connection.",
+    proof: ["Browser-based transfer between devices on one network.", "Handshake and peer discovery handled by the platform.", "Source published for review at the public repository."],
+    lessons: "A local network is enough infrastructure when the platform limits itself to brokering the handshake.",
+    stack: ["TypeScript", "Web"], links: [{ label: "Source", href: "https://github.com/7HR4IZ3/transferly" }], module: "generic",
   },
   {
     slug: "logscat", index: "20", title: "Logscat", shortTitle: "Logscat", premise: "A web UI to display Android logcat logs neatly without opening Android Studio.",
@@ -384,6 +402,25 @@ export const featuredProjects = projects.filter((project) => project.featuredOrd
 export const featuredProjectEvidence = featuredProjects.map((project) => {
   if (!project.media) throw new Error(`Featured project ${project.slug} is missing approved media.`);
   return { slug: project.slug, ...project.media };
+});
+
+// 1-bit broadcast sources: one real capture per featured project, taken by
+// actually running each project (terminal, dev server, CLI, or live host).
+// Kept separate from case-study media; mapped by featured order so channels
+// always pair with the project whose chapter they broadcast.
+const broadcastSources: Record<string, { src: string; alt: string; width: number; height: number }> = {
+  "kaizen-code": { src: "/projects/broadcast/kaizen-code.png", alt: "Kaizen Code web terminal session streaming a live shell prompt over the agent server", width: 520, height: 325 },
+  snapshot: { src: "/projects/broadcast/snapshot.png", alt: "Snapshot CLI transcript of workspace spawn, status, and diff against a live scratch repository", width: 1200, height: 750 },
+  vrmac: { src: "/projects/broadcast/vrmac.png", alt: "VRMac live signaling exchange with the running mac-host: hello, hello_ack, offer, ICE, answer", width: 1096, height: 685 },
+  "motion-cues": { src: "/projects/broadcast/motion-cues.png", alt: "Motion Cues overlay annotation running on a real Android device during UI motion", width: 720, height: 450 },
+  "opencode-annotate": { src: "/projects/broadcast/opencode-annotate.png", alt: "OpenCode annotate plugin activity panel open over the running annotate-test app", width: 1200, height: 500 },
+  "acode-beyond-android": { src: "/projects/broadcast/acode.png", alt: "Acode web runtime editor surface shown in the browser build", width: 1200, height: 500 },
+};
+
+export const broadcastEvidence = featuredProjects.map((project) => {
+  const source = broadcastSources[project.slug];
+  if (!source) throw new Error(`Featured project ${project.slug} is missing broadcast evidence.`);
+  return { slug: project.slug, ...source };
 });
 export const workProjects = projects.filter((project) => !["Early build", "Lab"].includes(project.status));
 export const labProjects = projects.filter((project) => ["Early build", "Lab"].includes(project.status));

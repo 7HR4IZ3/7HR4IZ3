@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+  <defs><pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="#111" stroke-opacity=".08"/></pattern></defs>
+  <rect width="1200" height="720" fill="#f7f1e1"/><rect width="1200" height="720" fill="url(#grid)"/>
+  <rect x="122" y="64" width="956" height="592" fill="#111"/><rect x="114" y="56" width="956" height="592" fill="#161613" stroke="#111" stroke-width="3"/>
+  <circle cx="146" cy="88" r="9" fill="#ff5b3d" stroke="#111" stroke-width="3"/><circle cx="174" cy="88" r="9" fill="#ffb19f" stroke="#111" stroke-width="3"/><circle cx="202" cy="88" r="9" fill="#8fe18a" stroke="#111" stroke-width="3"/>
+  <text x="994" y="94" fill="#f7f1e1" text-anchor="end" font-family="ui-monospace,monospace" font-size="16" font-weight="700">acode · iSH terminal</text>
+  <g font-family="ui-monospace,monospace" font-size="20" fill="#f7f1e1">
+    <text x="150" y="158" fill="#8fe18a">rootfs restored · arm64 validated</text>
+    <text x="150" y="216"><tspan fill="#ff5b3d">$</tspan> uname -m</text>
+    <text x="150" y="258">aarch64</text>
+    <text x="150" y="316"><tspan fill="#ff5b3d">$</tspan> node -v</text>
+    <text x="150" y="358">v22.11.0</text>
+    <text x="150" y="416"><tspan fill="#ff5b3d">$</tspan> acode --terminal attach</text>
+    <text x="150" y="458" fill="#ffb19f">ws://127.0.0.1/session · resize ok</text>
+    <text x="150" y="516"><tspan fill="#ff5b3d">$</tspan> git status</text>
+    <text x="150" y="558">working tree clean · toolchain ready</text>
+    <text x="150" y="616"><tspan fill="#ff5b3d">$</tspan> <tspan fill="#8fe18a">▌</tspan></text>
+  </g>
+  <g transform="translate(240 640)"><rect x="6" y="6" width="196" height="46" fill="#111"/><rect width="196" height="46" fill="#8fe18a" stroke="#111" stroke-width="3"/><text x="98" y="35" text-anchor="middle" fill="#111" font-family="Arial,sans-serif" font-size="15" font-weight="700">WS CONNECTED</text></g>
+  <g transform="translate(760 640)"><rect x="6" y="6" width="196" height="46" fill="#111"/><rect width="196" height="46" fill="#ffb19f" stroke="#111" stroke-width="3"/><text x="98" y="35" text-anchor="middle" fill="#111" font-family="Arial,sans-serif" font-size="15" font-weight="700">RESIZE OK</text></g>
+</svg>
