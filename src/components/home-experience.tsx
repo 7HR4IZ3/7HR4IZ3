@@ -32,8 +32,7 @@ export function HomeExperience() {
             </div>
           </div>
           <div className="frontpage-hero__coordinates" aria-hidden="true">
-            <span>Six systems</span>
-            <span>One connected practice</span>
+            <span>Six systems · one connected practice</span>
           </div>
         </section>
 
