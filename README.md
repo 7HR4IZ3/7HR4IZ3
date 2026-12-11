@@ -9,55 +9,48 @@
 
 # Hi, I'm Thraize 👋
 
-**Full Stack Engineer · Mobile systems, AI developer tools, native products, and cross-platform infrastructure**
+**Full Stack Engineer · mobile systems, AI developer tools, native products, cross-platform infrastructure**
 
-I’m Alhassan Abdulazeez, a systems-minded product engineer in Nigeria. I build software for ideas that do not fit a template—especially products that need browsers, native runtimes, agents, devices, and cloud services to behave like one coherent system.
+I'm Alhassan Abdulazeez, a product engineer based in Nigeria. I build software that crosses platform boundaries: products where browsers, native runtimes, agents, devices, and cloud services have to behave like one system.
 
-> “Don’t comment bad code—rewrite it.”
+> “Don't comment bad code—rewrite it.”
 
-## What I’m building
+<p>
+  <a href="https://thraize.vercel.app"><img alt="Portfolio" src="https://img.shields.io/badge/Portfolio-thraize.vercel.app-111111?style=flat-square&logo=vercel&logoColor=white" /></a>
+  <a href="https://www.linkedin.com/in/alhassan-abdulazeez-ab5a2827a/"><img alt="LinkedIn" src="https://img.shields.io/badge/LinkedIn-Alhassan%20Abdulazeez-0A66C2?style=flat-square&logo=linkedin&logoColor=white" /></a>
+  <a href="https://x.com/iamthraize"><img alt="X" src="https://img.shields.io/badge/X-@iamthraize-000000?style=flat-square&logo=x&logoColor=white" /></a>
+  <a href="mailto:gamerxville@gmail.com"><img alt="Email" src="https://img.shields.io/badge/Email-gamerxville%40gmail.com-EA4335?style=flat-square&logo=gmail&logoColor=white" /></a>
+</p>
 
-- **Kaizen Code** — a mobile workspace for project-aware coding agents, native runtimes, terminal sessions, permission controls, diffs, and external file handoff.
-- **[Snapshot](https://github.com/7HR4IZ3/snapshot)** — controlled parallel AI workspaces with review, deterministic merges, and recovery workflows.
-- **VRMac** — a Mac display transported into a world-anchored Android VR, passthrough, and AR environment.
-- **[Motion Cues](https://github.com/7HR4IZ3/VehicleMotionCues)** — a native Android sensor overlay designed to remain useful above other applications without blocking them.
-- **[OpenCode Annotate](https://github.com/7HR4IZ3/opencode-annotate)** — browser feedback routed with its original visual context into the coding-agent session that owns it.
-- **[Stackjet](https://github.com/7HR4IZ3/google-drive-uploader)** — remote files streamed directly into cloud storage without using the user’s device as a temporary warehouse.
+## What I'm building
 
-My earlier open-source work includes [Acode](https://github.com/7HR4IZ3/Acode), [WSGIC](https://github.com/7HR4IZ3/wsgic), [Py Bridge](https://github.com/7HR4IZ3/py_bridge), [JS Bridge](https://github.com/7HR4IZ3/js_bridge), [Sqlite DB](https://github.com/7HR4IZ3/Sqlite-DB), and [VvvebJS Plus](https://github.com/7HR4IZ3/vvvebjs-plus).
+| Project | What it does | Links |
+| --- | --- | --- |
+| **Kaizen Code** | Mobile workspace for project-aware coding agents: native runtimes, terminal sessions, permission controls, diffs, and file handoff. | [Case study](https://thraize.vercel.app/work/kaizen-code) |
+| **MACLand** | A spatial OS for phones in Cardboard-style VR viewers. The Mac host streams each app's accessibility tree, and the phone rebuilds every window as native spatial UI instead of mirroring pixels. | [Code](https://github.com/7HR4IZ3/macland) |
+| **Snapshot** | Parallel AI workspaces against one codebase, with review, deterministic merges, and recovery. | [Case study](https://thraize.vercel.app/work/snapshot) · [Code](https://github.com/7HR4IZ3/snapshot) |
+| **Nori & Yume** | Kotlin Multiplatform apps for Android and iOS with one shared Compose UI. Nori is a multi-source manga reader with a single shelf; Yume is an anime app with an HLS player, picture-in-picture, and on-device subtitle translation. | [Nori](https://github.com/7HR4IZ3/nori) · [Yume](https://github.com/7HR4IZ3/Yume) |
+| **OpenCode Annotate** | Sends browser UI feedback, with its visual context, straight into the coding-agent session that owns it. | [Case study](https://thraize.vercel.app/work/opencode-annotate) · [Code](https://github.com/7HR4IZ3/opencode-annotate) |
+
+**More projects:** [VRMac](https://thraize.vercel.app/work/vrmac) · [Transferly](https://transferly-khaki.vercel.app) · [Whot Arena](https://naija-whot-arena.vercel.app) · [Motion Cues](https://thraize.vercel.app/work/motion-cues) · [Stackjet](https://thraize.vercel.app/work/stackjet) · [OpenHub](https://openhub-mocha.vercel.app) · [MovieLand](https://movieland-beta.vercel.app) · [dlm](https://github.com/7HR4IZ3/dlm) · [Anti-Chess](https://anti-chess-xi.vercel.app)
+
+**Earlier open source:** [Acode](https://github.com/7HR4IZ3/Acode) · [WSGIC](https://github.com/7HR4IZ3/wsgic) · [Py Bridge](https://github.com/7HR4IZ3/py_bridge) · [JS Bridge](https://github.com/7HR4IZ3/js_bridge) · [Sqlite DB](https://github.com/7HR4IZ3/Sqlite-DB) · [VvvebJS Plus](https://github.com/7HR4IZ3/vvvebjs-plus)
+
+## Tools I work with
+
+<p>
+  <img alt="TypeScript, React, Next.js, Three.js, Bun, Kotlin, Android Studio, Swift, Python, C++, Linux, Vercel" src="https://skillicons.dev/icons?i=ts,react,nextjs,threejs,bun,kotlin,androidstudio,swift,py,cpp,linux,vercel" />
+</p>
 
 ## Experience
 
-- Lead Engineer at **CheckAroundMe**
-- Software Engineer at **Lunary.ai**
-- Top Rated freelancer on **Upwork**
-- Engineering student at the **University of Benin**
+- **Lead Engineer** at CheckAroundMe
+- **Software Engineer** at Lunary.ai
+- **Top Rated freelancer** on [Upwork](https://www.upwork.com/freelancers/~010061f167a6d96ef2)
+- **Engineering student** at the University of Benin
 
-## This repository
+I'm available for products that need careful engineering across platform boundaries.
 
-This profile repository also contains the source for **[THRAIZE — The Agent Workbench](https://thraize.vercel.app)**, my procedural 3D portfolio. The workbench turns each flagship project into an isolated visual workspace while the semantic interface documents ownership, architecture, difficult decisions, and current proof.
+---
 
-```bash
-bun install
-bun run dev
-```
-
-Release checks:
-
-```bash
-bun run lint
-bun run typecheck
-bun test
-bun run build
-bun run test:e2e
-```
-
-The site uses Next.js App Router, TypeScript, React Three Fiber, Drei, Three.js, Motion, handcrafted CSS, and the Recursive variable typeface.
-
-## Connect
-
-- [LinkedIn](https://www.linkedin.com/in/alhassan-abdulazeez-ab5a2827a/)
-- [X / Twitter](https://x.com/iamthraize)
-- [Email](mailto:gamerxville@gmail.com)
-
-I’m available for products that need careful engineering across platform boundaries.
+<sub>This repository also holds the source for my portfolio, <a href="https://thraize.vercel.app">THRAIZE — The Agent Workbench</a>. Setup and release checks are in <a href="docs/PORTFOLIO.md">docs/PORTFOLIO.md</a>.</sub>
