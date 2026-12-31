@@ -1,25 +1,27 @@
 import type { Metadata } from "next";
-import { PageShell } from "@/components/page-shell";
-import { ProjectRow } from "@/components/project-row";
-import { projects } from "@/content/projects";
+import Link from "next/link";
+import { ProjectIndex } from "@/components/project-index";
+import { labProjects } from "@/content/projects";
 
-export const metadata: Metadata = { title: "Lab", description: "Early products and local experiments from Thraize, labeled by verified maturity." };
+export const metadata: Metadata = { title: "Lab", description: "Early products and experiments from Thraize, labelled by how far they got." };
 
 export default function LabPage() {
   return (
-    <PageShell>
-      <header className="index-intro index-intro--lab">
-        <div><span>LAB / ALL PROJECTS</span><span>{String(projects.length).padStart(2, "0")} RECORDS</span></div>
-        <h1>Work before the launch story.</h1>
-        <p>Experiments belong in a portfolio when their boundaries are honest. These records show the idea, current implementation, and maturity without exposing private source or inventing outcomes.</p>
+    <main id="main-content" className="page" tabIndex={-1}>
+      <header className="page__intro">
+        <h1>The lab</h1>
+        <p>Early products and experiments, labelled by how far they got. Some of them turn into real things.</p>
       </header>
-      <section className="project-index" aria-label="All projects">
-        {projects.map((project) => <ProjectRow project={project} key={project.slug} />)}
+      <i className="shelf" data-ledge="shelf" aria-hidden="true" />
+      <ProjectIndex title="Still early" id="early" items={labProjects} />
+      <section className="story" aria-labelledby="studies">
+        <h2 id="studies">Studies</h2>
+        <div><p><Link href="/showcase/ink-blueprint">The ink study</Link> is an earlier way of drawing six of these projects on one sheet of paper.</p></div>
       </section>
-      <aside className="lab-policy" aria-labelledby="lab-policy-title">
-        <h2 id="lab-policy-title">Disclosure rule</h2>
-        <p>Private work receives a limited description, no source link, no customer data, and no implementation detail that has not been approved for public use.</p>
-      </aside>
-    </PageShell>
+      <section className="story" aria-labelledby="private">
+        <h2 id="private">What stays private</h2>
+        <div><p>Private work gets a short description and no link to its code. Customer data and unreleased details never appear here.</p></div>
+      </section>
+    </main>
   );
 }

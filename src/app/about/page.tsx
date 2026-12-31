@@ -1,60 +1,64 @@
 import type { Metadata } from "next";
-import { PageShell } from "@/components/page-shell";
 import { capabilities, education, experience } from "@/content/experience";
 import { contactHref, siteConfig } from "@/content/site";
 
 export const metadata: Metadata = { title: "About", description: `About ${siteConfig.name}, the full-stack engineer behind ${siteConfig.alias}.` };
 
 const principles = [
-  ["01", "Begin with the real problem", "I trace the actual workflow and constraint before choosing a framework or polishing the visible symptom."],
-  ["02", "Think across the complete product", "Interfaces, data, permissions, runtime behavior, deployment, and support are parts of one experience."],
-  ["03", "Communicate the trade-off", "A decision is more useful when the cost, alternative, and stage of the product are explicit."],
-  ["04", "Build for change", "Clear contracts and recoverable workflows matter more than architecture designed to look impressive."],
-  ["05", "Take ownership", "I stay with the awkward middle: integration, debugging, release, documentation, and maintenance."],
+  ["Begin with the real problem", "I follow how people actually do the thing before I choose a framework or polish what’s on the surface."],
+  ["Think about the whole product", "Screens, data, permissions, deployment and support are all one experience to the person using it."],
+  ["Say what it costs", "A decision is more useful when everyone can see the trade and the other option."],
+  ["Build for change", "Clear contracts and an easy way back matter more than architecture that looks impressive."],
+  ["Stay for the awkward middle", "Integration, debugging, release, documentation and maintenance are part of the work."],
 ] as const;
 
 export default function AboutPage() {
   return (
-    <PageShell>
-      <header className="about-intro">
-        <div><span>{siteConfig.alias}</span><span>{siteConfig.handle}</span></div>
+    <main id="main-content" className="page" tabIndex={-1}>
+      <header className="page__intro">
         <h1>{siteConfig.name}</h1>
-        <p>Full-stack engineer based in Nigeria, building AI-powered developer tools, production web applications, native products, and ambitious software systems.</p>
+        <p>I’m a full-stack engineer in Nigeria. I build AI developer tools, web products, native apps and the odd thing that doesn’t fit a category. Online I go by Thraize.</p>
       </header>
-      <section className="about-statement" aria-labelledby="about-statement-title">
-        <h2 id="about-statement-title">I work in both directions.</h2>
+      <i className="shelf" data-ledge="shelf" aria-hidden="true" />
+      <section className="story" aria-labelledby="both-ways">
+        <h2 id="both-ways">I work in both directions</h2>
         <div>
-          <p>Downward into runtimes, native bridges, protocols, databases, background jobs, and build systems.</p>
-          <p>Upward into interface decisions, product language, reliability, and the moment a person decides whether a tool makes sense.</p>
-          <p>I currently lead engineering at CheckAroundMe, previously worked with Lunary.ai, and work with clients as a Top Rated freelancer on Upwork.</p>
+          <p>Down into runtimes, native bridges, protocols, databases and build systems.</p>
+          <p>Up into interfaces, wording, reliability and the moment someone decides whether a tool makes sense.</p>
         </div>
       </section>
-      <section className="capabilities" aria-labelledby="capabilities-title">
-        <div className="section-heading"><h2 id="capabilities-title">What I do</h2><span>04</span></div>
-        {capabilities.map(([title, copy], index) => <article key={title}><span>{String(index + 1).padStart(2, "0")}</span><h3>{title}</h3><p>{copy}</p></article>)}
+      <section className="story" aria-labelledby="do">
+        <h2 id="do">What I do</h2>
+        <ul>{capabilities.map(([title, copy]) => <li key={title}><h3>{title}</h3>{copy}</li>)}</ul>
       </section>
-      <section className="about-experience" id="experience" aria-labelledby="about-experience-title">
-        <div className="section-heading"><h2 id="about-experience-title">Experience</h2><span>{String(experience.length).padStart(2, "0")}</span></div>
-        {experience.map((item) => (
-          <article key={item.organization}>
-            <div><h3>{item.organization}</h3><p>{item.role}</p><time>{item.period}</time></div>
-            <div><p>{item.summary}</p><ul>{item.proof.map((proof) => <li key={proof}>{proof}</li>)}</ul></div>
+      <section id="experience" aria-labelledby="where">
+        <h2 id="where">Where I’ve worked</h2>
+        <div className="jobs">
+          {experience.map((item) => (
+            <article key={item.organization}>
+              <div><h3>{item.organization}</h3><p>{item.role}</p><p>{item.period.replace(" — ", " to ")}</p></div>
+              <p>{item.summary}</p>
+            </article>
+          ))}
+          <article>
+            <div><h3>{education.institution}</h3><p>{education.programme}, {education.level.toLowerCase()}</p></div>
+            <p>{education.field}. {education.summary}</p>
           </article>
-        ))}
+        </div>
       </section>
-      <section className="principles" aria-labelledby="principles-title">
-        <div className="section-heading"><h2 id="principles-title">How I work</h2><span>05</span></div>
-        {principles.map(([index, title, copy]) => <article key={index}><span>{index}</span><h3>{title}</h3><p>{copy}</p></article>)}
+      <section className="story" aria-labelledby="how">
+        <h2 id="how">How I work</h2>
+        <ul>{principles.map(([title, copy]) => <li key={title}><h3>{title}</h3>{copy}</li>)}</ul>
       </section>
-      <section className="education" aria-labelledby="education-title">
-        <div><span>EDUCATION</span><h2 id="education-title">{education.institution}</h2></div>
-        <div><strong>{education.programme}</strong><p>{education.field} · {education.level}</p><p>{education.summary}</p></div>
+      <section id="contact" aria-labelledby="talk">
+        <h2 id="talk">Let’s build something useful.</h2>
+        <p className="contact__text">{siteConfig.availability}</p>
+        <div className="contact__links">
+          <a className="button" href={contactHref}>{siteConfig.contact.email}</a>
+          <a className="button button--plain" href={siteConfig.contact.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>
+          <a className="button button--plain" href={siteConfig.contact.github} target="_blank" rel="noreferrer">GitHub</a>
+        </div>
       </section>
-      <section className="contact-block" id="contact" aria-labelledby="contact-title">
-        <h2 id="contact-title">Let’s build something useful.</h2>
-        <p>{siteConfig.availability}</p>
-        <div><a href={contactHref}>{siteConfig.contact.email}</a><a href={siteConfig.contact.github} target="_blank" rel="noreferrer">GitHub ↗</a><a href={siteConfig.contact.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a></div>
-      </section>
-    </PageShell>
+    </main>
   );
 }

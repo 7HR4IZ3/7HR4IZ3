@@ -5,7 +5,7 @@ const CONTACT_EMAIL = "iamthraize@gmail.com";
 /** Shared frame for the policies of apps that have no network access, ads or accounts. */
 export function PolicyShell({ name, effective, children }: { name: string; effective: string; children: ReactNode }) {
   return (
-    <main className="privacy-page">
+    <main className="legacy privacy-page">
       <article className="privacy-policy">
         <header className="privacy-policy__header">
           <p>Privacy policy</p>

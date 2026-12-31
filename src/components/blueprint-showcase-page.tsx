@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { InkBlueprint } from "@/components/ink-blueprint";
-import { PageShell } from "@/components/page-shell";
-import { featuredProjects } from "@/content/projects";
+import { inkStudy } from "@/content/projects";
 
 const method = [
   {
@@ -20,7 +19,7 @@ const method = [
 
 export function BlueprintShowcasePage() {
   return (
-    <PageShell>
+    <main id="main-content" className="legacy" tabIndex={-1}>
       <article className="blueprint-showcase">
         <header className="blueprint-showcase__hero">
           <div className="blueprint-showcase__hero-meta">
@@ -33,7 +32,7 @@ export function BlueprintShowcasePage() {
             <p className="blueprint-showcase__hero-lede">A full evidence atlas for software that crosses boundaries. Six real builds, drawn together without flattening the difference between them.</p>
             <nav aria-label="Blueprint showcase navigation">
               <a href="#field">Enter the field <span aria-hidden="true">↓</span></a>
-              <Link href="/">Back to Signal Cartography <span aria-hidden="true">↗</span></Link>
+              <Link href="/">Back to the site <span aria-hidden="true">↗</span></Link>
             </nav>
           </div>
           <div className="blueprint-showcase__hero-count" aria-label="Showcase contents">
@@ -82,7 +81,7 @@ export function BlueprintShowcasePage() {
             <p>Start with the image, then inspect the claim. The register keeps contribution, maturity, and current proof visible at a glance.</p>
           </div>
           <ol>
-            {featuredProjects.map((project) => (
+            {inkStudy.map((project) => (
               <li key={project.slug}>
                 <Link href={`/work/${project.slug}`}>
                   <span>{project.index}</span>
@@ -114,6 +113,6 @@ export function BlueprintShowcasePage() {
           </div>
         </footer>
       </article>
-    </PageShell>
+    </main>
   );
 }

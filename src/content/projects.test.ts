@@ -1,5 +1,7 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { featuredProjectEvidence, featuredProjects, projects } from "@/content/projects";
+import { featuredProjects, projects } from "@/content/projects";
 
 describe("project content", () => {
   it("uses unique, URL-safe slugs", () => {
@@ -8,32 +10,27 @@ describe("project content", () => {
     for (const slug of slugs) expect(slug).toMatch(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   });
 
-  it("keeps the approved flagship workspace sequence", () => {
-    expect(featuredProjects).toHaveLength(6);
-    expect(featuredProjects.map((project) => project.slug)).toEqual(["kaizen-code", "snapshot", "vrmac", "motion-cues", "opencode-annotate", "acode-beyond-android"]);
-    expect(featuredProjects.map((project) => project.featuredOrder)).toEqual([1, 2, 3, 4, 5, 6]);
+  it("puts the newest and best work first", () => {
+    expect(featuredProjects.map((project) => project.slug)).toEqual(["macland", "kaizen-code", "hoot", "openhub", "transferly", "motion-cues", "whot-arena"]);
+    expect(featuredProjects.map((project) => project.featuredOrder)).toEqual([1, 2, 3, 4, 5, 6, 7]);
   });
 
-  it("assigns one approved evidence capture to every flagship", () => {
-    expect(featuredProjectEvidence).toHaveLength(6);
-    expect(featuredProjectEvidence.map((media) => media.slug)).toEqual(featuredProjects.map((project) => project.slug));
-    for (const media of featuredProjectEvidence) {
+  it("only shows pictures that exist, with their real shape and a description", async () => {
+    const seen = projects.flatMap((project) => [project.media, ...(project.gallery ?? [])]).filter((media) => !!media);
+    expect(seen.length).toBeGreaterThan(20);
+    for (const media of seen) {
       expect(media.approved).toBe(true);
-      expect(media.src).toMatch(/^\/projects\/[a-z0-9-]+\.(?:png|svg)$/);
+      expect(existsSync(join(process.cwd(), "public", media.src)), media.src).toBe(true);
       expect(media.alt.length).toBeGreaterThan(20);
       expect(media.width).toBeGreaterThan(0);
       expect(media.height).toBeGreaterThan(0);
     }
   });
 
-  it("keeps a multi-angle evidence set for every flagship", () => {
-    for (const project of featuredProjects) {
-      expect(project.gallery?.length ?? 0).toBeGreaterThanOrEqual(3);
-      for (const media of project.gallery ?? []) {
-        expect(media.approved).toBe(true);
-        expect(media.src).toMatch(/^\/projects\/.*\.(?:png|jpe?g|svg)$/);
-        expect(media.alt.length).toBeGreaterThan(20);
-      }
+  it("gives every project one plain line and no code link when the code is private", () => {
+    for (const project of projects) {
+      expect(project.line.length).toBeGreaterThan(8);
+      if (project.privateCode) expect(project.links.some((link) => link.href.includes("github.com"))).toBe(false);
     }
   });
 

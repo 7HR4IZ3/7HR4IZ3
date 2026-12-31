@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, type PointerEvent } from "react";
-import { featuredProjectEvidence, featuredProjects } from "@/content/projects";
+import { inkStudy } from "@/content/projects";
 
 export function InkBlueprint() {
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -31,8 +31,8 @@ export function InkBlueprint() {
         <strong>Common ground</strong>
         <small>where incompatible systems become useful</small>
       </div>
-      {featuredProjectEvidence.map((media, index) => {
-        const project = featuredProjects[index];
+      {inkStudy.map((project, index) => {
+        const { media } = project;
         if (!project) return null;
         return (
           <figure className={`blueprint-plate blueprint-plate--${index + 1}`} key={media.src}>

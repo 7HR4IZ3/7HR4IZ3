@@ -1,5 +1,4 @@
-import { HomeExperience } from "@/components/home-experience";
-import { SiteHeader } from "@/components/site-header";
+import { HomePage } from "@/components/home-page";
 import { siteConfig } from "@/content/site";
 
 export default function Home() {
@@ -28,9 +27,7 @@ export default function Home() {
 
   return (
     <>
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <SiteHeader />
-      <HomeExperience />
+      <HomePage />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </>
   );

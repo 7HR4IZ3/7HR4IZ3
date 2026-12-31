@@ -1,30 +1,23 @@
 import type { Metadata } from "next";
-import { PageShell } from "@/components/page-shell";
-import { ProjectRow } from "@/components/project-row";
-import { featuredProjects, labProjects, workProjects } from "@/content/projects";
+import { ProjectIndex } from "@/components/project-index";
+import { featuredProjects, projects } from "@/content/projects";
 
-export const metadata: Metadata = { title: "Work", description: "Products, platform work, and experiments built by Thraize." };
+export const metadata: Metadata = { title: "Work", description: "Products, tools and experiments built by Thraize." };
 
 export default function WorkPage() {
+  const rest = projects.filter((project) => project.featuredOrder === null);
+  const recent = rest.filter((project) => project.year === "2026");
+  const earlier = rest.filter((project) => project.year !== "2026");
   return (
-    <PageShell>
-      <header className="index-intro">
-        <div><span>WORK / REPOSITORY LEDGER</span><span>{String(workProjects.length + labProjects.length).padStart(2, "0")} RECORDS</span></div>
-        <h1>Interesting products. Explicit evidence.</h1>
-        <p>Each build record explains the real problem, ownership boundary, difficult decision, architecture, and what currently works.</p>
+    <main id="main-content" className="page" tabIndex={-1}>
+      <header className="page__intro">
+        <h1>Everything I’ve built</h1>
+        <p>{projects.length} projects, newest and best first. Each one says what it is, what was hard about it and how far along it is.</p>
       </header>
-      <section className="project-index" aria-labelledby="flagship-title">
-        <div className="section-heading"><h2 id="flagship-title">Flagship workspaces</h2><span>{String(featuredProjects.length).padStart(2, "0")}</span></div>
-        {featuredProjects.map((project) => <ProjectRow project={project} key={project.slug} />)}
-      </section>
-      <section className="project-index project-index--secondary" aria-labelledby="platform-title">
-        <div className="section-heading"><h2 id="platform-title">Platform and professional work</h2><span>{String(workProjects.length - featuredProjects.length).padStart(2, "0")}</span></div>
-        {workProjects.filter((project) => project.featuredOrder === null).map((project) => <ProjectRow project={project} key={project.slug} />)}
-      </section>
-      <section className="project-index project-index--secondary" aria-labelledby="branches-title">
-        <div className="section-heading"><h2 id="branches-title">Unmerged branches</h2><span>{String(labProjects.length).padStart(2, "0")}</span></div>
-        {labProjects.map((project) => <ProjectRow project={project} key={project.slug} />)}
-      </section>
-    </PageShell>
+      <i className="shelf" data-ledge="shelf" aria-hidden="true" />
+      <ProjectIndex title="Start here" id="best" items={featuredProjects} />
+      <ProjectIndex title="Also from 2026" id="recent" items={recent} />
+      <ProjectIndex title="Earlier work" id="earlier" items={earlier} />
+    </main>
   );
 }
