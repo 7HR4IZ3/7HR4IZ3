@@ -102,6 +102,8 @@ export class Stage {
   built = true;
   building = false;
   rush = 1;
+  /** Someone pressed Skip: whatever is on its way lands now. */
+  hurry = false;
   sceneReady: Promise<boolean>;
 
   constructor(private root: { world: HTMLElement; tilt: HTMLElement; slab: HTMLElement; sheet: HTMLElement; layer: HTMLElement; wall: HTMLCanvasElement; crew: HTMLCanvasElement }) {
@@ -338,7 +340,7 @@ export class Stage {
       if (open) {
         const left = ledge.x0 < 0 && (ledge.x1 <= this.width || Math.random() < 0.5);
         agent.x = left ? -50 : this.width + 50; agent.y = ledge.y;
-        void this.run(agent, [{ do: "walk", x: this.spot(ledge, agent) }]);
+        void this.run(agent, [{ do: "walk", x: this.spot(ledge, agent), speed: this.unit * 3.4 }]);
       } else {
         agent.x = between(ledge.x0 + 12, ledge.x1 - 12); agent.y = Math.min(this.top - 30, ledge.y - 60);
         void this.run(agent, [{ do: "climb", x: agent.x, y: ledge.y }]);
@@ -383,6 +385,7 @@ export class Stage {
         if (land) { agent.y = land.y; agent.ledge = land; agent.air = false; }
         continue;
       }
+      if (this.hurry && agent.busy && !agent.rope) agent.steps = agent.steps.filter((one) => one.do === "call");
       const step = agent.steps[0];
       if (!step) {
         if (agent.done) { const { done } = agent; agent.done = null; done(); }
@@ -407,7 +410,7 @@ export class Stage {
         if (Math.abs(away) <= speed * left + 0.5) { agent.x = step.x; agent.steps.shift(); if (!agent.steps.length) this.show(agent, "idle"); continue; }
         agent.flip = away < 0;
         this.show(agent, anim);
-        agent.at += left * (hurry - 1);
+        agent.at += left * (speed / ((move.stride ?? 0.9) * this.unit * (move.fps / move.n)) - 1);
         agent.x += Math.sign(away) * speed * left;
         continue;
       }
@@ -489,7 +492,7 @@ export class Stage {
   async deliver(els: HTMLElement[]) {
     const seen = els.filter((el) => el.isConnected);
     if (!seen.length) return;
-    if (!this.crew || this.calm || this.mode === "held") return this.land(seen);
+    if (!this.crew || this.calm || this.hurry || this.mode === "held") return this.land(seen);
     const kind = seen[0].dataset.part;
     const cargo = this.lifted(seen);
     const { rect } = cargo;
@@ -866,7 +869,7 @@ export class Stage {
     if (document.hidden) return;
     this.applyLight();
     for (const tween of [...this.tweens]) {
-      tween.t += dt * (this.building ? this.rush : 1);
+      tween.t += this.hurry ? tween.for : dt * (this.building ? this.rush : 1);
       const k = Math.min(1, tween.t / tween.for);
       tween.step(k);
       if (k >= 1) { this.tweens.delete(tween); tween.end(); }

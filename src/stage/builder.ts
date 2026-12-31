@@ -29,16 +29,17 @@ export function paintCode(into: HTMLElement, code: string) {
 }
 
 export const partsIn = (block: Element) => (block.matches("[data-part]") ? [block as HTMLElement] : [...block.querySelectorAll<HTMLElement>("[data-part]")]);
-/** A headline goes up a line at a time, wherever the lines happen to break. */
+/** A headline comes down a line at a time, the lowest line first, so that no line has to pass another. */
 function loads(block: Element): HTMLElement[][] {
   const out: HTMLElement[][] = [];
   const lines = new Map<number, HTMLElement[]>();
+  const words: HTMLElement[][] = [];
   for (const part of partsIn(block)) {
     if (part.dataset.word === undefined) { out.push([part]); continue; }
     const line = lines.get(part.offsetTop);
-    if (line) line.push(part); else { const made = [part]; lines.set(part.offsetTop, made); out.push(made); }
+    if (line) line.push(part); else { const made = [part]; lines.set(part.offsetTop, made); words.push(made); }
   }
-  return out;
+  return [...words.reverse(), ...out];
 }
 /** Where a block is on screen. Its own box can be empty when a grid lays out its parts. */
 export function boxOf(block: Element) {
@@ -67,8 +68,8 @@ export class Builder {
     document.querySelectorAll(".cargo").forEach((el) => el.remove());
     document.documentElement.classList.remove("building");
   }
-  skip() { this.skipping = true; this.stage.rush = 1; }
-  stop() { this.stopped = true; }
+  skip() { this.skipping = true; this.stage.rush = 1; if (!this.stage.built) this.stage.hurry = true; }
+  stop() { this.stopped = true; this.stage.hurry = false; }
 
   private async type(piece: Piece, fast: boolean) {
     const { pre, scroll } = this.desk;
@@ -141,6 +142,7 @@ export class Builder {
       this.onProgress(index + 1, pieces.length);
     }
     await Promise.all(running);
+    stage.hurry = false;
     if (this.stopped) return;
     stage.building = false; stage.built = true; stage.rush = 1;
     if (!this.skipping) stage.cheer();
