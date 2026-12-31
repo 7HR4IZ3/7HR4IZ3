@@ -245,13 +245,14 @@ button { font: inherit; }
 /* Chapters from "experience" on return to the shared paper theme (bone, putty,
    orange contact) — the broadcast world stays light end to end. */
 
-/* Atlas poster: the static evidence-first fallback. */
-.atlas-poster { position: absolute; inset: 0; overflow: hidden; background: #10100e; }
+/* Atlas poster: the static evidence-first fallback. It sits behind the same ink
+   text as the live device, so it stays transparent over the stage's bone paper. */
+.atlas-poster { position: absolute; inset: 0; overflow: hidden; }
 .atlas-poster__line { position: absolute; height: 1px; transform-origin: left center; background: rgba(138, 140, 112, .5); }
 .atlas-poster__line--one { top: 33%; left: 40%; width: 40%; transform: rotate(16deg); }
 .atlas-poster__line--two { top: 60%; left: 28%; width: 46%; transform: rotate(-14deg); }
 .atlas-poster__line--three { top: 22%; left: 62%; width: 24%; transform: rotate(78deg); }
-.atlas-poster__node { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: rgba(217, 210, 196, .7); transform: translate(-50%, -50%); }
+.atlas-poster__node { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: rgba(20, 17, 12, .5); transform: translate(-50%, -50%); }
 .atlas-poster__node--a { top: 33%; left: 40%; }
 .atlas-poster__node--b { top: 45%; left: 79%; }
 .atlas-poster__node--c { top: 61%; left: 27%; }
@@ -259,8 +260,8 @@ button { font: inherit; }
 .atlas-poster__plate { position: absolute; top: 16%; right: max(var(--page-pad), 7vw); width: min(30vw, 350px); height: min(52vh, 430px); margin: 0; border: 5px solid #25251f; background: #0c0c0a center / contain no-repeat; box-shadow: 10px 10px 0 rgba(0, 0, 0, .3); transform: rotate(-2.5deg); }
 .atlas-poster__plate figcaption { position: absolute; left: 0; right: 0; bottom: 0; padding: 7px 10px; color: #a9a491; background: rgba(12, 12, 10, .88); border-top: 1px solid rgba(232, 226, 214, .1); font-size: 8px; letter-spacing: .13em; text-transform: uppercase; }
 .atlas-poster__sat { position: absolute; display: block; width: min(15vw, 170px); height: min(22vh, 190px); border: 4px solid #23231d; background: #0b0b09 center / contain no-repeat; box-shadow: 6px 7px 0 rgba(0, 0, 0, .26); }
-.atlas-poster__sat--a { bottom: 17%; left: max(var(--page-pad), 5vw); transform: rotate(4deg); }
-.atlas-poster__sat--b { bottom: 36%; left: 40%; transform: rotate(-5deg); }
+.atlas-poster__sat--a { right: max(var(--page-pad), 5vw); bottom: 12%; transform: rotate(4deg); }
+.atlas-poster__sat--b { bottom: 36%; left: 56%; transform: rotate(-5deg); }
 .atlas-poster__hint { position: absolute; right: var(--page-pad); bottom: 26px; color: #6f6c61; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; }
 
 @media (max-width: 980px) {
@@ -273,6 +274,7 @@ button { font: inherit; }
   .frontpage-project { grid-template-columns: 1fr; align-items: end; padding-bottom: 56px; }
   .frontpage-project__index { top: 9%; font-size: clamp(96px, 18vw, 170px); }
   .frontpage-project__copy { max-width: 680px; border: 1px solid rgba(20, 17, 12, .2); border-left: 1px solid rgba(20, 17, 12, .2); background: rgba(255, 249, 236, .9); padding: 26px 24px 28px; }
+  .atlas-poster__sat { display: none; }
 }
 
 @media (max-width: 680px) {
@@ -300,10 +302,7 @@ button { font: inherit; }
   .frontpage-project h2 { margin-top: 20px; font-size: clamp(32px, 10.4vw, 52px); }
   .frontpage-project__premise { font-size: 16px; }
   .frontpage-project__domains { gap: 8px 14px; }
-  .atlas-poster__plate { top: 10%; right: 16px; width: 58vw; height: 40vh; }
-  .atlas-poster__sat { width: 26vw; height: 15vh; }
-  .atlas-poster__sat--a { left: 16px; bottom: 28%; }
-  .atlas-poster__sat--b { left: 36%; bottom: 36%; }
+  .atlas-poster__plate { top: 10%; right: 16px; width: 58vw; height: 26vh; }
   .atlas-poster__hint { right: 16px; bottom: 12px; }
 }
 
