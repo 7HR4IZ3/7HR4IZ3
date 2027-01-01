@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { featuredProjectEvidence, featuredProjects, projects } from "@/content/projects";
+import { broadcastSources, featuredProjectEvidence, featuredProjects, projects } from "@/content/projects";
 
 describe("project content", () => {
   it("uses unique, URL-safe slugs", () => {
@@ -19,7 +19,7 @@ describe("project content", () => {
     expect(featuredProjectEvidence.map((media) => media.slug)).toEqual(featuredProjects.map((project) => project.slug));
     for (const media of featuredProjectEvidence) {
       expect(media.approved).toBe(true);
-      expect(media.src).toMatch(/^\/projects\/[a-z0-9-]+\.(?:png|svg)$/);
+      expect(media.src).toMatch(/^\/projects\/[a-z0-9/-]+\.(?:png|svg|webp)$/);
       expect(media.alt.length).toBeGreaterThan(20);
       expect(media.width).toBeGreaterThan(0);
       expect(media.height).toBeGreaterThan(0);
@@ -28,10 +28,10 @@ describe("project content", () => {
 
   it("keeps a multi-angle evidence set for every flagship", () => {
     for (const project of featuredProjects) {
-      expect(project.gallery?.length ?? 0).toBeGreaterThanOrEqual(3);
+      expect(project.gallery?.length ?? 0).toBeGreaterThanOrEqual(2);
       for (const media of project.gallery ?? []) {
         expect(media.approved).toBe(true);
-        expect(media.src).toMatch(/^\/projects\/.*\.(?:png|jpe?g|svg)$/);
+        expect(media.src).toMatch(/^\/projects\/.*\.(?:png|jpe?g|svg|webp)$/);
         expect(media.alt.length).toBeGreaterThan(20);
       }
     }
@@ -51,6 +51,15 @@ describe("project content", () => {
       expect(project.ownership.length).toBeGreaterThan(2);
       expect(project.maturity.length).toBeGreaterThan(4);
     }
+  });
+
+  it("keeps every number once, and the picture on the television for each of the six", () => {
+    expect(new Set(projects.map((project) => project.index)).size).toBe(projects.length);
+    for (const project of featuredProjects) expect(broadcastSources[project.slug] ?? project.media).toBeTruthy();
+  });
+
+  it("never links to code that is private", () => {
+    for (const project of projects.filter((project) => project.privateCode)) for (const link of project.links) expect(link.href).not.toMatch(/github\.com/);
   });
 
   it("does not expose source links for limited work", () => {

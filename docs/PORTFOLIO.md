@@ -1,10 +1,17 @@
-# THRAIZE — The Agent Workbench
+# THRAIZE
 
-Source for [thraize.vercel.app](https://thraize.vercel.app), my procedural 3D portfolio. The workbench turns each flagship project into an isolated visual workspace, while the semantic interface documents ownership, architecture, difficult decisions, and current proof.
+Source for [thraize.vercel.app](https://thraize.vercel.app), my portfolio: paper pages, a television that changes channel as you read, and a small crew that builds the page and keeps it running.
 
-## Stack
+## How it is put together
 
-Next.js App Router, TypeScript, React Three Fiber, Drei, Three.js, Motion, handcrafted CSS, and the Recursive variable typeface.
+- **The pages** are ordinary server-rendered HTML in `src/app` and `src/components`. Everything reads and works with scripts, motion or 3D graphics turned off.
+- **The television** (`src/components/television.tsx`) shows each project's real capture in 1-bit dither, and then a small working model of what the project does (`src/models`). It is also where the page's own code is typed and edited.
+- **The home page is text** (`src/content/home-source.ts`). One of the crew types it, the others carry in what each line asks for (`src/stage/builder.ts`), and a visitor can change it on their own screen. Nothing a visitor types leaves their browser or becomes markup.
+- **The crew** (`src/stage/engine.ts`) walks only on lines the page already has, marked with `data-ledge`. The sprites are in `public/crew`, and `src/stage/gl.ts` lights them.
+- **The light** (`src/stage/light.ts`) follows the time in Nigeria. It tints the paper, turns the shadows and sets how many of the crew are awake, from my own commits by hour in `src/content/commits.ts`. Noon is the plain paper.
+- **The phone remote** (`src/remote`, `/remote/[room]`) links a phone to the page directly. The server only passes the two introductions.
+
+Add `?stage` to an address to reach the running scene as `window.stage`.
 
 ## Development
 

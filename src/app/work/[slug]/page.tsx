@@ -3,6 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PageShell } from "@/components/page-shell";
+import { ProjectLinks } from "@/components/project-links";
+import { Read } from "@/components/read";
+import { WorkingModel } from "@/components/working-model";
 import { SystemDiagram } from "@/components/system-diagram";
 import { getProject, projects } from "@/content/projects";
 import { siteConfig } from "@/content/site";
@@ -13,7 +16,7 @@ export function generateStaticParams() { return projects.map((project) => ({ slu
 export async function generateMetadata({ params }: ProjectPageProps): Promise<Metadata> {
   const project = getProject((await params).slug);
   if (!project) return {};
-  return { title: project.title, description: project.premise, openGraph: { title: `${project.title} — ${siteConfig.alias}`, description: project.premise, type: "article" } };
+  return { title: project.title, description: project.line, openGraph: { title: `${project.title} | ${siteConfig.alias}`, description: project.premise, type: "article" } };
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {
@@ -21,7 +24,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   if (!project) notFound();
   const currentIndex = projects.findIndex((item) => item.slug === project.slug);
   const nextProject = projects[(currentIndex + 1) % projects.length];
-  const publicSource = project.links.find((link) => link.href.includes("github.com"));
+  const hasModel = project.slug in { "kaizen-code": 1, snapshot: 1, vrmac: 1, "motion-cues": 1, "opencode-annotate": 1, "acode-beyond-android": 1 };
   const evidence = [project.media, ...(project.gallery ?? [])].filter((item, index, all): item is NonNullable<typeof item> => Boolean(item) && all.findIndex((candidate) => candidate?.src === item?.src) === index).slice(0, 5);
   const jsonLd = {
     "@context": "https://schema.org", "@type": "CreativeWork", name: project.title, description: project.premise,
@@ -32,81 +35,56 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
     <PageShell>
       <article className="case-study">
         <header className="case-hero case-hero--reframed">
-          <div className="case-hero__meta"><span>BUILD RECORD {project.index}</span><span>{project.status}</span><span>{project.year}</span></div>
-          <div className="case-hero__heading"><div><h1>{project.title}</h1><p>{project.premise}</p></div><Link href="/work">All work <span aria-hidden="true">↗</span></Link></div>
-          <div className="case-hero__ownership"><span>{project.ownership}</span><span>{project.role}</span><span>{project.maturity}</span></div>
+          <div className="case-hero__meta"><span>{project.index}</span><span>{project.status}</span><span>{project.year}</span></div>
+          <div className="case-hero__heading"><div><h1>{project.title}</h1><p>{project.line}</p></div><Link href="/work">All work <span aria-hidden="true">↗</span></Link></div>
+          <ProjectLinks project={project} />
         </header>
 
-        <section className="case-evidence case-evidence--gallery" aria-labelledby="evidence-title">
-          <div className="case-evidence__heading">
-            <div>
-              <span>FIELD NOTES / {String(evidence.length).padStart(2, "0")} CAPTURES</span>
-              <h2 id="evidence-title">Read the build from several angles.</h2>
-            </div>
-            <p>Authentic screens, terminal output, and architecture plates are kept together so the page shows the shape of the work without inflating the claim.</p>
+        {(hasModel || evidence.length > 0) && <section className="case-evidence case-evidence--gallery" data-ledge="shelf" aria-label={`${project.title} in pictures`}>
+          <div className="case-gallery" data-model={hasModel || undefined}>
+            <WorkingModel slug={project.slug} title={project.title} />
+            {evidence.map((item, index) => (
+              <figure className={`case-gallery__item case-gallery__item--${index + 1} case-evidence__frame--${item.kind}`} key={item.src}>
+                <div className="case-evidence__image"><Image src={item.src} alt={item.alt} width={item.width} height={item.height} sizes="(max-width: 680px) 92vw, (max-width: 1100px) 46vw, 32vw" priority={index === 0} /></div>
+              </figure>
+            ))}
           </div>
-          {evidence.length > 0 ? (
-            <div className="case-gallery" aria-label={`${project.title} evidence gallery`}>
-              {evidence.map((item, index) => (
-                <figure className={`case-gallery__item case-gallery__item--${index + 1} case-evidence__frame--${item.kind}`} key={item.src}>
-                  <div className="case-evidence__image"><Image src={item.src} alt={item.alt} width={item.width} height={item.height} sizes="(max-width: 680px) 92vw, (max-width: 1100px) 46vw, 32vw" priority={index === 0} /></div>
-                  <figcaption><span>{String(index + 1).padStart(2, "0")}</span><span>{item.kind.replaceAll("-", " ")}</span><span>{item.alt}</span></figcaption>
-                </figure>
-              ))}
-            </div>
-          ) : (
-            <div className="case-evidence__restricted" role="note">
-              <span>MEDIA / WITHHELD</span>
-              <p>This record uses a procedural architecture view because no authentic public screenshot has been approved.</p>
-            </div>
-          )}
-        </section>
+        </section>}
 
-        <aside className="case-facts" aria-label="Project facts">
+        <aside className="case-facts" data-ledge={hasModel || evidence.length > 0 ? undefined : "shelf"} aria-label="Project facts">
           <div><span>STATE</span><strong>{project.status}</strong></div>
           <div><span>CONTRIBUTION</span><strong>{project.ownership}</strong></div>
-          <div><span>SYSTEMS CROSSED</span><strong>{project.domains.length}</strong></div>
-          <div><span>PUBLIC SOURCE</span><strong>{publicSource ? "AVAILABLE" : "NOT LINKED"}</strong></div>
+          <div><span>MATURITY</span><strong>{project.maturity}</strong></div>
         </aside>
 
         <section className="case-machine" aria-labelledby="architecture-title">
-          <div><span>ARCHITECTURE</span><h2 id="architecture-title">{project.domains.join(" ↔ ")}</h2></div>
+          <h2 id="architecture-title">{project.domains.join(" ↔ ")}</h2>
           <SystemDiagram domains={project.domains} module={project.module} />
         </section>
 
-        <section className="case-overview" aria-label="Build narrative">
-          <article><span>01 / OVERVIEW</span><h2>What exists.</h2><p>{project.summary}</p></article>
-          <article><span>02 / PROBLEM + CONSTRAINT</span><h2>Where it resisted.</h2><p>{project.challenge}</p></article>
-          <article><span>03 / INTERVENTION</span><h2>What I changed.</h2><p>{project.intervention}</p></article>
+        <section className="case-overview" data-ledge="shelf" aria-label="How it was made">
+          <article><h2>What exists.</h2><Read text={project.summary} label="More about what exists" /></article>
+          <article><h2>Where it resisted.</h2><Read text={project.challenge} label="More about what was hard" /></article>
+          <article><h2>What I changed.</h2><Read text={project.intervention} label="More about what I changed" /></article>
         </section>
 
-        <section className="case-decision" aria-labelledby="decision-title">
-          <span>DIFFICULT DECISION</span><h2 id="decision-title">The obvious implementation was not the product.</h2><p>{project.decision}</p>
-        </section>
+        <section className="case-decision" aria-labelledby="decision-title"><h2 id="decision-title">The hard decision.</h2><Read text={project.decision} label="More about the decision" /></section>
 
-        <section className="case-proof" aria-labelledby="proof-title">
+        <section className="case-proof" data-ledge="shelf" aria-labelledby="proof-title">
           <div className="section-heading"><h2 id="proof-title">Current proof</h2><span>{String(project.proof.length).padStart(2, "0")}</span></div>
           <ol>{project.proof.map((item) => <li key={item}>{item}</li>)}</ol>
-          {project.visibility === "limited" && <p className="case-proof__notice">Public detail is intentionally limited. No private source, customer data, or sensitive architecture is exposed.</p>}
         </section>
 
-        <section className="case-lessons" aria-labelledby="lessons-title"><span>LESSONS</span><h2 id="lessons-title">What this build changed.</h2><p>{project.lessons}</p></section>
+        <section className="case-lessons" aria-labelledby="lessons-title"><h2 id="lessons-title">What it changed.</h2><Read text={project.lessons} label="More about what it changed" /></section>
 
         {project.stack.length > 0 && (
           <section className="case-stack-block" aria-labelledby="stack-title">
-            <div><span>BUILD MATERIALS</span><h2 id="stack-title">The implementation surface.</h2></div>
-            <div className="case-stack" aria-label="Technologies">{project.stack.map((item, index) => <span key={item}><i>{String(index + 1).padStart(2, "0")}</i>{item}</span>)}</div>
+            <h2 id="stack-title">Built with.</h2>
+            <div className="case-stack">{project.stack.map((item) => <span key={item}>{item}</span>)}</div>
           </section>
         )}
-        <section className="case-links" aria-labelledby="links-title">
-          <div><span>FOLLOW THE WORK</span><h2 id="links-title">Proof should be inspectable.</h2></div>
-          <div className="case-links__actions">
-            {project.links.map((link) => <a href={link.href} key={link.href} target="_blank" rel="noreferrer"><span>{link.label}</span><span aria-hidden="true">↗</span></a>)}
-            {project.links.length === 0 && <p>{project.visibility === "limited" ? "Links are intentionally withheld for this private working set." : "A public repository or live build is not linked yet. The status above states exactly what has been verified."}</p>}
-          </div>
-        </section>
 
-        <Link className="next-project" href={`/work/${nextProject.slug}`}><span>Next build record</span><strong>{nextProject.title}</strong><span aria-hidden="true">→</span></Link>
+        <Link className="next-project" data-ledge="shelf" href={`/work/${nextProject.slug}`}><span>Next</span><strong>{nextProject.title}</strong><span aria-hidden="true">→</span></Link>
       </article>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </PageShell>

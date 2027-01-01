@@ -1,3 +1,5 @@
+import { recentProjects } from "@/content/recent";
+
 export type ProjectDomain = "WEB" | "NATIVE" | "MOBILE" | "AI" | "TOOLING" | "SPATIAL" | "CLOUD";
 export type ProjectStatus = "Shipped" | "Open source" | "Active build" | "Contribution" | "Professional work" | "Early build" | "Lab";
 export type ProjectModule = "kaizen" | "snapshot" | "vrmac" | "motion" | "annotate" | "stackjet" | "bridge" | "generic";
@@ -35,9 +37,13 @@ export type Project = {
   module: ProjectModule;
   media?: ProjectMedia;
   gallery?: ProjectMedia[];
+  /** What it is, in one plain line. */
+  line: string;
+  /** True when the code is in a private repository. */
+  privateCode?: boolean;
 };
 
-export const projects: Project[] = [
+const earlierProjects: Omit<Project, "line">[] = [
   {
     slug: "kaizen-code", index: "01", title: "Kaizen Code", shortTitle: "Kaizen", premise: "A mobile workspace where coding agents can understand projects, propose changes, and work through a native runtime.",
     status: "Active build", maturity: "Android runtime proven; iOS bridge remains intentionally fail-closed", year: "2026", featuredOrder: 1,
@@ -49,13 +55,10 @@ export const projects: Project[] = [
     proof: ["Android app-UID guest runtime executed a real command successfully.", "Web, Android, and iOS application targets build from one Capacitor product surface.", "The iOS bridge refuses to pretend the guest runtime works before its reviewed RuntimeCore is linked."],
     lessons: "A mobile-first tool becomes clearer when it stops copying the desktop and gives the host explicit authority over every agent capability.",
     stack: ["Bun", "TypeScript", "Preact", "Capacitor", "Kotlin", "Swift", "Alpine", "ACP"], links: [], module: "kaizen",
-    media: { src: "/projects/kaizen-code.png", alt: "Kaizen Code mobile workspace selection screen", kind: "product-capture", width: 390, height: 844, approved: true },
+    media: { src: "/projects/2026/kaizen-task.webp", alt: "Kaizen Code on a phone, with an agent working through three tasks", kind: "product-capture", width: 828, height: 912, approved: true },
     gallery: [
-      { src: "/projects/gallery/kaizen/session-overview.png", alt: "Kaizen Code session overview on a mobile device", kind: "product-capture", width: 828, height: 1792, approved: true },
-      { src: "/projects/gallery/kaizen/agent-thread.png", alt: "Kaizen Code agent thread with task context", kind: "product-capture", width: 828, height: 1792, approved: true },
-      { src: "/projects/gallery/kaizen/task-list.png", alt: "Kaizen Code parallel task list on mobile", kind: "product-capture", width: 828, height: 1792, approved: true },
-      { src: "/projects/gallery/kaizen/workspace-detail.png", alt: "Kaizen Code workspace detail and agent response", kind: "product-capture", width: 828, height: 1792, approved: true },
-      { src: "/projects/gallery/kaizen/terminal-session.png", alt: "Kaizen Code terminal session inside the mobile workspace", kind: "terminal-capture", width: 828, height: 1792, approved: true },
+      { src: "/projects/kaizen-code.png", alt: "Kaizen Code asking for a first workspace on a phone", kind: "product-capture", width: 390, height: 844, approved: true },
+      { src: "/projects/broadcast/kaizen-code.png", alt: "The Kaizen Code terminal connected to a workspace", kind: "terminal-capture", width: 900, height: 560, approved: true },
     ],
   },
   {
@@ -106,7 +109,7 @@ export const projects: Project[] = [
     decision: "Keep the cue layer deliberately restrained and non-touchable; usefulness depends on becoming part of the background.",
     proof: ["Native sensor overlay, foreground service, notification controls, and Quick Settings tile are implemented.", "Motion mapping adapts to orientation and provides accelerometer fallback.", "A signed release bundle and Play Store visual assets were produced."],
     lessons: "A system-level product can require deep engineering while its successful interface remains almost invisible.",
-    stack: ["Kotlin", "Android Views", "Sensors", "Foreground service", "Play Billing"], links: [{ label: "Source", href: "https://github.com/7HR4IZ3/VehicleMotionCues" }], module: "motion",
+    stack: ["Kotlin", "Android Views", "Sensors", "Foreground service", "Play Billing"], links: [], module: "motion",
     media: { src: "/projects/motion-cues.png", alt: "Motion Cues Android release screen showing the overlay controls and dots", kind: "product-capture", width: 540, height: 960, approved: true },
     gallery: [
       { src: "/projects/gallery/motion/current.png", alt: "Motion Cues current state screen from the Android release capture", kind: "product-capture", width: 720, height: 1480, approved: true },
@@ -323,18 +326,6 @@ export const projects: Project[] = [
     stack: ["Bun", "Remotion", "SvelteKit", "Express"], links: [], module: "generic",
   },
   {
-    slug: "transferly", index: "33", title: "Transferly", shortTitle: "Transferly", premise: "A web platform for local peer-to-peer file transfers between devices.",
-    status: "Lab", maturity: "Local working set", year: "2026", featuredOrder: null,
-    domains: ["WEB", "TOOLING"], ownership: "Creator", visibility: "public", role: "Creator · full-stack product engineering",
-    summary: "Transferly moves files directly between devices on the same network through the browser, avoiding remote storage as an intermediate stop.",
-    challenge: "Local transfers usually require matching apps on both ends, or route files through cloud storage even when the devices already share one network.",
-    intervention: "Built the platform around direct device connections: discovery and handshake handled by the web platform, transfer path kept between the two ends.",
-    decision: "Keep the bytes on the local path and let the platform broker only the connection.",
-    proof: ["Browser-based transfer between devices on one network.", "Handshake and peer discovery handled by the platform.", "Source published for review at the public repository."],
-    lessons: "A local network is enough infrastructure when the platform limits itself to brokering the handshake.",
-    stack: ["TypeScript", "Web"], links: [{ label: "Source", href: "https://github.com/7HR4IZ3/transferly" }], module: "generic",
-  },
-  {
     slug: "logscat", index: "20", title: "Logscat", shortTitle: "Logscat", premise: "A web UI to display Android logcat logs neatly without opening Android Studio.",
     status: "Open source", maturity: "Published utility", year: "2024—26", featuredOrder: null,
     domains: ["WEB", "MOBILE", "TOOLING"], ownership: "Creator", visibility: "public", role: "Creator · tooling",
@@ -398,6 +389,33 @@ export const projects: Project[] = [
   })),
 ];
 
+/** A plain line for each earlier project, and whether its code is private. */
+const plain: Record<string, string> = {
+  "kaizen-code": "Coding agents, on a phone.",
+  snapshot: "Room for every coding agent to work.",
+  vrmac: "A Mac's screen, floating in VR.",
+  "motion-cues": "A phone that helps with car sickness.",
+  "opencode-annotate": "Point at a page, and the coding agent sees it.",
+  stackjet: "Files from a link, straight into Google Drive.",
+  "acode-beyond-android": "An Android code editor, brought to iPhone.",
+  checkaroundme: "Finding trusted service providers nearby.",
+  antichess: "Chess against different AI models.",
+  watchparty: "Watching films together, apart.",
+  "wsgic-bridgeio": "Python and JavaScript, calling each other.",
+  socially: "Six social accounts, run from one place.",
+  "time-tracker": "Timesheets, turned into charts.",
+};
+const privateCode = new Set(["kaizen-code", "vrmac", "motion-cues"]);
+
+const earlier: Project[] = earlierProjects.map((project) => ({ ...project, line: plain[project.slug] ?? project.premise, privateCode: privateCode.has(project.slug) }));
+const featuredFirst = earlier.filter((project) => project.featuredOrder !== null);
+/** The six in their usual order, then the rest as they stood, then the 2026 projects. Numbers never change once given. */
+export const projects: Project[] = [
+  ...featuredFirst,
+  ...earlier.filter((project) => project.featuredOrder === null),
+  ...recentProjects.map((project, at) => ({ ...project, featuredOrder: null, index: String(33 + at) })),
+];
+
 export const featuredProjects = projects.filter((project) => project.featuredOrder !== null).sort((a, b) => (a.featuredOrder ?? 0) - (b.featuredOrder ?? 0));
 export const featuredProjectEvidence = featuredProjects.map((project) => {
   if (!project.media) throw new Error(`Featured project ${project.slug} is missing approved media.`);
@@ -406,9 +424,8 @@ export const featuredProjectEvidence = featuredProjects.map((project) => {
 
 // 1-bit broadcast sources: one real capture per featured project, taken by
 // actually running each project (terminal, dev server, CLI, or live host).
-// Kept separate from case-study media; mapped by featured order so channels
-// always pair with the project whose chapter they broadcast.
-const broadcastSources: Record<string, { src: string; alt: string; width: number; height: number }> = {
+// Kept separate from case-study media; looked up by project.
+export const broadcastSources: Record<string, { src: string; alt: string; width: number; height: number }> = {
   "kaizen-code": { src: "/projects/broadcast/kaizen-code.png", alt: "Kaizen Code web terminal session streaming a live shell prompt over the agent server", width: 520, height: 325 },
   snapshot: { src: "/projects/broadcast/snapshot.png", alt: "Snapshot CLI transcript of workspace spawn, status, and diff against a live scratch repository", width: 1200, height: 750 },
   vrmac: { src: "/projects/broadcast/vrmac.png", alt: "VRMac live signaling exchange with the running mac-host: hello, hello_ack, offer, ICE, answer", width: 1096, height: 685 },
@@ -417,11 +434,6 @@ const broadcastSources: Record<string, { src: string; alt: string; width: number
   "acode-beyond-android": { src: "/projects/broadcast/acode.png", alt: "Acode web runtime editor surface shown in the browser build", width: 1200, height: 500 },
 };
 
-export const broadcastEvidence = featuredProjects.map((project) => {
-  const source = broadcastSources[project.slug];
-  if (!source) throw new Error(`Featured project ${project.slug} is missing broadcast evidence.`);
-  return { slug: project.slug, ...source };
-});
 export const workProjects = projects.filter((project) => !["Early build", "Lab"].includes(project.status));
 export const labProjects = projects.filter((project) => ["Early build", "Lab"].includes(project.status));
 export function getProject(slug: string) { return projects.find((project) => project.slug === slug); }
