@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { commitsByHour } from "@/content/commits";
-import { phaseAt } from "@/stage/engine";
 import { lightAt, lightVariables } from "@/stage/light";
 
 const shine = (hex: string) => {
@@ -11,15 +10,15 @@ const shine = (hex: string) => {
 const contrast = (a: string, b: string) => { const [x, y] = [shine(a), shine(b)].sort((one, two) => two - one); return (x + 0.05) / (y + 0.05); };
 
 describe("the light of the day", () => {
-  it("keeps words readable at every quarter of an hour", () => {
+  it("keeps white words readable on the glass at every quarter of an hour", () => {
     for (let hour = 0; hour < 24; hour += 0.25) {
       const values = lightVariables(lightAt(hour));
-      expect(contrast(values["--ink"], values["--wall"]), `ink at ${hour}`).toBeGreaterThan(7);
-      expect(contrast(values["--ink-soft"], values["--wall"]), `soft ink at ${hour}`).toBeGreaterThan(4.5);
+      const [red, green, blue, alpha] = (values["--glass"].match(/[\d.]+/g) ?? []).map(Number);
+      // A cloud by day is the brightest thing that can show through.
+      const behind = Number(values["--day"]) > 0.3 ? [255, 255, 255] : (values["--sky-low"].match(/[\d.]+/g) ?? []).map(Number);
+      const seen = [red, green, blue].map((value, at) => (value * alpha + behind[at] * (100 - alpha)) / 100);
+      expect(contrast("rgb(255 255 255)", `rgb(${seen.join(" ")})`), `glass at ${hour}`).toBeGreaterThan(4.5);
     }
-  });
-  it("has a job for the crew at every hour", () => {
-    for (let hour = 0; hour < 24; hour += 1) expect(phaseAt(hour)[1].length).toBeGreaterThan(5);
   });
   it("counts the same year of commits everywhere", () => {
     expect(commitsByHour).toHaveLength(24);

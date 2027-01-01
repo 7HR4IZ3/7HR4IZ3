@@ -1,22 +1,19 @@
 /**
- * Light through a Nigerian day. One hour gives the sun, the sky, the colour of
- * the wall and the ink that reads best on it. The page and both canvases use the
- * same numbers, so everything is lit together.
+ * Light through a day in Nigeria. One hour gives the sun, the sky and how much
+ * light falls on the lake, the deck and the crew, so everything is lit together.
  */
 export type Vec3 = [number, number, number];
 export type Light = {
   hour: number;
-  /** Towards the sun: right, up, out of the wall. */
+  /** Towards the sun: right, up, towards you. */
   sunDir: Vec3;
   sun: Vec3;
   ambient: Vec3;
   skyTop: Vec3;
   skyLow: Vec3;
   night: number;
-  stars: number;
   /** 0 at sunrise, 1 at sunset, or the moon's own path at night. */
   path: number;
-  wall: Vec3;
 };
 
 export const SUNRISE = 6.4;
@@ -38,17 +35,12 @@ const tone = (value: number) => {
 };
 export const css = (color: Vec3) => `rgb(${color.map((value) => Math.round(tone(value) * 255)).join(" ")})`;
 
-// hour, sky above, sky at the rooftops
+// hour, sky above, sky at the far shore
 const SKY: [number, string, string][] = [
-  [0, "#070b22", "#1a2147"], [4.8, "#0b1030", "#2a2a58"], [5.8, "#27306b", "#a8627c"], [6.4, "#5b74b8", "#ffab7d"], [7.3, "#74a8e0", "#ffd9b0"],
-  [9, "#5ea6e4", "#d3e8f2"], [12.5, "#3f93df", "#c4e2f3"], [15.5, "#5a9fdc", "#dfe6e4"], [17.2, "#6d92cb", "#ffd39b"], [18.3, "#5f62a8", "#ff9a5c"],
-  [18.8, "#3f3f86", "#f0705a"], [19.3, "#1d2255", "#8a4568"], [20.2, "#0b1030", "#2b2a58"], [24, "#070b22", "#1a2147"],
+  [0, "#0a1136", "#2a3c7c"], [4.7, "#0c1540", "#33437f"], [5.7, "#27346f", "#a7627f"], [6.3, "#4560b0", "#ff9257"], [7.2, "#6197dc", "#ffcd96"],
+  [9, "#5b9fe0", "#d4e9f4"], [12.5, "#3e8fdb", "#c2e1f4"], [15.5, "#5598d8", "#dce8ea"], [17.2, "#668cc8", "#ffd6a0"], [18.2, "#4c55ac", "#ff8a48"],
+  [18.8, "#3b3c82", "#f05f48"], [19.4, "#1c2459", "#8b4a70"], [20.3, "#0d1744", "#33437f"], [24, "#0a1136", "#2a3c7c"],
 ];
-
-export const WALL_ALBEDO = 0.8;
-/** How light the wall may get under light letters, and how dark under dark ones. */
-const DARKEST = 0.072;
-const LIGHTEST = 0.375;
 
 export function lightAt(hour: number): Light {
   const day = hour >= SUNRISE && hour < SUNSET;
@@ -72,48 +64,16 @@ export function lightAt(hour: number): Light {
   const skyLow = mix(linear(from[2]), linear(to[2]), t);
   const dayAmbient = mix([0.52, 0.56, 0.64], [0.56, 0.45, 0.46], low * 0.8);
   const ambient = mix(dayAmbient, [0.022, 0.027, 0.066], night);
-  const facing = Math.max(0, sunDir[2]);
-  const lit = () => ambient.map((value, at) => WALL_ALBEDO * (value + sun[at] * facing)) as Vec3;
-  // Nothing reads well on a half-lit wall, so dawn and dusk pass through that part in one step.
-  const seen = luminance(lit());
-  if (seen > DARKEST && seen < LIGHTEST) {
-    const aim = seen < 0.2 ? DARKEST : LIGHTEST;
-    for (let pass = 0; pass < 4; pass += 1) {
-      const k = aim / luminance(lit());
-      for (const color of [ambient, sun]) for (let at = 0; at < 3; at += 1) color[at] *= k;
-    }
-  }
-  const wall = lit();
-  return { hour, sunDir, sun, ambient, skyTop, skyLow, night, stars: night, path, wall };
+  return { hour, sunDir, sun, ambient, skyTop, skyLow, night, path };
 }
 
-export const luminance = (color: Vec3) => {
-  const [r, g, b] = color.map((value) => value / (1 + value * 0.18));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-};
-
-/** Everything the stylesheet needs to know about the light. */
+/** What the stylesheet needs to know about the light. The glass stays dark at every hour, and thickens under a bright sky so that white reads on it. */
 export function lightVariables(light: Light): Record<string, string> {
-  const dark = luminance(light.wall) < 0.24;
-  const [x, y, z] = light.sunDir;
-  const reach = 1 / Math.max(0.42, z);
-  const strength = light.night > 0.5 ? 0.55 : 0.34;
   return {
-    "--wall": css(light.wall),
-    "--ink": dark ? "#f6f0e6" : "#1c1822",
-    "--ink-soft": dark ? "#c5bfcd" : "#3b3440",
-    "--ink-inverse": dark ? "#1c1822" : "#fbf7f0",
-    "--line": dark ? "rgb(246 240 230 / 26%)" : "rgb(28 24 34 / 24%)",
     "--sky-top": css(light.skyTop),
     "--sky-low": css(light.skyLow),
-    "--sky-ink": luminance(mix(light.skyTop, light.skyLow, 0.3)) < 0.27 ? "#fffaf2" : "#1c1822",
-    "--accent": dark ? "#ff7a47" : "#b93a10",
-    "--sx": `${(-x * reach).toFixed(3)}`,
-    "--sy": `${Math.max(0.35, y * reach).toFixed(3)}`,
-    "--shade": `rgb(20 12 28 / ${Math.round(strength * 100)}%)`,
-    "--dim": dark ? "0.86" : "1",
-    "--shelf": css([light.wall[0] * 1.06, light.wall[1] * 1.05, light.wall[2] * 1.04]),
-    "--plate": dark ? "color-mix(in oklab, var(--wall) 80%, #6b6a94)" : "color-mix(in oklab, var(--wall) 46%, #fffdf9)",
+    "--glass": `rgb(24 34 64 / ${Math.round((0.82 - light.night * 0.2) * 100)}%)`,
+    "--day": (1 - light.night).toFixed(3),
   };
 }
 
