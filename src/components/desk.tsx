@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useScene } from "@/components/scene";
-import { crewFor, homeSource, hourFor, projectNamed, readSource, type Block, type Home } from "@/content/home-source";
+import { homeSource, hourFor, paceFor, projectNamed, readSource, type Block, type Home } from "@/content/home-source";
 import type { Project } from "@/content/projects";
 import { Builder } from "@/stage/builder";
 
@@ -83,11 +83,11 @@ export function DeskProvider({ here, children }: { here: boolean; children: Reac
     void Builder.replace(stage, [...now.keys()].filter((id) => before.get(id) !== now.get(id)));
   }, [home, headline, stage, here]);
   const light = home.blocks.find((block) => block.tag === "Light")?.props.at;
-  const size = home.blocks.find((block) => block.tag === "Crew")?.props.size;
+  const pace = home.blocks.find((block) => block.tag === "Crew")?.props.pace;
   const lit = useRef(light);
   useEffect(() => { if (stage && lit.current !== light) void stage.slideTo(hourFor(light)); lit.current = light; }, [stage, light]);
-  const sized = useRef(size);
-  useEffect(() => { if (stage && sized.current !== size) stage.setCrew(crewFor(size)); sized.current = size; }, [stage, size]);
+  const paced = useRef(pace);
+  useEffect(() => { if (stage && paced.current !== pace) stage.setPace(paceFor(pace)); paced.current = pace; }, [stage, pace]);
 
   const undo = useCallback(() => { setText(homeSource); setSource(homeSource); }, []);
   const edit = useCallback((on: boolean) => { setEditing(on); stage?.seat(on ? "sip" : "sit"); }, [stage]);

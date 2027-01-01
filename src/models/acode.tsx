@@ -4,11 +4,11 @@ import { useState, type FormEvent } from "react";
 import { Icon } from "@/components/icons";
 import type { Stage } from "@/stage/engine";
 
-const orders = ["cheer", "wave", "sleep", "stretch", "sweep", "paint", "hammer"] as const;
+const orders = ["work", "rest", "sit", "sleep", "cheer"] as const;
 
 /** Acode beyond Android: one editor and one terminal, running the same on both phones. */
 export function Acode({ stage }: { stage: Stage | null }) {
-  const [text, setText] = useState("crew sweep");
+  const [text, setText] = useState("crew cheer");
   const [out, setOut] = useState<string[]>([]);
   const run = (event: FormEvent) => {
     event.preventDefault();

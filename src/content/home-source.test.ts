@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { crewFor, homeSource, hourFor, readSource } from "@/content/home-source";
+import { homeSource, hourFor, paceFor, readSource } from "@/content/home-source";
 
 describe("the home page's own code", () => {
   it("reads back without a problem, in the page's usual order", () => {
@@ -17,9 +17,10 @@ describe("the home page's own code", () => {
     expect(readSource("<Headline><img src=x onerror=alert(1)></Headline>").blocks).toHaveLength(0);
     expect(readSource("<script>alert(1)</script>").problem).not.toBeNull();
   });
-  it("understands times and crew sizes", () => {
+  it("understands times and how fast the crew goes", () => {
     expect(hourFor("sunset")).toBeGreaterThan(17);
     expect(hourFor("now")).toBeNull();
-    expect(crewFor("now")).toBeNull();
+    expect(paceFor("now")).toBeNull();
+    expect(paceFor("busy")).toBe("busy");
   });
 });

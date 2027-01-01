@@ -43,7 +43,7 @@ function Record() {
     <section className="frontpage-record" id="record" data-block="record" data-chapter="1" data-cover="" data-ledge="shelf" aria-labelledby="record-title">
       <div className="frontpage-record__intro"><h2 id="record-title" data-part="text">A range of systems. One working style.</h2></div>
       <div className="frontpage-record__list">
-        {record.map(([index, title, context]) => <div key={index} data-part="text"><span>{index}</span><strong>{title}</strong><span>{context}</span></div>)}
+        {record.map(([index, title, context]) => <div key={index} data-part="text" data-ledge="row"><span>{index}</span><strong>{title}</strong><span>{context}</span></div>)}
       </div>
     </section>
   );
@@ -77,7 +77,7 @@ function Experience() {
       </div>
       <div className="experience-ledger">
         {experience.map((item) => (
-          <article key={item.organization}>
+          <article key={item.organization} data-ledge="row">
             <div className="experience-ledger__rail" aria-hidden="true"><span>{item.index}</span><i /></div>
             <header className="experience-ledger__identity"><h3>{item.organization}</h3><p>{item.role}</p><time>{item.period}</time></header>
             <div className="experience-ledger__record">
@@ -96,7 +96,7 @@ function WorkingSet() {
     <section className="working-set" data-block="lab" data-cover="" data-ledge="shelf" aria-labelledby="working-set-title">
       <div className="working-set__heading"><h2 id="working-set-title" data-part="text">The working set</h2></div>
       <div className="working-set__list">
-        {labProjects.map((project) => <Link key={project.slug} href={`/work/${project.slug}`}><span>{project.index}</span><strong>{project.title}</strong><span>{project.line}</span><span aria-hidden="true">↗</span></Link>)}
+        {labProjects.map((project) => <Link key={project.slug} data-ledge="row" href={`/work/${project.slug}`}><span>{project.index}</span><strong>{project.title}</strong><span>{project.line}</span><span aria-hidden="true">↗</span></Link>)}
       </div>
       <Link className="working-set__all" href="/lab">The complete lab</Link>
     </section>

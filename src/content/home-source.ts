@@ -6,7 +6,7 @@ import { featuredProjects, projects } from "@/content/projects";
  * change it on their own screen.
  */
 export const homeSource = `<Light at="now" />
-<Crew size="now" />
+<Crew pace="now" />
 <Headline>I build software for ideas that do not fit a template.</Headline>
 <Record />
 ${featuredProjects.map((project) => `<Project app="${project.title}" />`).join("\n")}
@@ -63,4 +63,5 @@ export function hourFor(at = "now"): number | null {
   const time = /^(\d{1,2})(?::(\d{2}))?$/.exec(word);
   return time && Number(time[1]) < 24 ? Number(time[1]) + Number(time[2] ?? 0) / 60 : null;
 }
-export const crewFor = (size = "now"): number | null => (/^\d{1,3}$/.test(size.trim()) ? Number(size) : null);
+/** How fast the crew lives, if someone wrote it. Otherwise the hour decides. */
+export const paceFor = (pace = "now") => { const word = pace.trim().toLowerCase(); return word === "calm" || word === "busy" ? word : null; };

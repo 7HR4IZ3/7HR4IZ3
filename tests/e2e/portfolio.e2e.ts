@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
-type Peek = { now: number; agents: unknown[]; me: { x: number } | null; order?: unknown };
+type One = { here: boolean; rope: unknown; x: number; y: number; puppet: { el: HTMLElement } };
+type Peek = { now: number; agents: One[]; words: { x: number; y: number; w: number; h: number }[]; me: { x: number } | null };
 const peek = <T,>(page: Page, read: (stage: Peek) => T) => page.evaluate(`(${read.toString()})(window.stage)`) as Promise<T>;
 /** The finished page, with the crew running. */
 const visit = async (page: Page, path = "/") => {
@@ -127,15 +128,42 @@ test("one of the crew can be driven from the keyboard", async ({ page }) => {
   await expect.poll(() => peek(page, (stage) => stage.me === null)).toBe(true);
 });
 
-test("the page is whole without 3D graphics", async ({ page }) => {
-  await page.addInitScript(() => {
-    const original = HTMLCanvasElement.prototype.getContext;
-    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return kind.startsWith("webgl") ? null : (original as (...args: unknown[]) => unknown).call(this, kind, ...rest); } as typeof original;
-  });
+test("the crew is five, whatever the hour and the pace, and stays out of the words", async ({ page }) => {
+  await visit(page);
+  await page.evaluate("window.stage.setPace('busy')");
+  let hidden = 0;
+  for (const hour of [3, 9, 15, 21]) {
+    await page.evaluate(`window.stage.setHour(${hour})`);
+    for (let index = 0; index < 8; index += 1) {
+      await page.waitForTimeout(250);
+      const seen = await peek(page, (stage) => {
+        const standing = stage.agents.filter((one) => one.here && !one.rope && !one.puppet.el.hidden && one.puppet.el.dataset.away === undefined);
+        return { all: document.querySelectorAll(".puppet").length, over: standing.filter((one) => stage.words.some((word) => word.x < one.x + 12 && word.x + word.w > one.x - 12 && word.y < one.y - 6 && word.y + word.h > one.y - 50)).length };
+      });
+      expect(seen.all).toBeLessThanOrEqual(5);
+      hidden += seen.over;
+    }
+  }
+  await expect(page.locator(".puppet")).toHaveCount(5);
+  expect(hidden).toBeLessThanOrEqual(1);
+});
+
+test("the page is whole without the crew", async ({ page }) => {
+  await page.route("**/crew/*.webp", (route) => route.abort());
   await page.goto("/");
   await expect(page.locator("html")).toHaveAttribute("data-scene", "off");
   await expect(page.locator("html")).not.toHaveClass(/building/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+});
+
+test("the page needs no 3D graphics", async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) { return kind.startsWith("webgl") ? null : (original as (...args: unknown[]) => unknown).call(this, kind, ...rest); } as typeof original;
+  });
+  await visit(page);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.locator(".puppet:visible").first()).toBeVisible();
   await chapter(page, 3);
   await expect(live(page).getByRole("button", { name: /Copy the workspace/ })).toBeVisible();
 });

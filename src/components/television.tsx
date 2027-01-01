@@ -41,7 +41,7 @@ function pictureOf(src: string) {
   let image = pictures.get(src);
   if (!image) {
     image = new Image();
-    image.onload = image.onerror = () => { imageLoadRevision += 1; };
+    image.onload = image.onerror = () => { imageLoadRevision += 1; window.dispatchEvent(new Event("tv")); };
     image.src = src;
     pictures.set(src, image);
   }
@@ -137,7 +137,7 @@ function drawTestCard(off: CanvasRenderingContext2D) {
   off.fillStyle = INK;
   off.font = "700 9px ui-monospace, Menlo, monospace";
   off.textAlign = "left";
-  off.fillText("THRAIZE", 15, 26);
+  off.fillText("THRAIZE", 15, 33);
   off.textAlign = "center";
   off.font = "700 11px ui-monospace, Menlo, monospace";
   off.fillText("SIGNAL BUREAU", centerX + 1, SCREEN_H - 18);
@@ -265,6 +265,7 @@ export function Television() {
     const first = now.channel === -1;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     Object.assign(now, { channel, src, slug, drawn: "", burst: calm ? 0 : Math.max(performance.now(), now.burst) + (first ? POWER_ON_MS : STATIC_BURST_MS) });
+    window.dispatchEvent(new Event("tv"));
     const wait = setTimeout(() => setResolved(slug), calm ? 0 : RESOLVE_MS);
     return () => clearTimeout(wait);
   }, [channel, src, entry?.id]);
@@ -281,33 +282,45 @@ export function Television() {
     if (!pen) return;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     const fine = matchMedia("(hover: hover) and (pointer: fine)").matches && !calm;
-    const move = (event: PointerEvent) => { state.current.x = (event.clientX / window.innerWidth) * 2 - 1; state.current.y = (event.clientY / window.innerHeight) * -2 + 1; };
-    if (fine) window.addEventListener("pointermove", move, { passive: true });
     let frame = 0;
-    const draw = (now: number) => {
-      frame = requestAnimationFrame(draw);
-      if (document.hidden) return;
+    let timer = 0;
+    // The tube is drawn only while something on it changes: a burst of static, the tuning band, or the tilt catching up with the pointer.
+    const wake = () => { if (!frame && !document.hidden) { clearTimeout(timer); timer = 0; frame = requestAnimationFrame(draw); } };
+    const move = (event: PointerEvent) => { wake(); state.current.x = (event.clientX / window.innerWidth) * 2 - 1; state.current.y = (event.clientY / window.innerHeight) * -2 + 1; };
+    if (fine) window.addEventListener("pointermove", move, { passive: true });
+    function draw(now: number) {
+      frame = 0;
       const set = state.current;
-      if (fine) {
+      if (fine && (Math.abs(set.y * -2 - set.tiltX) > 0.02 || Math.abs(set.x * -2.5 - set.tiltY) > 0.02)) {
         set.tiltX += (set.y * -2 - set.tiltX) * 0.08;
         set.tiltY += (set.x * -2.5 - set.tiltY) * 0.08;
-        box.style.setProperty("--bcast-tilt-x", `${set.tiltX.toFixed(2)}deg`);
-        box.style.setProperty("--bcast-tilt-y", `${set.tiltY.toFixed(2)}deg`);
+        box!.style.setProperty("--bcast-tilt-x", `${set.tiltX.toFixed(2)}deg`);
+        box!.style.setProperty("--bcast-tilt-y", `${set.tiltY.toFixed(2)}deg`);
+        wake();
       }
-      if (now < set.burst) { drawStatic(pen); screen.drawImage(off, 0, 0); return; }
-      if (set.channel === 1 && !calm) { drawTuning(pen, now); screen.drawImage(off, 0, 0); return; }
+      if (now < set.burst) { drawStatic(pen!); screen!.drawImage(off, 0, 0); wake(); return; }
+      if (set.channel === 1 && !calm) {
+        // Hidden behind the page, or only noise: a few pictures a second are plenty.
+        const box = canvas!.getBoundingClientRect();
+        const cover = document.elementFromPoint(box.left + box.width / 2, Math.min(innerHeight - 2, Math.max(2, box.top + box.height / 2)))?.closest("[data-cover]");
+        if (!cover) { drawTuning(pen!, now); screen!.drawImage(off, 0, 0); }
+        if (!timer) timer = window.setTimeout(() => { timer = 0; wake(); }, cover ? 400 : 80);
+        return;
+      }
       const key = `${set.slug}:${set.channel}:${imageLoadRevision}`;
       if (key === set.drawn) return;
       set.drawn = key;
-      if (!set.src) drawTestCard(pen);
+      if (!set.src) drawTestCard(pen!);
       else {
         const image = pictureOf(set.src);
-        if (!image.complete || !image.naturalWidth || blankImages.has(image) || !drawEvidence(pen, image)) drawStatic(pen);
+        if (!image.complete || !image.naturalWidth || blankImages.has(image) || !drawEvidence(pen!, image)) drawStatic(pen!);
       }
-      screen.drawImage(off, 0, 0);
-    };
-    frame = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("pointermove", move); };
+      screen!.drawImage(off, 0, 0);
+    }
+    window.addEventListener("tv", wake);
+    document.addEventListener("visibilitychange", wake);
+    wake();
+    return () => { cancelAnimationFrame(frame); clearTimeout(timer); window.removeEventListener("tv", wake); document.removeEventListener("visibilitychange", wake); window.removeEventListener("pointermove", move); };
   }, []);
 
   const last = desk.projects.length + 1;

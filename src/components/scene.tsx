@@ -20,7 +20,7 @@ export function SceneProvider({ children }: { children: ReactNode }) {
     const find = <T extends HTMLElement>(name: string) => document.querySelector<T>(`[data-scene-${name}]`)!;
     void import("@/stage/engine").then(({ Stage }) => {
       if (gone) return;
-      stage = new Stage({ world: find("world"), tilt: find("tilt"), slab: find("slab"), sheet: find("sheet"), layer: find("layer"), crew: find<HTMLCanvasElement>("crew") });
+      stage = new Stage({ world: find("world"), tilt: find("tilt"), slab: find("slab"), sheet: find("sheet"), layer: find("layer"), pin: find("pin") });
       const made = stage;
       leave = made.subscribe((status) => setValue({ stage: made, status }));
       let soon = 0;
@@ -44,9 +44,9 @@ export function SceneLayers({ back, front, children }: { back: ReactNode; front:
         {back}
         <div className="slab" data-scene-slab=""><div className="sheet" data-scene-sheet="">{children}</div></div>
         <div className="crew-layer" data-scene-layer="" aria-hidden="true">
-          <canvas className="crew-canvas" data-scene-crew="" />
           <span className="crew-tag" data-me="" hidden ref={tag} />
         </div>
+        <div className="crew-pin" data-scene-pin="" aria-hidden="true" />
         <div className="front-layer">{front}</div>
       </div>
     </div>
