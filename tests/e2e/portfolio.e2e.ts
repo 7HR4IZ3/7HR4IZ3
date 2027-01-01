@@ -81,8 +81,8 @@ test("the page builds itself, and a visitor can finish it at once", async ({ pag
   test.setTimeout(90_000);
   await page.goto("/");
   const skip = page.getByRole("button", { name: "Finish the build now" });
-  await skip.or(page.getByRole("button", { name: "Edit this page" })).first().waitFor({ timeout: 45_000 });
-  if (await skip.isVisible()) await skip.click();
+  await skip.waitFor({ timeout: 45_000 });
+  await skip.click();
   await expect(page.getByRole("button", { name: "Edit this page" })).toBeVisible({ timeout: 30_000 });
   await expect(page.locator("[data-wait]")).toHaveCount(0);
   await page.reload();

@@ -6,6 +6,7 @@ import { Icon, type IconName } from "@/components/icons";
 import { useScene } from "@/components/scene";
 import { CodeScreen, CodeLine } from "@/models/code";
 import { models } from "@/models";
+import type { Stage } from "@/stage/engine";
 import { broadcastSources } from "@/content/projects";
 
 // Broadcast device geometry. The evidence is broadcast at 224×140 and upscaled
@@ -206,28 +207,35 @@ function drawEvidence(off: CanvasRenderingContext2D, image: HTMLImageElement) {
 }
 
 /** Where each channel sits in the page: 0 is the test card, then the record, then a channel for each project. */
-function useChannel() {
+function useChannel(stage: Stage | null) {
   const [chapter, setChapter] = useState(0);
   useEffect(() => {
-    let frame = 0;
+    // Where the chapters are changes only with the layout, so scrolling needs no more than a sum.
+    let places: { at: number; top: number; bottom: number }[] = [];
     const read = () => {
-      const line = window.innerHeight * 0.48;
+      const top = stage?.top ?? window.scrollY;
+      const line = top + window.innerHeight * 0.48;
       let best = -1;
       let near = Infinity;
-      document.querySelectorAll<HTMLElement>("[data-chapter]").forEach((element) => {
-        const rect = element.getBoundingClientRect();
-        if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
-        const distance = Math.abs(rect.top + rect.height / 2 - line);
-        if (distance < near) { near = distance; best = Number(element.dataset.chapter); }
-      });
+      for (const place of places) {
+        if (place.bottom <= top || place.top >= top + window.innerHeight) continue;
+        const distance = Math.abs((place.top + place.bottom) / 2 - line);
+        if (distance < near) { near = distance; best = place.at; }
+      }
       if (best >= 0) setChapter(best);
     };
-    const soon = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(read); };
-    window.addEventListener("scroll", soon, { passive: true });
-    window.addEventListener("resize", soon);
-    soon();
-    return () => { cancelAnimationFrame(frame); window.removeEventListener("scroll", soon); window.removeEventListener("resize", soon); };
-  }, []);
+    const survey = () => {
+      const top = window.scrollY;
+      if (document.documentElement.dataset.held === undefined) places = [...document.querySelectorAll<HTMLElement>("[data-chapter]")].map((element) => { const box = element.getBoundingClientRect(); return { at: Number(element.dataset.chapter), top: box.top + top, bottom: box.bottom + top }; });
+      read();
+    };
+    const sizes = new ResizeObserver(survey);
+    const sheet = document.querySelector("[data-scene-sheet]");
+    if (sheet) sizes.observe(sheet);
+    window.addEventListener("scroll", read, { passive: true });
+    window.addEventListener("resize", survey);
+    return () => { sizes.disconnect(); window.removeEventListener("scroll", read); window.removeEventListener("resize", survey); };
+  }, [stage]);
   return chapter;
 }
 
@@ -244,7 +252,7 @@ function Key({ icon, label, onClick, on, disabled }: { icon: IconName; label: st
 export function Television() {
   const { stage, status } = useScene();
   const desk = useDesk();
-  const chapter = useChannel();
+  const chapter = useChannel(stage);
   const tube = useRef<HTMLCanvasElement>(null);
   const chassis = useRef<HTMLDivElement>(null);
   const state = useRef({ channel: -1, src: "", slug: "", burst: 0, drawn: "", tiltX: 0, tiltY: 0, x: 0, y: 0 });

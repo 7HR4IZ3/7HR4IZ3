@@ -115,11 +115,8 @@ export function lightVariables(light: Light): Record<string, string> {
   };
 }
 
-export const lagosHour = (now = new Date()) => {
-  const parts = new Intl.DateTimeFormat("en-GB", { timeZone: "Africa/Lagos", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" }).formatToParts(now);
-  const read = (type: string) => Number(parts.find((part) => part.type === type)?.value ?? 0);
-  return read("hour") + read("minute") / 60 + read("second") / 3600;
-};
+/** Nigeria is an hour ahead of UTC all year, with no clock changes. This is asked many times a second, so it is only sums. */
+export const lagosHour = (now = new Date()) => (now.getTime() / 3_600_000 + 1) % 24;
 
 export function clockText(hour: number) {
   const whole = Math.floor(hour + 1e-6);
