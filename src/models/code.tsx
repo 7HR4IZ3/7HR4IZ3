@@ -47,3 +47,6 @@ export function CodeScreen() {
 export function CodeLine({ text }: { text: string }) {
   return <p className="code-line" aria-hidden="true"><code>{paint(text)}</code></p>;
 }
+
+/** A line of code inside something else. */
+export function CodeText({ text }: { text: string }) { return <code>{paint(text)}</code>; }

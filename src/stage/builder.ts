@@ -18,7 +18,7 @@ function loads(block: Element): HTMLElement[][] {
   return [...words.reverse(), ...out];
 }
 
-/** The coder types the page a line at a time, and the crew brings in what each line asks for. */
+/** Thraize types the page a line at a time, and the crew brings in what each line asks for. */
 export class Builder {
   private stopped = false;
   private skipping = false;
@@ -117,6 +117,7 @@ export class Builder {
 
   /** Bring in only what an edit changed. */
   static async replace(stage: Stage, ids: string[]) {
+    if (ids.length) stage.mischief.edited();
     for (const id of ids) {
       const el = blockFor(id);
       if (!el) continue;

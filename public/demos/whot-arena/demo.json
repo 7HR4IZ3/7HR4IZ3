@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Play a whole game of Whot against Amaka, then change the house rules and deal again.",
+  "real": "The practice table, the rules engine, the drawn cards, the card movement, the house rules panel, the rules library and the styles are the app's own files. Only the clock call and the card folder were changed.",
+  "standIn": "Next, the icon package and Supabase. The house rules come from a small screen made for this demo, where the app keeps them in a room. Settings that practice ignores (timer, direction, knockout, star scoring) are left out, and the table is laid out tighter to fit the window.",
+  "madeUp": "Amaka is the app's own practice opponent. The first deal is a chosen one, and every deal after it is chance.",
+  "from": ["components/game-table.tsx", "lib/cards.ts", "lib/rules.ts", "lib/use-card-motion.ts", "lib/use-card-drag.ts", "components/room-settings.tsx", "components/rules-library.tsx", "public/cards/classic"]
+}

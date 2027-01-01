@@ -1,0 +1,1 @@
+export const Demo = (window as any).Demo as { place: "tv" | "page"; still: boolean; frame: (fn: (now: number, seconds: number) => void) => () => void; every: (ms: number, fn: () => void) => () => void; after: (ms: number, fn: () => void) => () => void; on: (what: "rest" | "wake", fn: () => void) => void; ready: () => void; did: (mood?: "yes" | "no" | "wow") => void };

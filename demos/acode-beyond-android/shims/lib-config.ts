@@ -1,0 +1,1 @@
+export default { BASE_URL: "https://acode.app", GITHUB_URL: "https://github.com/Acode-Foundation/Acode", TELEGRAM_URL: "", DISCORD_URL: "", SERVER_PORT: 8158, VIBRATION_TIME: 30, VIBRATION_TIME_LONG: 150, SIDEBAR_SLIDE_START_THRESHOLD_PX: 20, HAS_PRO: true };

@@ -1,0 +1,582 @@
+@import "tailwindcss";
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+:root {
+  --bg: #faf9f6;
+  --surface: #ffffff;
+  --sunken: #f3f1ec;
+  --ink: #1f1e1c;
+  --ink-2: #57534e;
+  --ink-3: #716c64;
+  --line: #e8e5df;
+  --line-strong: #d6d2ca;
+  --accent: #1f4fd1;
+  --accent-soft: #e8eefc;
+  --like: #d0335e;
+  --til: #b7791f;
+  --bug: #2f855a;
+  --clean: #0e7c86;
+  --wow: #7c3aed;
+  --mark: #fff3c9;
+  --mark-edge: #e8b93a;
+  --danger: #b42318;
+  --added: #e3f4e8;
+  --removed: #fbe9e7;
+  /* Avatars without a photo: a soft background and a deep letter, one pair per hue. */
+  --avatar-1: #e3eafb;
+  --avatar-1-ink: #2a4aa8;
+  --avatar-2: #fbe4ea;
+  --avatar-2-ink: #a3304f;
+  --avatar-3: #f8ecd2;
+  --avatar-3-ink: #8a5a12;
+  --avatar-4: #e0f1e6;
+  --avatar-4-ink: #2b6e48;
+  --avatar-5: #dcf0f1;
+  --avatar-5-ink: #1f6b72;
+  --avatar-6: #ece4fb;
+  --avatar-6-ink: #5e36b5;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #151412;
+    --surface: #1b1a18;
+    --sunken: #100f0e;
+    --ink: #ecebe6;
+    --ink-2: #b6b1a8;
+    --ink-3: #938e86;
+    --line: #2a2825;
+    --line-strong: #3a3733;
+    --accent: #8aa7ff;
+    --accent-soft: #1c2440;
+    --like: #f0608a;
+    --til: #f2b84b;
+    --bug: #5fcf8f;
+    --clean: #4fd1db;
+    --wow: #b794f6;
+    --mark: #3a3218;
+    --mark-edge: #c79a2a;
+    --danger: #f97066;
+    --added: #15301f;
+    --removed: #3a1c19;
+    --avatar-1: #1f2a4a;
+    --avatar-1-ink: #a9bfff;
+    --avatar-2: #45202b;
+    --avatar-2-ink: #f5a3b9;
+    --avatar-3: #3d2f14;
+    --avatar-3-ink: #f2cc80;
+    --avatar-4: #183626;
+    --avatar-4-ink: #8fdcae;
+    --avatar-5: #133a3d;
+    --avatar-5-ink: #86dde3;
+    --avatar-6: #2e2347;
+    --avatar-6-ink: #cbb3f7;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-like: var(--like);
+  --color-til: var(--til);
+  --color-bug: var(--bug);
+  --color-clean: var(--clean);
+  --color-wow: var(--wow);
+  --color-mark: var(--mark);
+  --color-mark-edge: var(--mark-edge);
+  --color-danger: var(--danger);
+  --color-added: var(--added);
+  --color-removed: var(--removed);
+  --color-avatar-1: var(--avatar-1);
+  --color-avatar-1-ink: var(--avatar-1-ink);
+  --color-avatar-2: var(--avatar-2);
+  --color-avatar-2-ink: var(--avatar-2-ink);
+  --color-avatar-3: var(--avatar-3);
+  --color-avatar-3-ink: var(--avatar-3-ink);
+  --color-avatar-4: var(--avatar-4);
+  --color-avatar-4-ink: var(--avatar-4-ink);
+  --color-avatar-5: var(--avatar-5);
+  --color-avatar-5-ink: var(--avatar-5-ink);
+  --color-avatar-6: var(--avatar-6);
+  --color-avatar-6-ink: var(--avatar-6-ink);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "SF Mono", Menlo, monospace;
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    /* Taps answer at once: no grey flash, no wait for a double-tap zoom. */
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    /* Installed on a phone the page runs under the status bar (zero in a browser tab). */
+    padding-top: env(safe-area-inset-top);
+    overscroll-behavior-x: none;
+  }
+  /* The status bar's ground when installed, over content scrolling beneath it. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 45;
+    height: env(safe-area-inset-top);
+    background: var(--bg);
+    pointer-events: none;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+/* iPhone and iPad zoom into fields set below 16px; keep them at 16px there.
+   Outside the layers so it wins over text-size utilities. */
+@supports (-webkit-touch-callout: none) {
+  @media (pointer: coarse) {
+    input:not([type="checkbox"], [type="radio"], [type="range"]),
+    textarea,
+    select {
+      font-size: 16px;
+    }
+    /* The code editor's lines and its field share one size: the phone one. */
+    html .code-editor {
+      --editor-lh: 24px;
+      font-size: 16px;
+    }
+  }
+}
+
+/* ----------------------------------------------------------------- code */
+
+.shiki,
+.shiki span {
+  color: var(--shiki-light);
+  background-color: transparent !important;
+}
+@media (prefers-color-scheme: dark) {
+  .shiki,
+  .shiki span {
+    color: var(--shiki-dark);
+  }
+}
+.shiki {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  tab-size: 4;
+}
+
+/* Numbered, selectable lines. The number is a sticky pseudo-element: it never
+   ends up in copied text and stays put while long lines scroll sideways. */
+.code-lines {
+  --code-bg: var(--surface);
+  background: var(--code-bg);
+}
+.code-lines .shiki {
+  display: inline-block;
+  min-width: 100%;
+}
+.code-lines code {
+  display: block;
+  white-space: normal;
+  counter-reset: line var(--line-offset, 0);
+}
+.code-lines .line {
+  display: block;
+  min-height: 20px;
+  padding-right: 20px;
+  white-space: pre;
+  counter-increment: line;
+}
+.code-lines .line::before {
+  content: counter(line);
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  display: inline-block;
+  box-sizing: content-box;
+  width: var(--gutter, 3ch);
+  padding: 0 14px 0 12px;
+  margin-right: 8px;
+  text-align: right;
+  color: var(--ink-3);
+  background: var(--code-bg);
+  box-shadow: 1px 0 0 var(--line);
+  user-select: none;
+  -webkit-user-select: none;
+}
+.code-lines.is-selectable .line::before {
+  cursor: pointer;
+}
+.code-lines.is-selectable .line:hover::before {
+  color: var(--ink);
+}
+.code-lines .line[data-selected],
+.code-lines .line[data-selected]::before {
+  background: var(--mark) !important;
+}
+.code-lines .line[data-selected]::before {
+  color: var(--ink);
+  box-shadow:
+    inset 3px 0 0 var(--mark-edge),
+    1px 0 0 var(--line);
+}
+
+/* A tour step's lines pulse on arrival and on "Show the lines" (the step sets data-pulse for 1.5s).
+   An inset shadow, since the selection's background is !important and animations can't override it. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-pulse] .code-lines .line[data-selected] {
+    animation: step-pulse 1.4s ease-in-out;
+  }
+}
+@keyframes step-pulse {
+  0%,
+  50%,
+  100% {
+    box-shadow: inset 0 0 0 999px transparent;
+  }
+  25%,
+  75% {
+    box-shadow: inset 0 0 0 999px color-mix(in oklab, var(--mark-edge) 30%, transparent);
+  }
+}
+
+/* Wrapped mode: the number hangs in the gutter of each logical line. */
+.code-wrap .shiki {
+  display: block;
+}
+.code-wrap .line {
+  position: relative;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding-left: calc(var(--gutter, 3ch) + 34px);
+}
+.code-wrap .line::before {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  margin: 0;
+  left: 0;
+}
+
+@media (max-width: 640px) {
+  .shiki {
+    font-size: 12px;
+    line-height: 19px;
+  }
+  .code-lines .line {
+    min-height: 19px;
+  }
+  .code-lines .line::before {
+    padding: 0 10px 0 8px;
+  }
+  .code-wrap .line {
+    padding-left: calc(var(--gutter, 3ch) + 26px);
+  }
+}
+
+/* Selectable diff rows, in the reader's compare view. */
+.diff-selectable td[data-num] {
+  cursor: pointer;
+}
+.diff-selectable:hover td[data-num] {
+  color: var(--ink);
+}
+tr[data-selected] {
+  background: var(--mark) !important;
+}
+tr[data-selected] td:first-child {
+  box-shadow: inset 3px 0 0 var(--mark-edge);
+}
+
+/* Write's code editor (components/posts/code-editor.tsx): a transparent
+   textarea over coloured lines. Both must share every metric, so they take
+   them from here. 16px on phones, where smaller text makes iOS zoom in. */
+.code-editor {
+  --editor-lh: 24px;
+  font-family: var(--font-mono);
+  font-size: 16px;
+  line-height: var(--editor-lh);
+  tab-size: 4;
+}
+@media (min-width: 640px) {
+  .code-editor {
+    --editor-lh: 20px;
+    font-size: 13px;
+  }
+}
+.code-editor .shiki,
+.code-editor textarea {
+  margin: 0;
+  border: 0;
+  font: inherit;
+  line-height: inherit;
+  letter-spacing: 0;
+  tab-size: inherit;
+  white-space: pre;
+}
+.code-editor code {
+  display: block;
+  white-space: normal;
+}
+.code-editor .line {
+  display: block;
+  min-height: var(--editor-lh);
+  white-space: pre;
+}
+.code-editor .line[data-caret] {
+  background: color-mix(in oklab, var(--accent) 6%, transparent);
+}
+.code-editor textarea {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  caret-color: var(--ink);
+}
+.code-editor textarea::selection {
+  background: color-mix(in oklab, var(--accent) 28%, transparent);
+}
+
+/* ----------------------------------------------------------------- prose */
+
+.prose-post {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.prose-post p + p,
+.prose-post ul,
+.prose-post ol,
+.prose-post pre,
+.prose-post blockquote {
+  margin-top: 0.6em;
+}
+.prose-post a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.prose-post ul {
+  list-style: disc;
+  padding-left: 1.25em;
+}
+.prose-post ol {
+  list-style: decimal;
+  padding-left: 1.25em;
+}
+.prose-post blockquote {
+  border-left: 2px solid var(--line-strong);
+  padding-left: 0.8em;
+  color: var(--ink-2);
+}
+.prose-post code {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 0.05em 0.3em;
+}
+.prose-post pre {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  overflow-x: auto;
+}
+.prose-post pre code {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* README / markdown documents in the reader */
+.prose-doc {
+  font-size: 15px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+.prose-doc > * + * {
+  margin-top: 0.9em;
+}
+.prose-doc h1,
+.prose-doc h2,
+.prose-doc h3,
+.prose-doc h4 {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+  margin-top: 1.4em;
+}
+.prose-doc h1 {
+  font-size: 1.9em;
+}
+.prose-doc h2 {
+  font-size: 1.45em;
+  padding-bottom: 0.25em;
+  border-bottom: 1px solid var(--line);
+}
+.prose-doc h3 {
+  font-size: 1.2em;
+}
+.prose-doc > :first-child {
+  margin-top: 0;
+}
+/* Underlined, so a link in a paragraph doesn't rely on colour alone. */
+.prose-doc a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+.prose-doc a:hover {
+  text-decoration-thickness: 2px;
+}
+.prose-doc ul {
+  list-style: disc;
+  padding-left: 1.5em;
+}
+.prose-doc ol {
+  list-style: decimal;
+  padding-left: 1.5em;
+}
+.prose-doc li + li {
+  margin-top: 0.25em;
+}
+.prose-doc code {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  background: var(--sunken);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+}
+.prose-doc pre {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  line-height: 20px;
+  background: var(--sunken);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+.prose-doc pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+.prose-doc blockquote {
+  border-left: 3px solid var(--line-strong);
+  padding-left: 1em;
+  color: var(--ink-2);
+}
+.prose-doc img {
+  display: inline-block;
+  max-width: 100%;
+  height: auto;
+}
+.prose-doc table {
+  display: block;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.prose-doc th,
+.prose-doc td {
+  border: 1px solid var(--line);
+  padding: 6px 10px;
+  vertical-align: top;
+  /* "anywhere" (above) lets a column shrink to one letter; in a table, words
+     break only at spaces, and a table too wide for the screen scrolls. */
+  overflow-wrap: normal;
+}
+.prose-doc th {
+  text-align: start;
+}
+/* Code in a cell breaks only at its spaces, never at the hyphens of `--dry-run`. */
+.prose-doc :is(th, td) code {
+  white-space: nowrap;
+}
+.prose-doc :is(th, td) code:has(.code-part) {
+  white-space: normal;
+}
+.prose-doc :is(th, td) .code-part {
+  white-space: nowrap;
+}
+.prose-doc hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Sideways strips of chips or tabs: scroll without a visible bar. */
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Lines with line comments: the number turns accent with a thin rule. */
+.code-lines .line[data-commented]:not([data-selected])::before {
+  color: var(--accent);
+  box-shadow:
+    inset 2px 0 0 var(--accent),
+    1px 0 0 var(--line);
+}
+
+/* Contribution calendar (F53): five steps of the accent over the sunken tone. */
+.cal-day {
+  background: var(--sunken);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 6%, transparent);
+}
+.cal-day[data-step="1"] {
+  background: color-mix(in oklab, var(--accent) 25%, var(--sunken));
+}
+.cal-day[data-step="2"] {
+  background: color-mix(in oklab, var(--accent) 50%, var(--sunken));
+}
+.cal-day[data-step="3"] {
+  background: color-mix(in oklab, var(--accent) 75%, var(--sunken));
+}
+.cal-day[data-step="4"] {
+  background: var(--accent);
+}

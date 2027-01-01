@@ -1,0 +1,14 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Point at anything on the page, say what to change, and watch it reach the coding session and come back changed.",
+  "real": "Both halves of the project run here: the browser client (overlay, selection, comment box, queue, panel, styles) and the OpenCode plugin (its session, its message handling and the exact prompt it writes). One line was added to the client so its panel shows a mode changed in the comment box, and one line that finds the plugin's own folder was replaced.",
+  "standIn": "The WebSocket between the two halves, which here is messages between two frames, the page address, html2canvas, the temporary folder, and OpenCode itself. The agent is a small script that reads only the plugin's prompt. It knows colour, size, spacing, wording, corners, bold and hiding, and says so when it can't.",
+  "madeUp": "The kite shop and its two files.",
+  "from": [
+    "client/src",
+    "plugin/src/index.ts",
+    "plugin/src/server.ts",
+    "plugin/src/session.ts"
+  ]
+}

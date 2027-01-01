@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { PokeKey } from "@/components/poke-key";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import type { Stage, Status } from "@/stage/engine";
 
@@ -42,6 +43,7 @@ export function SceneLayers({ back, front, children }: { back: ReactNode; front:
     <div className="world" data-scene-world="">
       <div className="tilt" data-scene-tilt="">
         {back}
+        <PokeKey />
         <div className="slab" data-scene-slab=""><div className="sheet" data-scene-sheet="">{children}</div></div>
         <div className="crew-layer" data-scene-layer="" aria-hidden="true">
           <span className="crew-tag" data-me="" hidden ref={tag} />

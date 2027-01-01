@@ -1,0 +1,31 @@
+
+/* The sample repository isn't on GitHub, so links to it there are left out. So is the library, which this demo has no page for. */
+a[href*="github.com"],a[href*="githubusercontent.com"],a[href="/snippets"],a[href="/compose/drafts"],a[href="/settings/alerts"],a[href="/settings/profile"],[aria-label="Schedule"],[aria-label="New folder"],[aria-label="Import one of your gists"],[title="GitHub profile"],[title="GitHub profile"]~button,[role="tab"][href$="/collections"]{display:none!important}
+html{scrollbar-width:thin;scrollbar-color:var(--line-strong) transparent}
+/* The stored Newsreader has one weight; headings are semibold. */
+.font-serif.font-semibold,.font-serif .font-semibold{-webkit-text-stroke:.3px currentColor}
+/* On the small television: the same pages with shorter bars, and the one thing to press always in view. */
+html[data-at="tv"]{--bar:40px}
+html[data-at="tv"] header>.flex.h-\[53px\]{height:42px}
+html[data-at="tv"] nav[aria-label="Primary"] ul{height:var(--bar)}
+html[data-at="tv"] main:has(nav[aria-label="Path"])~nav,html[data-at="tv"] body:has(nav[aria-label="Path"]) nav[aria-label="Primary"]{display:none}
+html[data-at="tv"] main{padding-bottom:var(--bar)}
+html[data-at="tv"] body:has(nav[aria-label="Path"]) main,html[data-at="tv"] main:has(form>ol){padding-bottom:0}
+html[data-at="tv"] div:has(>[aria-label="Selected lines"]){bottom:8px;padding-bottom:0}
+html[data-at="tv"] [aria-label="Selected lines"] .max-sm\:sr-only{position:static;width:auto;height:auto;margin:0;clip-path:none}
+html[data-at="tv"] [aria-label="Selected lines"]>:is([aria-label="Add another range"],[aria-label="Who last changed these lines"],[title^="Copy a permanent"]){display:none}
+html[data-at="tv"] figure>.sm\:hidden{display:none}
+html[data-at="tv"] main form>ol{padding-top:0}
+html[data-at="tv"] main form:has(>ol)>:last-child{position:sticky;bottom:0;z-index:2;background:var(--bg)}
+html[data-at="tv"] .fixed.size-14{display:none}
+html[data-at="tv"] main:not(:has(#reply)):has(header [role="tablist"])>div:has(>form){display:none}
+@media (max-height:260px){
+html[data-at="tv"] header>.flex.h-\[53px\]{height:36px}
+html[data-at="tv"] main div:has(>form>ol){padding-block:6px 0}
+html[data-at="tv"] main form .code-lines{padding-block:3px}
+html[data-at="tv"] main form>ol :is(figcaption){padding-block:3px}
+html[data-at="tv"] main form .mt-3,html[data-at="tv"] main form .mt-4{margin-top:3px}html[data-at="tv"] main form textarea{margin-top:3px;min-height:52px}
+html[data-at="tv"] main form:has(>ol)>:last-child{padding-block:3px}
+}
+/* The round Write button would sit on the form's own button while code is being chosen. */
+@media (max-width:640px){body:has([aria-label="Where the code comes from"]) .fixed.size-14{display:none}}

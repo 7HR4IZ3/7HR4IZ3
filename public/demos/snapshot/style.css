@@ -1,0 +1,27 @@
+:root { --fs: clamp(10.5px, 1.9vw, 14px); --x: 1ch; --y: 1.42em; color-scheme: dark; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+body { background: #0b1020; color: #e6edf7; font: 400 var(--fs)/1.42 ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; }
+#term { display: flex; flex-direction: column; height: 100%; }
+#shell, #tui { flex: 1; min-height: 0; }
+#shell { overflow: auto; padding: 1em 1.2em; scrollbar-width: thin; scrollbar-color: #2d3b5b transparent; cursor: text; }
+#log div { white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 2; }
+.typed { color: #63d7ff; }
+.a1 { font-weight: 700; } .a2 { opacity: .7; } .a31 { color: #ff7b8a; } .a32 { color: #78e08f; } .a33 { color: #ffd166; } .a35 { color: #b59cff; } .a36 { color: #63d7ff; } .a90 { color: #8ea0bd; }
+#line { display: flex; gap: 1ch; color: #63d7ff; }
+#input { flex: 1; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: #e6edf7; font: inherit; caret-color: #63d7ff; }
+@media (pointer: coarse) { #input { font-size: 16px; line-height: 1.1; } }
+/* the cells of the full-screen program */
+.box { display: flex; min-width: 0; min-height: 0; overflow: hidden; }
+.boxed { box-shadow: inset 0 0 0 1px var(--line); }
+.text { flex: none; min-width: 0; overflow: hidden; white-space: pre; text-overflow: ellipsis; }
+#tui .text { flex: none; }
+#tui .boxed > .text { max-width: 100%; }
+#keys { display: flex; flex: none; gap: 6px; overflow-x: auto; padding: 7px 8px; border-top: 1px solid #2d3b5b; background: #121a2b; scrollbar-width: none; }
+#keys button { flex: none; min-width: 40px; min-height: 36px; padding: 0 11px; border: 1px solid #2d3b5b; border-radius: 5px; background: #182238; color: #e6edf7; font: inherit; white-space: nowrap; cursor: pointer; }
+#keys[data-kind="lines"] button:first-child, #keys button:hover { border-color: #63d7ff; }
+#keys[data-kind="keys"] button { flex: 1 1 auto; min-width: 36px; padding: 0 6px; }
+#keys kbd { color: #63d7ff; font: inherit; font-weight: 700; }
+button:focus-visible { outline: 2px solid #63d7ff; outline-offset: 1px; }
+@media (pointer: coarse) { #keys button { min-height: 42px; } }

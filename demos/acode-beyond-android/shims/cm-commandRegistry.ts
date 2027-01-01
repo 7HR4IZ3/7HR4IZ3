@@ -1,0 +1,1 @@
+export const getResolvedKeyBindings = () => ({ newFile: { key: "Ctrl-N" }, openFile: { key: "Ctrl-O" }, openFolder: { key: "Ctrl-Shift-O" }, openTerminal: { key: "Ctrl-`" }, openCommandPalette: { key: "Ctrl-Shift-P" } });

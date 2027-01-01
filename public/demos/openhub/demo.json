@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Read code, pick some lines, post about them, and follow any quote back to where it came from.",
+  "real": "The feed, the code reader, the line selection, the links to lines, the quotes, replies and polls, the suggested changes with their diffs, the branch and file menus, the composer and the profiles are the project's own components and functions. Files that read the browser's address got one added line so they run inside the frame. Quoted code is cut from the files by the project's own rules.",
+  "standIn": "Convex keeps its posts in memory, GitHub is a small repository inside the demo, Next's pages and links are a small router, and the code colouring is a short tokenizer. The styles are the project's Tailwind classes turned into plain CSS. The post and account menus are shorter, the small icons are redrawn, and links to GitHub, the library, drafts, scheduling, bookmark folders, settings and sign in are left out.",
+  "madeUp": "The repository ada/tidepool, the other repository names, the four people, and every post, reply and number.",
+  "from": ["components/posts", "components/reader", "components/repos", "components/discovery", "components/people", "components/bookmarks", "components/notifications", "components/shell", "lib", "app/(reader)/repos", "app/(social)/compose", "app/api/repos", "app/globals.css"]
+}

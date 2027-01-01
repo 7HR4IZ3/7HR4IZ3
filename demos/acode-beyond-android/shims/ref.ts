@@ -1,0 +1,1 @@
+export default () => new Proxy({ el: null } as any, { get: (own, key) => { if (key === "el") return own.el; const value = own.el ? own.el[key] : key === "style" ? {} : undefined; return typeof value === "function" ? value.bind(own.el) : value; }, set: (own, key, value) => { if (key === "el") own.el = value; else own.el[key] = value; return true; } });

@@ -1,0 +1,38 @@
+/** The Radix icons the project uses, redrawn on the same 15 unit grid. */
+import type { SVGProps } from "react";
+
+const icon = (d: string) => function Icon(props: SVGProps<SVGSVGElement>) { return <svg width="15" height="15" viewBox="0 0 15 15" fill="none" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round" aria-hidden {...props}><path d={d} /></svg>; };
+const solid = (d: string) => function Icon(props: SVGProps<SVGSVGElement>) { return <svg width="15" height="15" viewBox="0 0 15 15" fill="currentColor" aria-hidden {...props}><path d={d} /></svg>; };
+export const ArrowLeftIcon = icon("M7 3.5 3 7.5l4 4M3.2 7.5H12");
+export const BellIcon = icon("M3.5 10.5h8c-.8-.8-1-1.7-1-4a3 3 0 0 0-6 0c0 2.3-.2 3.2-1 4zM6.3 12.7h2.4");
+export const CalendarIcon = icon("M2 3.5h11v9.5H2zM2 6.5h11M5 2v2.5M10 2v2.5");
+export const ChatBubbleIcon = icon("M2.5 2.5h10a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H8l-3.5 2.7v-2.7h-2a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z");
+export const ChevronLeftIcon = icon("M9 3.5 5 7.5l4 4");
+export const ChevronRightIcon = icon("M6 3.5l4 4-4 4");
+export const CircleBackslashIcon = icon("M7.5 1.5a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM3.3 3.3l8.4 8.4");
+export const Cross2Icon = icon("M3.5 3.5l8 8M11.5 3.5l-8 8");
+export const DotsHorizontalIcon = solid("M3 6.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.200zM7.5 6.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.200zM12 6.4a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.200z");
+export const EnterFullScreenIcon = icon("M2.5 5.5v-3h3M9.5 2.5h3v3M12.5 9.5v3h-3M5.5 12.5h-3v-3");
+export const ExclamationTriangleIcon = icon("M7.5 2 1.5 12.5h12zM7.5 6v3.2M7.5 10.8v.1");
+export const ExitIcon = icon("M5.5 2.5h-3v10h3M6 7.5h7M10.2 4.7 13 7.5l-2.8 2.8");
+export const ExternalLinkIcon = icon("M6.5 3.5h-3v8h8v-3M8.5 2.5h4v4M12.3 2.7 6.8 8.2");
+export const FileIcon = icon("M3.5 1.5h5l3 3v9h-8zM8.5 1.5v3h3");
+export const FileTextIcon = icon("M3.5 1.5h5l3 3v9h-8zM8.5 1.5v3h3M5.5 7h4M5.5 9h4M5.5 11h2.5");
+export const GearIcon = icon("M7.5 5.3a2.2 2.2 0 1 0 0 4.4 2.2 2.2 0 0 0 0-4.4zM7.5 1.5v2M7.5 11.5v2M1.5 7.5h2M11.5 7.5h2M3.3 3.3l1.4 1.4M10.3 10.3l1.4 1.4M3.3 11.7l1.4-1.4M10.3 4.7l1.4-1.4");
+export const GitHubLogoIcon = solid("M7.5.9a6.700 6.700 0 0 0-2.100 13c.3.1.5-.2.5-.4v-1.300c-1.900.4-2.300-.8-2.300-.8-.3-.8-.7-1-.7-1-.6-.4 0-.4 0-.4.7 0 1 .7 1 .7.600 1 1.600.7 2 .6.1-.5.200-.7.4-.9-1.500-.2-3-.7-3-3.300 0-.7.3-1.300.7-1.800-.1-.2-.3-.9.1-1.800 0 0 .6-.2 1.800.7a6.300 6.300 0 0 1 3.400 0c1.300-.9 1.800-.7 1.800-.7.4.9.2 1.600.1 1.800.400.5.700 1.100.7 1.800 0 2.600-1.600 3.100-3 3.300.2.200.4.6.4 1.200v1.900c0 .2.2.5.6.4A6.700 6.700 0 0 0 7.5.9z");
+export const Link1Icon = icon("M6 4.5H4.5a3 3 0 0 0 0 6H6M9 4.5h1.5a3 3 0 0 1 0 6H9M5 7.5h5");
+export const Link2Icon = icon("M6 4.5H4.5a3 3 0 0 0 0 6H6M9 4.5h1.5a3 3 0 0 1 0 6H9M5 7.5h5");
+export const LockClosedIcon = icon("M3.5 6.5h8v6.5h-8zM5 6.5V4.5a2.5 2.5 0 0 1 5 0v2");
+export const MagnifyingGlassIcon = icon("M6.5 2a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM9.8 9.8 13 13");
+export const Pencil1Icon = icon("M10.8 1.8l2.4 2.4-8.2 8.2-3 .6.6-3zM9.3 3.3l2.4 2.4");
+export const PersonIcon = icon("M7.5 2a2.7 2.7 0 1 0 0 5.4 2.7 2.7 0 0 0 0-5.4zM2.5 13c.3-2.7 2.3-4 5-4s4.7 1.3 5 4");
+export const PlusIcon = icon("M7.5 2.5v10M2.5 7.5h10");
+export const ReloadIcon = icon("M12.5 7.5a5 5 0 1 1-1.6-3.7L12.5 5M12.5 2v3h-3");
+export const ResetIcon = icon("M4.5 2.5 2 5l2.5 2.5M2.2 5H9a3.7 3.7 0 0 1 0 7.5H4");
+export const SpeakerLoudIcon = icon("M7 3 4 5.5H1.5v4H4L7 12zM9.5 5.5a3 3 0 0 1 0 4M11.3 3.8a5.4 5.4 0 0 1 0 7.4");
+export const SpeakerOffIcon = icon("M7 3 4 5.5H1.5v4H4L7 12zM9.5 5.8l3.5 3.5M13 5.8 9.5 9.3");
+export const StarIcon = icon("M7.5 1.7l1.7 3.7 4 .5-3 2.7.8 4-3.5-2-3.5 2 .8-4-3-2.7 4-.5z");
+export const TrashIcon = icon("M2.5 4h10M5.5 4V2.5h4V4M3.7 4l.6 9h6.4l.6-9M6.3 6.3v4.4M8.7 6.3v4.4");
+export const UploadIcon = icon("M7.5 9.5v-7M4.7 5.2l2.8-2.8 2.8 2.8M2.5 9.5v3.5h10V9.5");
+export const ArchiveIcon = icon("M2 2.5h11v3H2zM3 5.5h9v7H3zM6 8h3");
+export const BookmarkIcon = icon("M4 2h7v11l-3.5-2.7L4 13z");

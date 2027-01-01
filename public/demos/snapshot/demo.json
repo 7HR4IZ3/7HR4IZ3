@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Snapshot's own commands, review screen and dashboard, running on a made-up repository.",
+  "real": "The nine commands shown (src/commands) and the two full-screen views (src/ui/review, src/ui/dashboard) are the project's own files, unchanged.",
+  "standIn": "Git and the terminal. A small in-memory repository answers for Git, and the terminal library's boxes are drawn as HTML.",
+  "madeUp": "The snake project, both agents and their edits.",
+  "from": ["src/commands", "src/ui/review/run.ts", "src/ui/dashboard/run.ts", "src/ui/opentui"]
+}

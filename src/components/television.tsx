@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Demo, DemoDialog } from "@/components/demo";
 import { useDesk } from "@/components/desk";
 import { Icon, type IconName } from "@/components/icons";
 import { useScene } from "@/components/scene";
-import { CodeScreen, CodeLine } from "@/models/code";
-import { models } from "@/models";
+import { CodeLine, CodeScreen, CodeText } from "@/models/code";
 import type { Stage } from "@/stage/engine";
+import { demos, demoKind, hasDemo } from "@/content/demos";
 import { broadcastSources } from "@/content/projects";
 
 // Broadcast device geometry. The evidence is broadcast at 224×140 and upscaled
@@ -33,7 +34,7 @@ const BAYER_8 = [
 
 const STATIC_BURST_MS = 140; // ~6–8 frames of noise per channel change
 const POWER_ON_MS = 480; // longer burst when the device first receives a channel
-const RESOLVE_MS = 1500; // how long the 1-bit picture shows before the working model takes over
+const RESOLVE_MS = 1500; // how long the 1-bit picture shows before the working demo is loaded
 
 // Pictures are kept between visits to a channel, so none is decoded twice.
 const pictures = new Map<string, HTMLImageElement>();
@@ -243,10 +244,17 @@ function Key({ icon, label, onClick, on, disabled }: { icon: IconName; label: st
   return <button type="button" className="bcast__key" aria-label={label} data-name={label} aria-pressed={on} disabled={disabled} onClick={onClick}><Icon name={icon} size={18} /></button>;
 }
 
+/** What he is typing to put the page right, for as long as he types it. */
+function useFix(stage: Stage | null) {
+  const [line, setLine] = useState<string | null>(null);
+  useEffect(() => stage?.watchFix(setLine), [stage]);
+  return line;
+}
+
 /**
  * The television. It changes channel as you read down the page, the way it
- * always has: static, then the real capture in 1-bit dither, and now a small
- * working model of the project. The coder sits on top of it, so it is also
+ * always has: static, then the real capture in 1-bit dither, and then a working
+ * demo of the project. The coder sits on top of it, so it is also
  * where the page's own code is typed.
  */
 export function Television() {
@@ -257,14 +265,19 @@ export function Television() {
   const chassis = useRef<HTMLDivElement>(null);
   const state = useRef({ channel: -1, src: "", slug: "", burst: 0, drawn: "", tiltX: 0, tiltY: 0, x: 0, y: 0 });
   const [resolved, setResolved] = useState<string | null>(null);
+  const [up, setUp] = useState<string | null>(null); // the demo that has drawn its first picture
+  const [broken, setBroken] = useState<string[]>([]); // those that wouldn't start: their picture stays
+  const [open, setOpen] = useState(false);
+  const fix = useFix(stage);
+  const bigger = useRef<HTMLButtonElement>(null);
 
   const entry = chapter >= 2 ? desk.projects[chapter - 2] : undefined;
   const project = entry?.project;
   const src = project ? broadcastSources[project.slug]?.src ?? project.media?.src ?? "" : "";
   const channel = chapter === 1 ? 1 : project ? chapter : 0;
-  const Model = project ? models[project.slug] : undefined;
+  const demo = project && hasDemo(project.slug) && !broken.includes(project.slug) ? project.slug : null;
   const showCode = desk.editing || desk.opening;
-  const showModel = !!Model && !showCode && desk.line === null && resolved === entry!.id;
+  const showDemo = !!demo && !showCode && desk.line === null && !open && resolved === entry!.id;
 
   useEffect(() => {
     const now = state.current;
@@ -342,25 +355,27 @@ export function Television() {
   let live: ReactNode = null;
   if (showCode) live = <CodeScreen />;
   else if (desk.line !== null) live = <CodeLine text={desk.line} />;
-  else if (showModel && Model) live = <Model stage={stage} />;
+  else if (showDemo) live = <Demo key={demo} slug={demo} title={project!.title} place="tv" onReady={() => setUp(demo)} onFail={() => setBroken((list) => [...list, demo])} onEscape={() => bigger.current?.focus()} />;
 
   return (
     <div className="bcast" role="region" aria-label="Television">
-      <div className="bcast__chassis" ref={chassis} data-ledge="stuck">
+      <div className="bcast__chassis" ref={chassis} data-ledge="stuck" data-fixing={fix ? "" : undefined}>
         <div className="bcast__topbar" aria-hidden="true">
           <span className="bcast__reel"><i /><i /><i /></span>
-          <span className="bcast__call">THRAIZE SIGNAL BUREAU</span>
+          <span className="bcast__call">{showDemo && up === demo ? demoKind[demos[demo].kind].toUpperCase() : "THRAIZE SIGNAL BUREAU"}</span>
           <span className="bcast__lamp" data-busy={!desk.built || undefined} />
         </div>
         <div className="bcast__screen">
-          <canvas ref={tube} className="bcast__tube" width={SCREEN_W} height={SCREEN_H} role="img" aria-label={project ? `${project.title}, a real capture in 1-bit dither` : "A test card"} aria-hidden={live ? true : undefined} />
-          {live && <div className="bcast__live" key={showCode ? "code" : desk.line !== null ? "line" : entry?.id} role="group" aria-label={showCode ? "The code of this page" : project ? `A small working model of ${project.title}` : undefined}>{live}</div>}
+          <canvas ref={tube} className="bcast__tube" width={SCREEN_W} height={SCREEN_H} role="img" aria-label={project ? `${project.title}, a real capture in 1-bit dither` : "A test card"} aria-hidden={live && (!showDemo || up === demo) ? true : undefined} />
+          {live && <div className="bcast__live" key={showCode ? "code" : desk.line !== null ? "line" : entry?.id} data-demo={showDemo ? (up === demo ? "on" : "wait") : undefined} role="group" aria-label={showCode ? "The code of this page" : project ? `A working demo of ${project.title}` : undefined}>{live}</div>}
           <span className="bcast__scanlines" aria-hidden="true" />
           <span className="bcast__tint" aria-hidden="true" />
         </div>
         <div className="bcast__caption">
-          <p className="bcast__channel"><span>CH {number}</span> · {name}</p>
+          <p className="bcast__channel" hidden={!!fix}><span>CH {number}</span><b data-short={project && !showCode ? "" : undefined}> · {name}</b></p>
+          {fix && <p className="bcast__fix" aria-hidden="true"><CodeText text={fix} /></p>}
           <div className="bcast__keys">
+            {demo && !showCode && !desk.opening && <button type="button" ref={bigger} className="bcast__key" aria-label={`Open the ${project!.title} demo bigger`} data-name="Bigger" onClick={() => setOpen(true)}><Icon name="bigger" size={18} /></button>}
             <Key icon="down" label="Next channel" onClick={() => turn(1)} disabled={channel >= last} />
             <Key icon="up" label="Previous channel" onClick={() => turn(-1)} disabled={channel === 0} />
             {desk.opening
@@ -373,6 +388,7 @@ export function Television() {
           </div>
         </div>
       </div>
+      {open && demo && <DemoDialog slug={demo} title={project!.title} onClose={() => { setOpen(false); bigger.current?.focus(); }} />}
       <p className="sr-only" role="status">{status?.building && desk.opening ? "The crew is building this page." : ""}</p>
     </div>
   );

@@ -1,0 +1,13 @@
+{
+  "name": "tidepool",
+  "version": "0.3.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^4.0.0"
+  }
+}

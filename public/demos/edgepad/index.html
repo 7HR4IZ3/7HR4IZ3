@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edgepad</title>
+<link rel="stylesheet" href="style.css">
+<main>
+  <section id="screen" aria-label="Desktop">
+    <div id="stage" class="stage"></div>
+    <div id="lesson"></div>
+    <div id="backing"></div>
+    <svg id="hud" aria-hidden="true"></svg>
+    <div id="glass" tabindex="-1" role="application" aria-label="Control pad"></div>
+    <svg id="cursor" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3L19 11.500L12.500 13L9.500 19.500Z" fill="#fff" stroke="#0b0c10" stroke-width="1.600" stroke-linejoin="round"/></svg>
+    <div id="dim"></div>
+  </section>
+  <section id="deck" aria-label="Keyboard and touchpad">
+    <div class="keys"><i>Ctrl</i><i>Super</i><button id="alt" aria-pressed="true" aria-label="Alt"><span>Alt</span></button><i class="wide"></i><i>Alt Gr</i><i>Ctrl</i></div>
+    <div id="touchpad" tabindex="0" role="application" aria-label="Touchpad" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight 1 2 3 4 5 6 7 8 A S D F"><i id="finger"></i></div>
+  </section>
+  <div id="settings"></div>
+</main>
+<script src="../kit.js"></script>
+<script src="app.js"></script>

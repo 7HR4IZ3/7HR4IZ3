@@ -1,0 +1,426 @@
+{
+  "app": "Notes",
+  "bundleId": "com.apple.Notes",
+  "pid": 0,
+  "capturedAt": "2026-12-10T00:00:00Z",
+  "options": {
+    "note": "Synthetic sample in ax-explorer's dump format (no personal content). Replace with scrubbed S1 dumps."
+  },
+  "totals": {
+    "elements": 29,
+    "readMs": 0,
+    "axCalls": 0,
+    "axTimeMs": 0,
+    "axErrors": 0,
+    "axTimeouts": 0,
+    "needsPixelsRegions": 1,
+    "roleCounts": {}
+  },
+  "windows": [
+    {
+      "title": "Trip to Lagos",
+      "frame": [
+        200,
+        120,
+        700,
+        460
+      ],
+      "elements": 29,
+      "maxDepth": 7,
+      "readMs": 0,
+      "needsPixelsRegions": 1,
+      "tree": {
+        "role": "AXWindow",
+        "frame": [
+          200,
+          120,
+          700,
+          460
+        ],
+        "childCount": 2,
+        "subrole": "AXStandardWindow",
+        "title": "Trip to Lagos",
+        "actions": [
+          "AXRaise"
+        ],
+        "children": [
+          {
+            "role": "AXToolbar",
+            "frame": [
+              200,
+              120,
+              700,
+              52
+            ],
+            "childCount": 3,
+            "children": [
+              {
+                "role": "AXButton",
+                "frame": [
+                  720,
+                  132,
+                  32,
+                  28
+                ],
+                "childCount": 0,
+                "label": "New Item",
+                "actions": [
+                  "AXPress"
+                ]
+              },
+              {
+                "role": "AXButton",
+                "frame": [
+                  760,
+                  132,
+                  32,
+                  28
+                ],
+                "childCount": 0,
+                "label": "Share",
+                "actions": [
+                  "AXPress",
+                  "AXShowMenu"
+                ]
+              },
+              {
+                "role": "AXTextField",
+                "frame": [
+                  800,
+                  132,
+                  90,
+                  28
+                ],
+                "childCount": 0,
+                "subrole": "AXSearchField",
+                "placeholder": "Search",
+                "value": "",
+                "actions": [
+                  "AXConfirm"
+                ]
+              }
+            ]
+          },
+          {
+            "role": "AXSplitGroup",
+            "frame": [
+              200,
+              172,
+              700,
+              408
+            ],
+            "childCount": 2,
+            "children": [
+              {
+                "role": "AXScrollArea",
+                "frame": [
+                  200,
+                  172,
+                  200,
+                  408
+                ],
+                "childCount": 1,
+                "children": [
+                  {
+                    "role": "AXOutline",
+                    "frame": [
+                      200,
+                      172,
+                      200,
+                      408
+                    ],
+                    "childCount": 4,
+                    "children": [
+                      {
+                        "role": "AXRow",
+                        "frame": [
+                          212,
+                          180,
+                          176,
+                          30
+                        ],
+                        "childCount": 1,
+                        "selected": true,
+                        "actions": [
+                          "AXShowMenu"
+                        ],
+                        "children": [
+                          {
+                            "role": "AXCell",
+                            "frame": [
+                              212,
+                              180,
+                              176,
+                              30
+                            ],
+                            "childCount": 1,
+                            "children": [
+                              {
+                                "role": "AXStaticText",
+                                "frame": [
+                                  224,
+                                  186,
+                                  150,
+                                  18
+                                ],
+                                "childCount": 0,
+                                "value": "Travel"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "role": "AXRow",
+                        "frame": [
+                          212,
+                          212,
+                          176,
+                          30
+                        ],
+                        "childCount": 1,
+                        "actions": [
+                          "AXShowMenu"
+                        ],
+                        "children": [
+                          {
+                            "role": "AXCell",
+                            "frame": [
+                              212,
+                              212,
+                              176,
+                              30
+                            ],
+                            "childCount": 1,
+                            "children": [
+                              {
+                                "role": "AXStaticText",
+                                "frame": [
+                                  224,
+                                  218,
+                                  150,
+                                  18
+                                ],
+                                "childCount": 0,
+                                "value": "Work"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "role": "AXRow",
+                        "frame": [
+                          212,
+                          244,
+                          176,
+                          30
+                        ],
+                        "childCount": 1,
+                        "actions": [
+                          "AXShowMenu"
+                        ],
+                        "children": [
+                          {
+                            "role": "AXCell",
+                            "frame": [
+                              212,
+                              244,
+                              176,
+                              30
+                            ],
+                            "childCount": 1,
+                            "children": [
+                              {
+                                "role": "AXStaticText",
+                                "frame": [
+                                  224,
+                                  250,
+                                  150,
+                                  18
+                                ],
+                                "childCount": 0,
+                                "value": "Recipes"
+                              }
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "role": "AXRow",
+                        "frame": [
+                          212,
+                          276,
+                          176,
+                          30
+                        ],
+                        "childCount": 1,
+                        "actions": [
+                          "AXShowMenu"
+                        ],
+                        "children": [
+                          {
+                            "role": "AXCell",
+                            "frame": [
+                              212,
+                              276,
+                              176,
+                              30
+                            ],
+                            "childCount": 1,
+                            "children": [
+                              {
+                                "role": "AXStaticText",
+                                "frame": [
+                                  224,
+                                  282,
+                                  150,
+                                  18
+                                ],
+                                "childCount": 0,
+                                "value": "Ideas"
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "role": "AXGroup",
+                "frame": [
+                  400,
+                  172,
+                  500,
+                  408
+                ],
+                "childCount": 5,
+                "children": [
+                  {
+                    "role": "AXStaticText",
+                    "frame": [
+                      432,
+                      192,
+                      300,
+                      28
+                    ],
+                    "childCount": 0,
+                    "value": "Trip to Lagos",
+                    "style": {
+                      "family": "SF Pro",
+                      "size": 22,
+                      "color": "#FFFFFFFF",
+                      "runs": 1
+                    }
+                  },
+                  {
+                    "role": "AXTextField",
+                    "frame": [
+                      432,
+                      232,
+                      440,
+                      30
+                    ],
+                    "childCount": 0,
+                    "placeholder": "Add a note",
+                    "value": "",
+                    "actions": [
+                      "AXConfirm"
+                    ]
+                  },
+                  {
+                    "role": "AXList",
+                    "frame": [
+                      432,
+                      276,
+                      440,
+                      104
+                    ],
+                    "childCount": 3,
+                    "children": [
+                      {
+                        "role": "AXCheckBox",
+                        "frame": [
+                          432,
+                          280,
+                          440,
+                          28
+                        ],
+                        "childCount": 0,
+                        "title": "Book hotel",
+                        "value": "1",
+                        "actions": [
+                          "AXPress"
+                        ]
+                      },
+                      {
+                        "role": "AXCheckBox",
+                        "frame": [
+                          432,
+                          314,
+                          440,
+                          28
+                        ],
+                        "childCount": 0,
+                        "title": "Charge power bank",
+                        "value": "0",
+                        "actions": [
+                          "AXPress"
+                        ]
+                      },
+                      {
+                        "role": "AXCheckBox",
+                        "frame": [
+                          432,
+                          348,
+                          440,
+                          28
+                        ],
+                        "childCount": 0,
+                        "title": "Print boarding pass",
+                        "value": "0",
+                        "actions": [
+                          "AXPress"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "role": "AXSlider",
+                    "frame": [
+                      432,
+                      404,
+                      200,
+                      24
+                    ],
+                    "childCount": 0,
+                    "label": "Text size",
+                    "value": "14",
+                    "actions": [
+                      "AXIncrement",
+                      "AXDecrement"
+                    ]
+                  },
+                  {
+                    "role": "AXImage",
+                    "frame": [
+                      432,
+                      444,
+                      440,
+                      120
+                    ],
+                    "childCount": 0,
+                    "label": "Map",
+                    "needsPixels": true
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

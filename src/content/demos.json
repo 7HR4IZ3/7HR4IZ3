@@ -1,0 +1,46 @@
+{
+  "acode-beyond-android": {
+    "kind": "code",
+    "shape": "phone"
+  },
+  "antichess": {
+    "kind": "code",
+    "shape": "wide"
+  },
+  "edgepad": {
+    "kind": "logic",
+    "shape": "wide"
+  },
+  "hoot": {
+    "kind": "rebuild",
+    "shape": "wide"
+  },
+  "macland": {
+    "kind": "code",
+    "shape": "wide"
+  },
+  "opencode-annotate": {
+    "kind": "code",
+    "shape": "wide"
+  },
+  "openhub": {
+    "kind": "code",
+    "shape": "wide"
+  },
+  "satchel": {
+    "kind": "logic",
+    "shape": "wide"
+  },
+  "snapshot": {
+    "kind": "code",
+    "shape": "wide"
+  },
+  "transferly": {
+    "kind": "code",
+    "shape": "wide"
+  },
+  "whot-arena": {
+    "kind": "code",
+    "shape": "wide"
+  }
+}

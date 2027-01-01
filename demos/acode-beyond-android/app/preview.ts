@@ -1,0 +1,23 @@
+/** Run (src/lib/run.js): serves the files as they are in the editor, saved or not. On iPhone Acode opens them in Safari's own sheet; here the sheet holds a frame. */
+import { PROJECT, base, disk, resolvePath, up } from "./disk";
+const types: Record<string, string> = { css: "text/css", js: "text/javascript", svg: "image/svg+xml", json: "application/json", txt: "text/plain", html: "text/html" };
+const text = (path: string): string | null => window.editorManager.files.find((file) => file.uri === path)?.session?.text ?? disk.read(path);
+/** The page with its own stylesheets, scripts and pictures put inside it, since there is no web server here. */
+export function build(path: string) {
+  const dir = up(path), near = (link: string) => resolvePath(link.startsWith("/") ? PROJECT : dir, link.replace(/^\/+/, "").replace(/[?#].*$/, "")), own = (link: string | null) => !!link && !/^([a-z]+:|\/\/|#)/i.test(link); let count = 0;
+  const source = text(path) ?? "", page = new DOMParser().parseFromString(source, "text/html"), links = (css: string) => css.replace(/url\(\s*["']?([^"')]+)["']?\s*\)/g, (all, link) => { const body = own(link) ? text(near(link)) : null; return body === null ? all : `url("data:${types[link.split(".").pop()!] ?? "text/plain"},${encodeURIComponent(body)}")`; });
+  page.querySelectorAll<HTMLLinkElement>("link[rel~=stylesheet][href]").forEach((link) => { const body = own(link.getAttribute("href")) ? text(near(link.getAttribute("href")!)) : null; if (body === null) return link.remove(); const style = page.createElement("style"); style.textContent = links(body).replace(/<\/style/gi, "<\\/style"); if (link.media) style.media = link.media; link.replaceWith(style); count++; });
+  page.querySelectorAll<HTMLScriptElement>("script[src]").forEach((old) => { const body = own(old.getAttribute("src")) ? text(near(old.getAttribute("src")!)) : null, next = page.createElement("script"); for (const { name, value } of old.attributes) if (name !== "src" && name !== "defer" && name !== "async") next.setAttribute(name, value); next.textContent = (body ?? "").replace(/<\/script/gi, "<\\/script"); if (old.hasAttribute("defer") || old.hasAttribute("async")) { old.remove(); page.body.append(next); } else old.replaceWith(next); });
+  page.querySelectorAll("img[src]").forEach((img) => { const link = img.getAttribute("src"), body = own(link) ? text(near(link!)) : null; if (body !== null) img.setAttribute("src", `data:${types[link!.split(".").pop()!] ?? "text/plain"},${encodeURIComponent(body)}`); });
+  const first = page.createElement("meta"); first.name = "viewport"; first.content = "width=device-width, initial-scale=1.0"; page.head.prepend(first); return `<!doctype html>${page.documentElement.outerHTML}`;
+}
+const draw = (path: string) => `<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${path}</svg>`;
+let sheet: HTMLElement | null = null, back: HTMLElement | null = null;
+export const showing = () => !!sheet;
+export function close() { if (!sheet) return; const old = sheet; sheet = null; old.classList.add("leave"); const gone = () => old.remove(); Demo.still ? gone() : setTimeout(gone, 260); for (const one of document.querySelectorAll("#app, #bar")) (one as HTMLElement).inert = false; back?.focus({ preventScroll: true }); }
+export function preview(path: string) {
+  close(); back = document.activeElement as HTMLElement; const frame = document.createElement("iframe"), el = document.createElement("section"), rest = path.slice(PROJECT.length + 1); el.className = "safari"; el.setAttribute("aria-label", "Preview"); frame.title = base(path); frame.setAttribute("sandbox", "allow-scripts allow-forms allow-modals");
+  el.innerHTML = `<header><button type="button" class="done">Done</button><span class="address">localhost:8158${rest === "index.html" ? "" : `/${rest}`}</span><button type="button" class="again" aria-label="Reload">${draw('<path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.8 3.2v4.3h-4.3"/>')}</button></header>`;
+  const load = () => { frame.srcdoc = build(path); }; el.append(frame); load(); el.querySelector<HTMLElement>(".done")!.onclick = close; el.querySelector<HTMLElement>(".again")!.onclick = load; el.onkeydown = (event) => { if (event.key === "Escape") { event.preventDefault(); close(); } };
+  document.querySelector("#device")!.append(el); sheet = el; for (const one of document.querySelectorAll("#app, #bar")) (one as HTMLElement).inert = true; el.querySelector<HTMLElement>(".done")!.focus({ preventScroll: true }); Demo.did("wow");
+}

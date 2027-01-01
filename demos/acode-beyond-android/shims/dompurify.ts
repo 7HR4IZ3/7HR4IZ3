@@ -1,0 +1,2 @@
+/** Stand-in: hints keep their own simple tags and nothing that runs. */
+export default { sanitize(html: string) { const page = new DOMParser().parseFromString(html, "text/html"); page.body.querySelectorAll("*").forEach((el) => { if (!/^(DIV|SPAN|STRONG|SMALL|BR)$/.test(el.tagName)) el.remove(); [...el.attributes].forEach((one) => { if (!/^(class|style|data-str)$/.test(one.name)) el.removeAttribute(one.name); }); }); return page.body.innerHTML; } };

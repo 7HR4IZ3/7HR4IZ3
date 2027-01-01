@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { DemoStage } from "@/components/demo";
+import { Icon } from "@/components/icons";
 import { PageShell } from "@/components/page-shell";
 import { ProjectLinks } from "@/components/project-links";
 import { Read } from "@/components/read";
-import { WorkingModel } from "@/components/working-model";
 import { SystemDiagram } from "@/components/system-diagram";
+import { demoNotes } from "@/content/demo-notes";
+import { demos, hasDemo } from "@/content/demos";
 import { getProject, projects } from "@/content/projects";
 import { siteConfig } from "@/content/site";
 
@@ -24,7 +27,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   if (!project) notFound();
   const currentIndex = projects.findIndex((item) => item.slug === project.slug);
   const nextProject = projects[(currentIndex + 1) % projects.length];
-  const hasModel = project.slug in { "kaizen-code": 1, snapshot: 1, vrmac: 1, "motion-cues": 1, "opencode-annotate": 1, "acode-beyond-android": 1 };
+  const notes = hasDemo(project.slug) ? demoNotes(project.slug) : null;
   const evidence = [project.media, ...(project.gallery ?? [])].filter((item, index, all): item is NonNullable<typeof item> => Boolean(item) && all.findIndex((candidate) => candidate?.src === item?.src) === index).slice(0, 5);
   const jsonLd = {
     "@context": "https://schema.org", "@type": "CreativeWork", name: project.title, description: project.premise,
@@ -40,9 +43,16 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           <ProjectLinks project={project} />
         </header>
 
-        {(hasModel || evidence.length > 0) && <section className="case-evidence case-evidence--gallery" data-ledge="shelf" aria-label={`${project.title} in pictures`}>
-          <div className="case-gallery" data-model={hasModel || undefined}>
-            <WorkingModel slug={project.slug} title={project.title} />
+        {notes && <section className="case-evidence case-demo" data-shape={demos[project.slug].shape} data-ledge="shelf" aria-label={`Try ${project.title}`}>
+          <DemoStage slug={project.slug} title={project.title} />
+          <div className="demo-notes">
+            <p>{notes.line}</p>
+            <details><summary aria-label="What is real in this demo"><Icon name="plus" size={18} /></summary><dl><div><dt>Real</dt><dd>{notes.real}</dd></div><div><dt>Stand-in</dt><dd>{notes.standIn}</dd></div><div><dt>Made up</dt><dd>{notes.madeUp}</dd></div></dl></details>
+          </div>
+        </section>}
+
+        {evidence.length > 0 && <section className="case-evidence case-evidence--gallery" data-ledge="shelf" aria-label={`${project.title} in pictures`}>
+          <div className="case-gallery">
             {evidence.map((item, index) => (
               <figure className={`case-gallery__item case-gallery__item--${index + 1} case-evidence__frame--${item.kind}`} key={item.src}>
                 <div className="case-evidence__image"><Image src={item.src} alt={item.alt} width={item.width} height={item.height} sizes="(max-width: 680px) 92vw, (max-width: 1100px) 46vw, 32vw" priority={index === 0} /></div>
@@ -51,7 +61,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
           </div>
         </section>}
 
-        <aside className="case-facts" data-ledge={hasModel || evidence.length > 0 ? undefined : "shelf"} aria-label="Project facts">
+        <aside className="case-facts" data-ledge={notes || evidence.length > 0 ? undefined : "shelf"} aria-label="Project facts">
           <div><span>STATE</span><strong>{project.status}</strong></div>
           <div><span>CONTRIBUTION</span><strong>{project.ownership}</strong></div>
           <div><span>MATURITY</span><strong>{project.maturity}</strong></div>

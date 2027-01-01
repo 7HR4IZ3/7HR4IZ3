@@ -1,17 +1,21 @@
 import { commitsByHour, mostCommitsInAnHour } from "@/content/commits";
 import { clockText, lagosHour, lightAt, lightVariables, type Light } from "@/stage/light";
-import { cast, HANDS, names, Puppet, TALL, TALLEST, Wardrobe, type Lit, type Who } from "@/stage/sprites";
+import type { Kind } from "@/content/kinds";
+import { Mischief, type Feeling } from "@/stage/mischief";
+import { cast, HANDS, kindOf, names, Puppet, TALL, TALLEST, Wardrobe, type Lit, type Who } from "@/stage/sprites";
 
 /**
  * Runs everything that moves: the light, the crew, the build and the view from
  * the phone remote. The page itself is ordinary HTML; this only delivers it.
  * There are five in the crew, at any hour. The hour changes what they do.
+ * Thraize is one of them, always at his laptop. What they get up to is in
+ * mischief.ts.
  */
 
 /** Somewhere to stand, and the parts of it where nobody would be in front of a word. One that is stuck stays with the screen while the page scrolls past. */
 type Span = [from: number, to: number];
-type Ledge = { key: string; x0: number; x1: number; y: number; el: Element | null; fixed: boolean; stuck?: number; free: Span[]; sit: Span[] };
-type Step =
+export type Ledge = { key: string; x0: number; x1: number; y: number; el: Element | null; fixed: boolean; stuck?: number; free: Span[]; sit: Span[] };
+export type Step =
   | { do: "walk"; x: number; anim?: string; quick?: number }
   | { do: "climb"; x: number; y: number; to?: Ledge; work?: boolean }
   | { do: "hop" }
@@ -19,14 +23,14 @@ type Step =
   | { do: "hang"; for: number }
   | { do: "call"; run: () => void };
 type Rope = { x0: number; y0: number; x1: number; y1: number };
-type Agent = {
+export type Agent = {
   id: number; who: Who; puppet: Puppet; x: number; y: number; flip: boolean; anim: string; at: number; goal: number;
   steps: Step[]; done: (() => void) | null; busy: boolean; ledge: Ledge | null; rope: Rope | null; vy: number; air: boolean; from: Ledge | null; hold: number; here: boolean; fresh: boolean; shy: number;
 };
 type Rect = { x: number; y: number; w: number; h: number };
 type Cargo = { el: HTMLElement; base: Rect; rect: Rect; x: number; y: number; turn: number; lift: number; ropes: boolean; roll?: HTMLElement };
 export type Pad = { x: number; y: number };
-export type Status = { hour: number; live: boolean; clock: string; phase: string; mode: Mode; built: boolean; building: boolean; name: string; hint: string; holding: boolean; crawling: boolean; scene: boolean };
+export type Status = { hour: number; live: boolean; clock: string; phase: string; mode: Mode; built: boolean; building: boolean; name: string; hint: string; holding: boolean; crawling: boolean; scene: boolean; picked: string; said: string };
 export type Mode = "page" | "drive" | "held";
 export type CodeLine = { raw: string; block: string | null };
 /** How fast they live: by the hour, or as someone has asked. */
@@ -56,15 +60,15 @@ export const phaseAt = (hour: number) => PHASES.find(([until]) => hour < until) 
 export const busyAt = (hour: number) => commitsByHour[Math.floor(hour) % 24][0] / mostCommitsInAnHour;
 
 export class Stage {
-  private wardrobe: Wardrobe | null = null;
+  wardrobe: Wardrobe | null = null;
   private frame = 0;
   private nap = 0;
   private napped = false;
   private last = now();
-  private time = 0;
+  time = 0;
   private listeners = new Set<(status: Status) => void>();
-  private agents: Agent[] = [];
-  private ledges: Ledge[] = [];
+  agents: Agent[] = [];
+  ledges: Ledge[] = [];
   /** The bottom edge of the window, for walking along when nothing is written there. */
   private floor: Ledge | null = null;
   /** Words, buttons and pictures that nobody may stand in front of: on the page, and on the screen. */
@@ -76,21 +80,22 @@ export class Stage {
   private tweens = new Set<{ t: number; for: number; step: (k: number) => void; end: () => void }>();
   private light: Light = lightAt(12);
   private lit: Lit = { key: "", x: 0, y: 0, shade: "transparent", tint: "" };
-  private width = 0;
-  private height = 0;
-  private head = 68;
+  width = 0;
+  height = 0;
+  head = 68;
   private covers: { top: number; bottom: number; el: HTMLElement }[] = [];
   private was = 0;
   private asked: Pace = null;
-  private coder: "type" | "sit" | "sip" | "wave" = "sit";
+  coder: "type" | "sit" | "sip" | "wave" = "sit";
+  readonly mischief: Mischief;
   private watchers = new Set<(now: { at: number; speed: number; dt: number }) => void>();
   private pace2 = 0;
   private seenTop = 0;
   private scrolledAt = -1e9;
   private hour: number | null = null;
   private shownHour = -1;
-  private stopped = false;
-  private calm: boolean;
+  stopped = false;
+  calm: boolean;
   private y0 = 0;
   mode: Mode = "page";
   me: Agent | null = null;
@@ -114,8 +119,9 @@ export class Stage {
   hurry = false;
   sceneReady: Promise<boolean>;
 
-  constructor(private root: { world: HTMLElement; tilt: HTMLElement; slab: HTMLElement; sheet: HTMLElement; layer: HTMLElement; pin: HTMLElement }) {
+  constructor(readonly root: { world: HTMLElement; tilt: HTMLElement; slab: HTMLElement; sheet: HTMLElement; layer: HTMLElement; pin: HTMLElement }) {
     this.calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    this.mischief = new Mischief(this);
     this.measure();
     this.applyLight(true);
     this.sceneReady = this.load();
@@ -125,8 +131,8 @@ export class Stage {
 
   private async load() {
     try {
-      const wardrobe = new Wardrobe(this.unit);
-      // The coder and one more first, so the show can start. The others follow.
+      const wardrobe = new Wardrobe(this.unit, () => this.wake());
+      // Thraize and one more first, so the show can start. The others follow.
       await Promise.all(cast.slice(0, 2).map((who) => wardrobe.load(who)));
       if (this.stopped) return false;
       this.wardrobe = wardrobe;
@@ -154,6 +160,7 @@ export class Stage {
     this.stopped = true;
     cancelAnimationFrame(this.frame); clearTimeout(this.nap);
     this.listen(false);
+    this.mischief.dispose();
     this.agents.forEach((agent) => agent.puppet.el.remove());
     this.ropes.forEach((lines) => lines.forEach((line) => line.remove()));
     this.wardrobe?.close();
@@ -219,7 +226,7 @@ export class Stage {
         if (same) { same.x0 = Math.min(same.x0, rect.x); same.x1 = Math.max(same.x1, rect.x + rect.w); } else lines.push({ x0: rect.x, x1: rect.x + rect.w, y: rect.y });
       }
     }
-    this.root.sheet.querySelectorAll<HTMLElement>("img, a, button, summary, canvas, video, [role=img]").forEach((el) => { const box = el.getBoundingClientRect(); if (box.width > 8 && box.height > 8 && (el.tagName !== "A" || box.height < 64)) words.push({ x: box.left, y: box.top + top, w: box.width, h: box.height }); });
+    this.root.sheet.querySelectorAll<HTMLElement>("img, a, button, summary, canvas, video, [role=img], .demo-stage").forEach((el) => { const box = el.getBoundingClientRect(); if (box.width > 8 && box.height > 8 && (el.tagName !== "A" || box.height < 64)) words.push({ x: box.left, y: box.top + top, w: box.width, h: box.height }); });
     [...big].forEach(([el, lines], title) => lines.forEach((line, index) => letters.push({ key: `t${title}:${index}`, el, ...line })));
     this.words = words.sort((a, b) => a.y - b.y);
     this.letters = letters;
@@ -231,6 +238,7 @@ export class Stage {
     this.height = window.innerHeight;
     const { top } = this;
     if (this.mode !== "held") this.readWords();
+    this.mischief.measured();
     const header = document.querySelector<HTMLElement>(".site-header");
     if (header) this.head = header.offsetHeight;
     const set = document.querySelector<HTMLElement>('[data-ledge="stuck"]');
@@ -266,7 +274,7 @@ export class Stage {
     this.wake();
   };
   /** The same ledge as it is now, after the page has been read again. */
-  private fresh(ledge: Ledge) { return this.places.find((one) => one.key === ledge.key && one.el === ledge.el) ?? ledge; }
+  fresh(ledge: Ledge) { return this.places.find((one) => one.key === ledge.key && one.el === ledge.el) ?? ledge; }
   private get places() { return this.floor ? [...this.ledges, this.floor] : this.ledges; }
   /** What is written along the bottom of the window changes as the page scrolls. */
   private readFloor() {
@@ -342,9 +350,9 @@ export class Stage {
     return best;
   }
   /** One unit of a crew member, in pixels of the page. A person is about two. */
-  private get unit() { return this.width < 760 ? 34 : this.width < 1100 ? 44 : 52; }
+  get unit() { return this.width < 760 ? 34 : this.width < 1100 ? 44 : 52; }
   private get gap() { return this.unit * 2.05; }
-  private inView(y: number, margin = 0) { return y > this.top - margin && y < this.top + this.height + margin; }
+  inView(y: number, margin = 0) { return y > this.top - margin && y < this.top + this.height + margin; }
 
   /* ---------- time and light ---------- */
 
@@ -360,14 +368,19 @@ export class Stage {
   }
   /** Ask the crew to take it easy or to hurry, or null for what the hour calls for. */
   setPace(pace: Pace) { this.asked = pace; if (pace === "busy") for (const agent of this.agents) agent.hold = Math.min(agent.hold, 0.2); this.wake(); }
-  /** What the coder is asked to do: type, or go back to being one of the crew. */
+  /** What Thraize is asked to do: type what is being built, look on while someone else edits, or carry on as he likes. */
   seat(doing: Stage["coder"]) {
     this.coder = doing;
-    const agent = this.agents.find((one) => one.who === "kemi");
-    if (!agent || agent === this.me) return;
-    if (doing === "type") { agent.busy = true; this.sitDown(agent); } else if (agent.busy) { agent.busy = false; agent.hold = 0.2; void this.run(agent, doing === "sit" ? [] : [{ do: "play", anim: doing === "wave" ? "cheer" : "rest", for: 2 }]); }
+    const agent = this.agents.find((one) => one.who === "thraize");
+    if (!agent || agent === this.me || this.mischief.cross(agent)) return;
+    if (!this.calm) void this.run(agent, doing === "wave" && agent.ledge ? [{ do: "play", anim: "cheer", for: 2 }] : []);
+    agent.hold = 0;
     this.wake();
   }
+  /** Ask the crew to react to something, such as a model on the television: the one of that kind comes to see. */
+  react(kind: Kind, mood: Feeling) { this.mischief.react(kind, mood); }
+  /** Hands over the line he types to put the page right, a letter at a time, then null. Returns a function that stops it. */
+  watchFix(listener: (line: string | null) => void) { this.mischief.onFix = listener; return () => { this.mischief.onFix = null; listener(null); }; }
   /** Called with every step, for anything that moves with the page. */
   watch(watcher: (now: { at: number; speed: number; dt: number }) => void) { this.watchers.add(watcher); this.wake(); return () => { this.watchers.delete(watcher); }; }
   setHour(hour: number | null) { this.hour = hour; this.applyLight(true); this.wake(); }
@@ -397,13 +410,14 @@ export class Stage {
     return {
       hour, live: this.hour === null, clock: clockText(hour), phase: phaseAt(hour)[1],
       mode: this.mode, built: this.built, building: this.building, name: this.me ? names[this.me.who] : "", hint: this.hot ? (this.hot.getAttribute("aria-label") || this.hot.textContent || "").trim().slice(0, 48) : "", holding: !!this.mine, crawling: this.crawling, scene: !!this.wardrobe && document.documentElement.dataset.scene === "on",
+      picked: names[this.mischief.picked], said: this.mischief.said,
     };
   }
   tell() { const status = this.status(); this.listeners.forEach((listener) => listener(status)); }
 
   /* ---------- a clock that everything waits on ---------- */
 
-  private tween(seconds: number, step: (k: number) => void = () => undefined) {
+  tween(seconds: number, step: (k: number) => void = () => undefined) {
     this.wake();
     return new Promise<void>((end) => { this.tweens.add({ t: 0, for: Math.max(0.001, seconds), step, end }); });
   }
@@ -411,7 +425,7 @@ export class Stage {
 
   /* ---------- the crew ---------- */
 
-  private run(agent: Agent, steps: Step[]) {
+  run(agent: Agent, steps: Step[]) {
     agent.done?.();
     // Nobody lets go of a rope half way.
     const climbing = agent.rope && agent.steps[0]?.do === "climb" ? agent.steps.slice(0, agent.steps[1]?.do === "call" ? 2 : 1) : [];
@@ -424,29 +438,46 @@ export class Stage {
   private stop(agent: Agent) { agent.steps = []; agent.rope = null; agent.goal = agent.x; const { done } = agent; agent.done = null; done?.(); }
   private show(agent: Agent, anim: string) { if (agent.anim !== anim) { agent.anim = anim; agent.at = 0; } }
   /** Put someone somewhere else. If anyone could see it, they fade. */
-  private warp(agent: Agent, x: number, y: number, ledge: Ledge | null) { Object.assign(agent, { x, y, ledge, goal: x, rope: null, air: false, vy: 0, here: true, shy: 0 }); }
+  warp(agent: Agent, x: number, y: number, ledge: Ledge | null) { Object.assign(agent, { x, y, ledge, goal: x, rope: null, air: false, vy: 0, here: true, shy: 0 }); }
 
   /** Everyone else on a line, and whoever is on the way to it. */
   private others(agent: Agent, ledge: Ledge) { return this.agents.filter((one) => one !== agent && one.here && (one.ledge === ledge || one.steps.some((step) => step.do === "climb" && step.to === ledge))); }
   /** No more than two ropes at a time. */
   private get tangled() { return this.agents.filter((one) => one.here && !one.busy && one.steps.some((step) => step.do === "climb")).length >= 2; }
   /** How far someone can go along a clear stretch without reaching anyone else. */
-  private lane(agent: Agent, ledge: Ledge, span: Span, x = agent.x): Span {
+  lane(agent: Agent, ledge: Ledge, span: Span, x = agent.x): Span {
     let [low, high] = span;
     for (const one of this.others(agent, ledge)) { if (one.x < x) low = Math.max(low, one.x + this.gap, one.goal + this.gap); else high = Math.min(high, one.x - this.gap, one.goal - this.gap); }
     return [low, high];
   }
-  private spanAt(ledge: Ledge, x: number) { return ledge.free.find(([a, b]) => x >= a - 2 && x <= b + 2); }
+  spanAt(ledge: Ledge, x: number) { return ledge.free.find(([a, b]) => x >= a - 2 && x <= b + 2); }
   /** Is there nothing to read between two heights, for the width of one person? */
-  private clear(agent: Agent, x: number, y0: number, y1: number) {
+  clear(agent: Agent, x: number, y0: number, y1: number) {
     const half = this.unit * 0.78;
     const hits = (rect: Rect, by = 0) => rect.x < x + half && rect.x + rect.w > x - half && rect.y + by < y1 && rect.y + rect.h + by > y0;
     return !this.words.some((word) => hits(word)) && !this.fixtures.some((one) => hits(one, this.top)) && !this.agents.some((one) => one !== agent && one.here && Math.abs(one.goal - x) < this.gap * 0.8 && one.y > y0 && one.y - this.unit * 2 < y1);
   }
+  /** How much of the page, and the television above all, a straight flight would pass in front of. */
+  passes(x0: number, y0: number, x1: number, y1: number) {
+    const half = this.unit * 0.5;
+    let hits = 0;
+    for (let index = 0; index < 12; index += 1) {
+      const x = lerp(x0, x1, index / 12);
+      const y = lerp(y0, y1, index / 12);
+      const hit = (rect: Rect, by = 0) => rect.x < x + half && rect.x + rect.w > x - half && rect.y + by < y && rect.y + rect.h + by > y - half * 2.6;
+      if (this.fixtures.some((one) => hit(one, this.top))) hits += 3; else if (this.words.some((word) => hit(word))) hits += 1;
+    }
+    return hits;
+  }
+  /** Which of a few ways through the air is clearest. */
+  private airway(from: (x: number) => [number, number, number, number], middle: number, reach: number) {
+    return [0, 0.35, -0.35, 0.7, -0.7, 1, -1].map((k) => middle + k * reach).filter((x) => x > -60 && x < this.width + 60).map((x) => ({ x, hits: this.passes(...from(x)) + Math.random() })).sort((a, b) => a.hits - b.hits)[0]?.x ?? middle;
+  }
   /** The clear stretches in view with room for one more. */
-  private spots(agent: Agent) {
+  spots(agent: Agent) {
     const { top } = this;
     const out: { ledge: Ledge; span: Span; weight: number }[] = [];
+    const kind = kindOf[agent.who];
     for (const ledge of this.places) {
       const tall = TALL[agent.who] * this.unit;
       if (ledge.y - tall < top + this.head - 2 || (ledge.y > top + this.height - 10 && ledge !== this.floor)) continue;
@@ -465,7 +496,7 @@ export class Stage {
         if (room < 8) continue;
         const inside = this.others(agent, ledge).filter((one) => one.x > span[0] - this.gap && one.x < span[1] + this.gap).length;
         if (inside && room < inside * this.gap * 1.7) continue;
-        out.push({ ledge, span, weight: Math.min(1.6, 0.5 + room / 300) / (1 + pile * 3) });
+        out.push({ ledge, span, weight: (Math.min(1.6, 0.5 + room / 300) / (1 + pile * 3)) * (ledge.el?.closest<HTMLElement>("[data-kind]")?.dataset.kind === kind ? 3 : 1) });
       }
     }
     return out;
@@ -475,7 +506,7 @@ export class Stage {
     return list.find((one) => (roll -= one.weight) <= 0) ?? list[0];
   }
   /** A place on a clear stretch that isn't already taken. */
-  private spotIn(agent: Agent, ledge: Ledge, span: Span) {
+  spotIn(agent: Agent, ledge: Ledge, span: Span) {
     const low = Math.max(span[0], this.unit * 0.6);
     const high = Math.min(span[1], this.width - this.unit * 0.6);
     const taken = [...this.others(agent, ledge).flatMap((one) => [one.x, one.goal]), ...this.agents.filter((one) => one !== agent && one.here && one.ledge !== ledge && Math.abs(one.y - ledge.y) < this.unit * 2.7).map((one) => one.goal)];
@@ -489,27 +520,44 @@ export class Stage {
     return best;
   }
 
-  /** The coder goes to the television to type, or sits down wherever there is a place for it. */
-  private sitDown(agent: Agent) {
+  /** An edge for Thraize: the top of the television when it is in view, and otherwise the clearest one near the middle. */
+  seatFor() {
     const { top } = this;
-    const near = (spans: Span[], x: number) => spans.map(([a, b]) => clamp(x, a, b)).filter((at) => at > 0 && at < this.width).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
+    const near = (spans: Span[], x: number) => spans.map(([a, b]) => clamp(x, a, b)).filter((at) => at > this.unit * 0.6 && at < this.width - this.unit * 0.6).sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0];
     const set = this.ledges.find((ledge) => ledge.stuck !== undefined);
-    let ledge = set && this.inView(set.y - 20) ? set : undefined;
-    let x = ledge ? near(ledge.sit, lerp(ledge.x0, ledge.x1, 0.74)) ?? near(ledge.free, lerp(ledge.x0, ledge.x1, 0.74)) : undefined;
-    if (x === undefined) { ledge = undefined; for (const one of [...this.ledges].sort((a, b) => Math.abs(a.y - top - this.height * 0.5) - Math.abs(b.y - top - this.height * 0.5))) { if (one.y - 90 < top + this.head || one.y > top + this.height - 30 || one.stuck !== undefined) continue; const at = near(one.sit, this.width * 0.6); if (at !== undefined) { ledge = one; x = at; break; } } }
-    if (!ledge || x === undefined) { agent.here = false; return; }
-    const type: Step = { do: "play", anim: "type", for: 1e6, flip: false };
-    if (agent.here && agent.ledge === ledge && !agent.rope) { void this.run(agent, [{ do: "walk", x, quick: 2 }, type]); return; }
+    if (set && this.inView(set.y - 20)) { const x = near(set.sit, lerp(set.x0, set.x1, 0.2)) ?? near(set.free, lerp(set.x0, set.x1, 0.2)); if (x !== undefined) return { ledge: set, x }; }
+    // Where nobody's legs could hang over anything, he stands and types.
+    for (const stand of [false, true]) for (const ledge of [...this.ledges].sort((a, b) => Math.abs(a.y - top - this.height * 0.5) - Math.abs(b.y - top - this.height * 0.5))) {
+      if (ledge.y - this.unit * (stand ? 1.9 : 1.5) < top + this.head || ledge.y > top + this.height - 30 || ledge.stuck !== undefined) continue;
+      const x = near(stand ? ledge.free : ledge.sit, this.width * 0.3);
+      if (x !== undefined && !this.fixtures.some((one) => x > one.x - this.unit * 0.6 && x < one.x + one.w + this.unit * 0.6 && ledge.y > one.y + top && ledge.y - this.unit * 1.5 < one.y + one.h + top)) return { ledge, x };
+    }
+  }
+  sitDown(agent: Agent) {
+    const seat = this.seatFor();
+    if (!seat) { agent.here = false; agent.ledge = null; agent.hold = 0.8; return; }
+    const { ledge, x } = seat;
     // Whoever is in the way makes room.
-    for (const one of this.others(agent, ledge)) if (Math.abs(one.x - x) < this.gap && !one.busy) { const span = this.spanAt(ledge, one.x); if (span) void this.run(one, [{ do: "walk", x: clamp(one.x < x ? x - this.gap : x + this.gap, span[0], span[1]) }]); }
+    for (const one of this.others(agent, ledge)) if (Math.abs(one.x - x) < this.gap && !one.busy && one !== this.me) { const span = this.spanAt(ledge, one.x); if (span) void this.run(one, [{ do: "walk", x: clamp(one.x < x ? x - this.gap : x + this.gap, span[0], span[1]) }]); }
+    const type: Step = { do: "play", anim: ledge.sit.some(([a, b]) => x >= a - 2 && x <= b + 2) ? "type" : "work", for: between(3, 6), flip: false };
+    if (!this.calm && agent.here && agent.ledge === ledge && !agent.rope) { void this.run(agent, [{ do: "walk", x, quick: 2 }, type]); return; }
+    const out = this.top + this.head - 6;
+    if (!this.calm && !this.building && !agent.fresh && !agent.here && this.clear(agent, x, out, ledge.y - 2)) {
+      this.warp(agent, x, out, null);
+      void this.run(agent, [{ do: "climb", x, y: ledge.y, to: ledge }, { do: "call", run: () => { agent.ledge = this.fresh(ledge); agent.y = agent.ledge.y; } }, type]);
+      return;
+    }
+    if (!this.calm && agent.here && !agent.fresh && this.inView(agent.y - 20)) { this.slip(agent, 0); return; }
+    agent.fresh = false;
     this.warp(agent, x, ledge.y, ledge);
-    void this.run(agent, [type]);
+    if (!this.calm) void this.run(agent, [type]);
   }
 
   /** Come back into view: along the line from the side, or down a rope from above. */
   private enter(agent: Agent) {
     agent.shy = 0;
     const list = this.spots(agent);
+    const flies = this.wardrobe!.flies(agent.who);
     for (let tries = 0; tries < 5 && list.length; tries += 1) {
       const spot = this.choose(list);
       list.splice(list.indexOf(spot), 1);
@@ -521,7 +569,7 @@ export class Stage {
       if (this.calm) { this.warp(agent, x, ledge.y, ledge); agent.flip = Math.random() < 0.5; agent.anim = Math.random() < 0.5 ? "work" : "idle"; return true; }
       // Some are already at it when the page opens.
       if (agent.fresh) { agent.fresh = false; if (!this.building && agent.id < 3) { this.warp(agent, x, ledge.y, ledge); agent.flip = Math.random() < 0.5; return true; } }
-      const column = ledge !== this.floor && !this.tangled && this.clear(agent, x, this.top + this.head, ledge.y - 2);
+      const column = ledge !== this.floor && (flies || (!this.tangled && this.clear(agent, x, this.top + this.head, ledge.y - 2)));
       if (sides.length && (!column || Math.random() < 0.6)) {
         const from = sides[Math.floor(Math.random() * sides.length)][1];
         this.warp(agent, from, ledge.y, ledge);
@@ -529,7 +577,7 @@ export class Stage {
         return true;
       }
       if (column) {
-        this.warp(agent, x, this.top + this.head - 6, null);
+        this.warp(agent, flies ? this.airway((from) => [from, this.top + this.head, x, ledge.y], x, 420) : x, this.top + this.head - 6, null);
         void this.run(agent, [{ do: "climb", x, y: ledge.y, to: ledge }, { do: "call", run: () => { agent.ledge = this.fresh(ledge); } }, { do: "play", anim: "idle", for: between(0.3, 1) }]);
         return true;
       }
@@ -542,6 +590,7 @@ export class Stage {
     const { ledge } = agent;
     const span = ledge && this.spanAt(ledge, agent.x);
     const gone: Step = { do: "call", run: () => { agent.here = false; agent.ledge = null; agent.hold = between(0.1, 0.8); } };
+    if (ledge && this.wardrobe!.flies(agent.who)) return void this.run(agent, [{ do: "climb", x: this.airway((to) => [agent.x, agent.y, to, this.top + this.head], agent.x, 420), y: this.top + this.head - 8 }, gone]);
     if (ledge && span) {
       const [low, high] = this.lane(agent, ledge, span);
       if (low < 0) return void this.run(agent, [{ do: "walk", x: -44, quick: 1.4 }, gone]);
@@ -563,6 +612,17 @@ export class Stage {
     const lane = this.lane(agent, ledge, span);
     const tall = TALL[agent.who] * this.unit;
     const list = this.spots(agent).filter((spot) => spot.ledge !== ledge && spot.ledge !== this.floor && Math.abs(spot.ledge.y - ledge.y) < 620);
+    if (this.wardrobe!.flies(agent.who)) {
+      // Nothing is in the way of wings.
+      for (let tries = 0; tries < 4 && list.length; tries += 1) {
+        const spot = this.choose(list);
+        list.splice(list.indexOf(spot), 1);
+        const x = this.spotIn(agent, spot.ledge, spot.span);
+        if (x === null || this.passes(agent.x, agent.y, x, spot.ledge.y) > 2) continue;
+        void this.run(agent, [{ do: "climb", x, y: spot.ledge.y, to: spot.ledge }, { do: "call", run: () => { const now = this.fresh(spot.ledge); agent.ledge = now; agent.y = now.y; } }, { do: "play", anim: "idle", for: between(0.5, 1.4) }]);
+        return;
+      }
+    }
     while (list.length && Math.random() < 0.94) {
       const spot = this.choose(list);
       list.splice(list.indexOf(spot), 1);
@@ -605,13 +665,14 @@ export class Stage {
     } });
   }
   /** Gone in a blink, to turn up somewhere better. */
-  private slip(agent: Agent) {
+  slip(agent: Agent, away = between(0.2, 0.8)) {
     this.stop(agent);
     agent.shy = -1; agent.hold = 1;
-    void this.wait(0.2).then(() => { if (agent.shy < 0) Object.assign(agent, { here: false, ledge: null, rope: null, shy: 0, hold: between(0.2, 0.8) }); });
+    void this.wait(0.2).then(() => { if (agent.shy < 0) Object.assign(agent, { here: false, ledge: null, rope: null, shy: 0, hold: away }); });
   }
 
   private idle(agent: Agent) {
+    if (agent.who === "thraize") { this.mischief.code(agent); return; }
     if (!agent.here || !agent.ledge || !this.inView(agent.y - 20, 30)) { this.enter(agent); return; }
     const { ledge } = agent;
     const span = this.spanAt(ledge, agent.x);
@@ -625,8 +686,9 @@ export class Stage {
     const { activity } = this;
     const mix = { ...phaseAt(this.now)[2] };
     if (this.agents.filter((one) => one.anim === "sleep").length > 1) delete mix.sleep;
-    if (agent.who === "ada" && mix.hang) mix.hang *= 3;
-    if (this.width < 760) delete mix.hang;
+    if (agent.who === "mac" && mix.hang) mix.hang *= 4;
+    if (this.width < 760 || this.wardrobe!.flies(agent.who)) delete mix.hang;
+    if (this.mischief.habit(agent)) return;
     const sitting = ledge.sit.some(([a, b]) => agent.x >= a && agent.x <= b);
     if (!sitting) { delete mix.sit; delete mix.sleep; }
     // Only some are on the move at once, so the page never looks restless.
@@ -638,7 +700,7 @@ export class Stage {
     if (act === "roam") { this.roam(agent); return; }
     if (act === "hang") { this.hang(agent); return; }
     if (act === "talk") {
-      const other = this.agents.find((one) => one !== agent && !one.busy && one.here && one !== this.me && one.ledge === ledge && Math.abs(one.x - agent.x) < 300 && !one.rope && !one.air && one.steps[0]?.do !== "walk" && this.spanAt(ledge, one.x) === span);
+      const other = this.agents.find((one) => one !== agent && one.who !== "thraize" && !one.busy && one.here && one !== this.me && one.ledge === ledge && Math.abs(one.x - agent.x) < 300 && !one.rope && !one.air && one.steps[0]?.do !== "walk" && this.spanAt(ledge, one.x) === span);
       if (other) {
         const middle = clamp((agent.x + other.x) / 2, span[0] + this.gap / 2, Math.max(span[0] + this.gap / 2, span[1] - this.gap / 2));
         const side = agent.x < other.x ? -1 : 1;
@@ -657,16 +719,16 @@ export class Stage {
   /** Nobody stays in front of something. They fade, and those on the page then go somewhere better. */
   private manners(agent: Agent, dt: number) {
     if (agent.shy < 0) { agent.puppet.veil(true); return; }
-    if (agent === this.me || !agent.here || (agent.busy && agent.anim !== "type") || agent.rope || agent.air || this.mode === "held") { agent.shy = 0; agent.puppet.veil(false); return; }
+    if (agent === this.me || !agent.here || agent.busy || agent.rope || agent.air || this.mode === "held") { agent.shy = 0; agent.puppet.veil(false); return; }
     const half = this.unit * 0.42;
-    const tall = TALL[agent.who] * this.unit - 4;
+    const tall = (agent.who === "thraize" && agent.anim !== "work" ? 1.35 : TALL[agent.who]) * this.unit - 4;
     const hit = (rect: Rect, by = 0) => rect.x < agent.x + half && rect.x + rect.w > agent.x - half && rect.y + by < agent.y - 2 && rect.y + rect.h + by > agent.y - tall;
     const pinned = this.pinned(agent);
     const still = agent.steps[0]?.do !== "walk" && agent.steps[0]?.do !== "climb";
     const shy = pinned ? this.words.some((word) => hit(word)) || (agent.ledge === this.floor && this.fixtures.some((one) => hit(one, this.top))) : (still && this.words.some((word) => hit(word))) || agent.y - tall < this.top + this.head - 6 || this.fixtures.some((one) => hit(one, this.top));
     agent.puppet.veil(shy);
     agent.shy = shy ? agent.shy + dt : 0;
-    if (shy && agent.shy > (pinned ? 1.6 : 0.3) && this.inView(agent.y, 40)) { this.stop(agent); agent.here = false; agent.ledge = null; agent.hold = between(0.2, 1.2); if (agent.busy) this.sitDown(agent); }
+    if (shy && agent.shy > (pinned ? 1.6 : 0.3) && this.inView(agent.y, 40)) { this.stop(agent); agent.here = false; agent.ledge = null; agent.hold = between(0.2, 1.2); }
   }
 
   /** How fast someone goes: their own way of walking, sped up when there is work. Returns the speed and how fast the legs must go for it. */
@@ -691,10 +753,13 @@ export class Stage {
         continue;
       }
       this.manners(agent, left);
-      if (this.hurry && agent.busy && !agent.rope) agent.steps = agent.steps.filter((one) => one.do === "call" || (one.do === "play" && one.anim === "type"));
+      // The reader has gone on, so he packs up and follows.
+      if (agent.who === "thraize" && !agent.busy && agent.here && !agent.rope && agent.shy >= 0 && agent.steps.length && !this.inView(agent.y - 20, 30) && now() - this.scrolledAt > 300) { this.stop(agent); agent.here = false; agent.ledge = null; agent.hold = 0.1; }
+      if (this.hurry && agent.busy && !agent.rope) agent.steps = agent.steps.filter((one) => one.do === "call");
       const step = agent.steps[0];
       if (!step) {
         if (agent.done) { const { done } = agent; agent.done = null; done(); }
+        if (agent.who === "thraize" && !agent.busy && agent.shy >= 0) { if (agent.here && agent.ledge) agent.hold = 0; else agent.hold -= dt; if (agent.hold <= 0) this.mischief.code(agent); continue; }
         if (!agent.busy) { agent.hold -= dt; if (agent.hold <= 0 && !agent.steps.length) { agent.hold = between(0.1, 1.1) / (0.5 + this.activity); if (!this.calm || !agent.here || !agent.ledge || !this.inView(agent.y)) this.idle(agent); } else if (!this.calm) this.show(agent, "idle"); }
         continue;
       }
@@ -719,20 +784,23 @@ export class Stage {
         agent.x += Math.sign(away) * speed * left;
         continue;
       }
-      // climbing a rope
+      // climbing a rope, or flying there
+      const wings = this.wardrobe!.flies(agent.who);
+      const across = wings ? step.x - agent.x : 0;
       const away = step.y - agent.y;
       if (!agent.rope) agent.rope = { x0: step.x, x1: step.x, y0: step.to && agent.ledge ? Math.min(agent.y, step.y) - this.unit * 0.9 : Math.max(0, this.top - 1200), y1: Math.max(agent.y, step.y) };
-      agent.x = step.x;
-      const speed = this.unit * (agent.busy ? 5.5 : away > 0 ? 2.3 : 1.7);
-      agent.at += left * (agent.busy ? 1.6 : 0.5);
+      const far = Math.hypot(away, across);
+      const speed = this.unit * (agent.busy ? 5.5 : wings ? clamp(1.5 + far / this.unit, 2, 7) : away > 0 ? 2.3 : 1.7);
+      agent.at += left * (agent.busy ? 1.6 : wings ? 0.6 : 0.5);
       this.show(agent, "climb");
-      agent.flip = false;
-      if (Math.abs(away) <= speed * dt + 0.5) { agent.y = step.y; agent.steps.shift(); if (agent.steps[0]?.do !== "hang") agent.rope = null; else agent.rope.y1 = Math.max(agent.rope.y1, agent.y); } else { agent.y += Math.sign(away) * speed * dt * fast; agent.rope.y1 = Math.max(agent.rope.y1, agent.y); }
+      if (wings) { if (Math.abs(across) > 4) agent.flip = across < 0; } else { agent.x = step.x; agent.flip = false; }
+      if (far <= speed * dt + 0.5) { agent.y = step.y; agent.x = step.x; agent.steps.shift(); if (agent.steps[0]?.do !== "hang") agent.rope = null; else agent.rope.y1 = Math.max(agent.rope.y1, agent.y); } else { agent.y += (away / far) * speed * dt * fast; agent.x += (across / far) * speed * dt * fast; agent.rope.y1 = Math.max(agent.rope.y1, agent.y); }
     }
   }
 
-  private free(x: number, y: number) {
-    return this.agents.filter((agent) => !agent.busy && agent !== this.me && !agent.air && !agent.rope).sort((a, b) => Math.hypot(a.x - x, (a.y - y) * 1.6) - Math.hypot(b.x - x, (b.y - y) * 1.6));
+  /** Whoever could be given something to do. Thraize has his own work, but can still be driven. */
+  private free(x: number, y: number, anyone = false) {
+    return this.agents.filter((agent) => !agent.busy && (anyone || agent.who !== "thraize") && agent !== this.me && !agent.air && !agent.rope).sort((a, b) => Math.hypot(a.x - x, (a.y - y) * 1.6) - Math.hypot(b.x - x, (b.y - y) * 1.6));
   }
   private hire(x: number, y: number) {
     const agent = this.free(x, y)[0];
@@ -810,6 +878,7 @@ export class Stage {
       if (!this.calm) els.forEach((el) => el.animate([{ translate: "0 -2px" }, { translate: "0 1.5px" }, { translate: "0 0" }], { duration: 170, easing: "ease-out" }));
     }
     if (!this.cargo.size) this.measure();
+    if (cargo && !this.calm) this.mischief.landed(els);
   }
   /** Put pieces in place with no show. */
   settle(els: HTMLElement[]) { this.land(els); }
@@ -935,7 +1004,7 @@ export class Stage {
 
   /** Ask everyone in view for the same thing. */
   everyone(anim: "cheer" | "work" | "rest" | "sit" | "sleep" = "cheer", seconds = 2) {
-    for (const agent of this.agents) if (!agent.busy && agent.here && agent !== this.me && !agent.rope && !agent.air && this.inView(agent.y)) {
+    for (const agent of this.agents) if (!agent.busy && agent.here && agent !== this.me && !agent.rope && !agent.air && this.inView(agent.y) && !this.mischief.cross(agent) && agent.ledge) {
       const sitting = agent.ledge?.sit.some(([a, b]) => agent.x >= a && agent.x <= b);
       void this.run(agent, [{ do: "play", anim: "idle", for: Math.random() * 0.4 }, { do: "play", anim: (anim === "sit" || anim === "sleep") && !sitting ? "rest" : anim, for: seconds * between(0.8, 1.2) }]);
     }
@@ -949,6 +1018,7 @@ export class Stage {
     if (!this.wardrobe || this.calm || !this.inView(box.y + box.h / 2)) return;
     const agent = this.hire(box.x + box.w / 2, box.y);
     if (!agent) return;
+    this.mischief.emote(agent, "bang");
     const x = clamp(box.x + Math.min(box.w * 0.5, 180), 30, this.width - 30);
     const y = box.y + Math.min(box.h, 120) + 8;
     const out = this.top + this.head - 8;
@@ -969,7 +1039,7 @@ export class Stage {
     }
     if (!this.wardrobe) return;
     const middle = this.top + this.height * 0.55;
-    const agent = this.free(this.width / 2, middle).find((one) => one.here && this.inView(one.y, -30) && one.x > 20 && one.x < this.width - 20) ?? this.free(this.width / 2, middle)[0];
+    const agent = this.free(this.width / 2, middle, true).find((one) => one.here && this.inView(one.y, -30) && one.x > 20 && one.x < this.width - 20) ?? this.free(this.width / 2, middle, true)[0];
     if (!agent) return;
     this.take(agent);
     if (this.mode === "page") this.mode = "drive";
@@ -991,7 +1061,7 @@ export class Stage {
     if (!me) return;
     this.wake();
     if (button === "jump") { if (!me.air) { me.vy = -Math.sqrt(2 * 1500 * (this.width < 760 ? 118 : 138)); me.air = true; me.ledge = null; me.rope = null; me.at = 0; } }
-    else if (button === "swap") { this.dropMine(); const others = this.free(me.x, me.y).filter((one) => this.inView(one.y, -20)); others.sort((a, b) => a.id - b.id); const next = others.find((one) => one.id > me.id) ?? others[0]; if (next) this.take(next); this.tell(); }
+    else if (button === "swap") { this.dropMine(); const others = this.free(me.x, me.y, true).filter((one) => this.inView(one.y, -20)); others.sort((a, b) => a.id - b.id); const next = others.find((one) => one.id > me.id) ?? others[0]; if (next) this.take(next); this.tell(); }
     else if (button === "cheer") { this.show(me, "cheer"); me.at = 0; me.hold = 1.5; this.cheer(); }
     else if (button === "carry") { if (this.mine) this.dropMine(); else this.liftNear(); }
     else if (button === "use") { if (this.hot) this.open(this.hot); else { this.show(me, "cheer"); me.hold = 0.8; } }
@@ -1015,6 +1085,7 @@ export class Stage {
   }
   /** A new page has taken the old one's place. */
   arrive() {
+    this.mischief.arrive();
     if (this.mine) { this.cargo.delete(this.mine); this.mine.el.remove(); this.mine = null; this.mineEl = null; }
     this.hot = null;
     if (this.mode === "held") this.y0 = 0;
@@ -1161,7 +1232,7 @@ export class Stage {
   /* ---------- drawing ---------- */
 
   /** Do one step soon. While something moves that is every frame; otherwise only when the next picture is due. */
-  private wake() {
+  wake() {
     if (this.stopped || this.frame || document.hidden) return;
     clearTimeout(this.nap); this.nap = 0;
     this.frame = requestAnimationFrame(this.tick);
@@ -1171,11 +1242,11 @@ export class Stage {
     const { me } = this;
     const lively = this.tweens.size > 0 || this.mode === "held" || !!this.mine || now() - this.scrolledAt < 260
       || (!!me && (me.air || !me.ledge || this.pad.x !== 0 || this.pad.y !== 0 || Math.abs(clamp(me.y - this.height * 0.62, 0, Math.max(0, this.root.sheet.offsetHeight - this.height)) - this.top) > 92))
-      || this.agents.some((agent) => agent !== me && agent.here && (agent.air || (agent.busy && agent.anim !== "type")));
+      || this.agents.some((agent) => agent !== me && agent.here && (agent.air || agent.busy));
     if (lively) { this.wake(); return; }
     // A stroll is a pixel or so at a time, so every other frame is enough for it.
     if (this.agents.some((agent) => agent.here && ["walk", "climb", "hop"].includes(agent.steps[0]?.do ?? ""))) { clearTimeout(this.nap); this.nap = window.setTimeout(() => { this.nap = 0; this.wake(); }, 20); return; }
-    if (this.calm && !me && this.agents.every((agent) => agent.here && !agent.steps.length)) return;
+    if (this.calm && !me && this.agents.every((agent) => agent.here && !agent.steps.length && (agent.who !== "thraize" || agent.anim === "type" || agent.anim === "work"))) return;
     let soon = this.watchers.size ? 0.1 : 0.9;
     for (const agent of this.agents) {
       const step = agent.steps[0];
@@ -1252,7 +1323,7 @@ export class Stage {
       // Whoever is with the television is on a sheet that doesn't scroll, so scrolling moves nothing.
       const pin = this.mode !== "held" && this.pinned(agent);
       const home = pin ? this.root.pin : this.root.layer;
-      if (seen && agent.rope) this.line(agent, 0, agent.rope, home, pin ? top : 0); else this.cut(agent);
+      if (seen && agent.rope && !this.wardrobe.flies(agent.who)) this.line(agent, 0, agent.rope, home, pin ? top : 0); else this.cut(agent);
       if (!seen) continue;
       if (puppet.el.parentElement !== home) home.append(puppet.el);
       const move = this.wardrobe.move(agent.who, agent.anim);
@@ -1268,6 +1339,7 @@ export class Stage {
       (rect.w > 120 ? [inset, rect.w - inset] : [rect.w / 2]).forEach((at, index) => this.line(cargo, index, { x0: rect.x + at, y0: top - 20, x1: cargo.x + at, y1: cargo.y + 3 }, this.root.layer));
     }
     for (const owner of [...this.ropes.keys()]) if (!this.cargo.has(owner as Cargo) && !this.agents.includes(owner as Agent)) this.cut(owner);
+    this.mischief.paint();
     const tag = this.root.layer.querySelector<HTMLElement>("[data-me]");
     if (!tag) return;
     const { me } = this;

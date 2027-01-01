@@ -8,6 +8,7 @@ import { Social } from "@/components/social";
 import { Read } from "@/components/read";
 import { education, experience } from "@/content/experience";
 import type { Block } from "@/content/home-source";
+import { kinds } from "@/content/kinds";
 import { labProjects, type Project } from "@/content/projects";
 import { contactHref, siteConfig } from "@/content/site";
 
@@ -51,7 +52,7 @@ function Record() {
 
 function ProjectChapter({ id, project, chapter }: { id: string; project: Project; chapter: number }) {
   return (
-    <section className="frontpage-project" id={`project-${id}`} data-block={id} data-chapter={chapter} data-ledge="shelf" aria-labelledby={`${id}-title`}>
+    <section className="frontpage-project" id={`project-${id}`} data-block={id} data-chapter={chapter} data-kind={kinds[project.slug]} data-ledge="shelf" aria-labelledby={`${id}-title`}>
       <div className="frontpage-project__index" aria-hidden="true">{project.index}</div>
       <article className="frontpage-project__copy">
         <div className="frontpage-project__meta" data-part="plate"><span>{project.status}</span><span>{project.year}</span></div>
@@ -96,7 +97,7 @@ function WorkingSet() {
     <section className="working-set" data-block="lab" data-cover="" data-ledge="shelf" aria-labelledby="working-set-title">
       <div className="working-set__heading"><h2 id="working-set-title" data-part="text">The working set</h2></div>
       <div className="working-set__list">
-        {labProjects.map((project) => <Link key={project.slug} data-ledge="row" href={`/work/${project.slug}`}><span>{project.index}</span><strong>{project.title}</strong><span>{project.line}</span><span aria-hidden="true">↗</span></Link>)}
+        {labProjects.map((project) => <Link key={project.slug} data-ledge="row" data-kind={kinds[project.slug]} href={`/work/${project.slug}`}><span>{project.index}</span><strong>{project.title}</strong><span>{project.line}</span><span aria-hidden="true">↗</span></Link>)}
       </div>
       <Link className="working-set__all" href="/lab">The complete lab</Link>
     </section>

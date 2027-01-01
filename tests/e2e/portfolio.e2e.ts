@@ -12,6 +12,8 @@ const visit = async (page: Page, path = "/") => {
 const chapter = async (page: Page, at: number) => {
   await page.evaluate((to) => { const box = document.querySelector(`[data-chapter="${to}"]`)!.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + box.top + box.height / 2 - window.innerHeight * 0.48, behavior: "instant" }); }, at);
 };
+/** The channels with a demo. The others show the project's own capture. */
+const tried = { 3: "snapshot", 6: "opencode-annotate", 7: "acode-beyond-android" };
 const live = (page: Page) => page.locator(".bcast__live");
 
 test("home keeps its sections, in the order they have always had", async ({ page }) => {
@@ -30,51 +32,58 @@ test("the television changes channel with the page, and each channel works", asy
     await chapter(page, at);
     await expect(channel).toContainText(`CH 0${at}`);
     await expect(channel).toContainText(name);
-    await expect(live(page)).toHaveAttribute("aria-label", /^A small working model of/, { timeout: 10_000 });
+    if (at in tried) await expect(live(page)).toHaveAttribute("data-demo", "on", { timeout: 20_000 });
+    else await expect(page.getByRole("img", { name: /a real capture in 1-bit dither/ })).toBeVisible();
   }
 });
 
-test("Kaizen Code changes the page only after a yes", async ({ page }) => {
-  await visit(page);
-  await chapter(page, 2);
-  const orange = () => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--orange").trim());
-  const before = await orange();
-  await live(page).getByRole("button", { name: "Refuse" }).click();
-  await expect(live(page)).toContainText('ink = "green"');
-  expect(await orange()).toBe(before);
-  await live(page).getByRole("button", { name: "Allow" }).click();
-  await expect.poll(orange).not.toBe(before);
-  await live(page).getByRole("button", { name: "Refuse" }).click();
-  await live(page).getByRole("button", { name: "Refuse" }).click();
-  await live(page).getByRole("button", { name: "Put the page back" }).click();
-  await expect.poll(orange).toBe(before);
-});
+/** The demo on the television, inside its locked frame. */
+const demo = (page: Page) => live(page).frameLocator("iframe");
 
-test("Snapshot copies a workspace and merges one back", async ({ page }) => {
-  await visit(page);
-  await chapter(page, 3);
-  const copy = live(page).getByRole("button", { name: "Copy the workspace for another agent" });
-  await copy.click(); await copy.click();
-  await expect(live(page).getByRole("button", { name: /^Merge copy/ })).toHaveCount(2);
-  await live(page).getByRole("button", { name: "Merge copy 1" }).click();
-  await expect(live(page).getByRole("button", { name: /^Merge copy/ })).toHaveCount(1);
-});
-
-test("OpenCode Annotate picks a real piece of the page", async ({ page }) => {
+test("OpenCode Annotate sends a wish to the agent, and the page comes back changed", async ({ page }) => {
   await visit(page);
   await chapter(page, 6);
-  await live(page).getByRole("button", { name: "Point at something on the page" }).click();
-  await page.getByRole("heading", { name: "OpenCode Annotate" }).click();
-  await expect(live(page).getByRole("button", { name: /Send someone to OpenCode Annotate/ })).toBeVisible();
-  await expect(page).toHaveURL(/\/\?stage$/);
+  await expect(live(page)).toHaveAttribute("data-demo", "on", { timeout: 20_000 });
+  const inside = demo(page).frameLocator("iframe");
+  await expect(inside.getByPlaceholder(/./).first().or(inside.getByRole("textbox").first()).first()).toBeVisible();
+  await inside.getByRole("textbox").first().press("Enter");
+  await expect(demo(page).getByText(/pink|edited|changed/i).first()).toBeVisible({ timeout: 20_000 });
 });
 
-test("Acode runs one command on both phones", async ({ page }) => {
+test("a demo opens up, and Escape puts it away", async ({ page }) => {
   await visit(page);
+  await chapter(page, 3);
+  const open = page.getByRole("button", { name: "Open the Snapshot demo bigger" });
+  await open.click();
+  const dialog = page.getByRole("dialog", { name: "Snapshot, a working demo" });
+  await expect(dialog.locator(".demo[data-ready]")).toBeVisible({ timeout: 20_000 });
+  await expect(live(page)).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(open).toBeFocused();
+});
+
+test("a demo is locked away from the page, and one that fails leaves its picture", async ({ page }) => {
+  await page.route("**/demos/snapshot/app.js*", (route) => route.fulfill({ contentType: "text/javascript", body: "throw new Error('broken on purpose')" }));
+  await visit(page);
+  await chapter(page, 6);
+  await expect(live(page)).toHaveAttribute("data-demo", "on", { timeout: 20_000 });
+  const frame = await live(page).locator("iframe").getAttribute("sandbox");
+  expect(frame).not.toContain("allow-same-origin");
+  await chapter(page, 3);
+  await expect(page.locator(".bcast__channel")).toContainText("SNAPSHOT");
+  await expect(live(page)).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.locator(".bcast__tube")).toBeVisible();
   await chapter(page, 7);
-  await live(page).getByRole("textbox").fill("echo hello");
-  await live(page).getByRole("button", { name: "Run it on both phones" }).click();
-  await expect(live(page).locator("pre")).toHaveText([/hello/, /hello/]);
+  await expect(live(page)).toHaveAttribute("data-demo", "on", { timeout: 20_000 });
+});
+
+test("a project's page runs its demo and says what is real in it", async ({ page }) => {
+  await page.goto("/work/satchel");
+  await page.locator(".demo-stage").scrollIntoViewIfNeeded();
+  await expect(page.locator(".demo-stage .demo[data-ready]")).toBeVisible({ timeout: 20_000 });
+  await page.locator(".demo-notes summary").click();
+  await expect(page.locator(".demo-notes dl")).toContainText("Stand-in");
 });
 
 test("the page builds itself, and a visitor can finish it at once", async ({ page }) => {
@@ -148,6 +157,103 @@ test("the crew is five, whatever the hour and the pace, and stays out of the wor
   expect(hidden).toBeLessThanOrEqual(1);
 });
 
+/** Where someone is drawn, on the screen. */
+const spot = (page: Page, who: string) => page.evaluate((name) => {
+  const { stage } = window as unknown as { stage: { top: number; agents: { who: string; x: number; y: number; here: boolean; rope: unknown; busy: boolean; ledge: unknown; shy: number }[] } };
+  const one = stage.agents.find((agent) => agent.who === name);
+  return one && one.here && !one.rope && !one.busy && one.ledge && one.shy === 0 ? { x: one.x, y: one.y - stage.top - 22 } : null;
+}, who);
+const anim = (page: Page, who: string) => page.evaluate((name) => (window as unknown as { stage: { agents: { who: string; anim: string }[] } }).stage.agents.find((agent) => agent.who === name)?.anim, who);
+const onEdge = async (page: Page, who: string) => { await expect.poll(async () => !!(await spot(page, who)), { timeout: 30_000 }).toBe(true); return (await spot(page, who))!; };
+
+test("Thraize is always at his laptop, and minds being clicked more each time", async ({ page }) => {
+  await visit(page);
+  await expect.poll(() => anim(page, "thraize"), { timeout: 20_000 }).toBe("type");
+  const seen = new Set<string>();
+  for (let index = 0; index < 5; index += 1) {
+    const at = await onEdge(page, "thraize");
+    await page.mouse.move(at.x, at.y);
+    await expect(page.locator("html")).toHaveAttribute("data-poke", "");
+    await page.mouse.click(at.x, at.y);
+    await page.waitForTimeout(250);
+    seen.add((await anim(page, "thraize"))!);
+    await expect(page.locator(".emote[data-held]").first()).toBeVisible();
+  }
+  expect([...seen].some((one) => ["shoo", "shut", "duck", "spot"].includes(one))).toBe(true);
+  // And then he gets back to work.
+  await expect.poll(() => anim(page, "thraize"), { timeout: 30_000 }).toBe("type");
+});
+
+test("a crooked word is noticed, typed straight and put back", async ({ page }) => {
+  await visit(page);
+  await expect.poll(() => anim(page, "thraize"), { timeout: 20_000 }).toBe("type");
+  await page.evaluate(() => { const made = window as unknown as { lines: (string | null)[]; stage: { mischief: { onFix: (line: string | null) => void } } }; made.lines = []; const tell = made.stage.mischief.onFix; made.stage.mischief.onFix = (line) => { made.lines.push(line); tell(line); }; });
+  const word = page.locator("h1 .word").filter({ hasText: "template." });
+  const before = (await word.boundingBox())!;
+  // One of them may be passing in front, and then they get the click.
+  await expect(async () => { await word.click(); await expect(word).toHaveAttribute("data-crooked", "", { timeout: 700 }); }).toPass({ timeout: 15_000 });
+  await expect(page.locator(".pick")).toBeVisible({ timeout: 25_000 });
+  await expect(word).not.toHaveAttribute("data-crooked", "", { timeout: 25_000 });
+  await expect(page.locator(".pick")).toHaveCount(0);
+  const after = (await word.boundingBox())!;
+  expect(Math.abs(after.x - before.x) + Math.abs(after.y - before.y)).toBeLessThan(1);
+  const lines = await page.evaluate(() => (window as unknown as { lines: (string | null)[] }).lines);
+  expect(lines).toContain('<Word rotate="0.0">template.</Word>');
+  await expect.poll(() => page.evaluate(() => (window as unknown as { lines: (string | null)[] }).lines.at(-1)), { timeout: 10_000 }).toBe(null);
+});
+
+test("words can still be selected, and links work with one of the crew in front", async ({ page, isMobile }) => {
+  await visit(page);
+  if (!isMobile) {
+    const word = (await page.locator("h1 .word").first().boundingBox())!;
+    const last = (await page.locator("h1 .word").nth(2).boundingBox())!;
+    await page.mouse.move(word.x + 2, word.y + word.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(last.x + last.width - 4, last.y + last.height / 2, { steps: 5 });
+    await page.mouse.up();
+    expect(await page.evaluate(() => String(getSelection()).length)).toBeGreaterThan(6);
+    await expect(page.locator("[data-crooked]")).toHaveCount(0);
+  }
+  // Put someone right on top of a link, and press it.
+  const link = page.getByRole("link", { name: "See what I build" });
+  const box = (await link.boundingBox())!;
+  await page.evaluate(({ x, y }) => { const { stage } = window as unknown as { stage: { top: number; agents: { x: number; y: number; here: boolean; steps: unknown[] }[] } }; Object.assign(stage.agents[0], { x, y: y + stage.top + 30, here: true }); }, { x: box.x + box.width / 2, y: box.y + box.height / 2 });
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page).toHaveURL(/#featured-work$/);
+});
+
+test("the crew can be poked from the keyboard", async ({ page }) => {
+  await visit(page);
+  await onEdge(page, "thraize");
+  const key = page.locator(".poke-key");
+  await key.focus();
+  await expect(key).toHaveAccessibleName(/^Poke (Thraize|Kai|Hoot|Mac|Whot)$/);
+  await page.keyboard.press("Enter");
+  await expect(page.locator("[data-said]")).toHaveText(/^(Thraize|Kai|Hoot|Mac|Whot) \w+/);
+  const first = await key.getAttribute("aria-label");
+  await expect.poll(async () => { await page.keyboard.press("ArrowRight"); return key.getAttribute("aria-label"); }, { timeout: 20_000 }).not.toBe(first);
+  const ring = (await key.boundingBox())!;
+  expect(ring.width).toBeGreaterThan(20);
+});
+
+test("with less motion the crew are still pictures and nothing goes crooked", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await visit(page);
+  await expect(page.locator(".puppet:visible").first()).toBeVisible();
+  // Someone may still be finding a place, but nobody who has one moves.
+  const places = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll<HTMLElement>(".puppet")].filter((one) => !one.hidden).map((one) => [one.dataset.who!, one.style.transform])));
+  await page.waitForTimeout(2000);
+  const before = await places();
+  await page.locator("h1 .word").first().click();
+  await page.waitForTimeout(2500);
+  expect(await places()).toMatchObject(before);
+  await expect(page.locator("[data-crooked]")).toHaveCount(0);
+  await expect(page.locator(".rope")).toHaveCount(0);
+  const at = await onEdge(page, "thraize");
+  await page.mouse.click(at.x, at.y);
+  await expect(page.locator(".emote")).toBeVisible();
+});
+
 test("the page is whole without the crew", async ({ page }) => {
   await page.route("**/crew/*.webp", (route) => route.abort());
   await page.goto("/");
@@ -165,7 +271,8 @@ test("the page needs no 3D graphics", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator(".puppet:visible").first()).toBeVisible();
   await chapter(page, 3);
-  await expect(live(page).getByRole("button", { name: /Copy the workspace/ })).toBeVisible();
+  await expect(live(page)).toHaveAttribute("data-demo", "on", { timeout: 20_000 });
+  await expect(demo(page).getByRole("button").first()).toBeVisible();
 });
 
 test.describe("without scripts", () => {

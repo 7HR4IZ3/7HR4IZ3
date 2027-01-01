@@ -1,0 +1,89 @@
+:root{--app-font-family:Helvetica,Arial,sans-serif;--bar:#23272a;--top:0px;--foot:0px}
+html,body{margin:0;background:var(--bar)}
+[hidden]{display:none!important}
+body.ios{height:100%;max-height:100%}
+#device{position:fixed;inset:0;display:flex;flex-direction:column;overflow:hidden;background:var(--bar)}
+#bar,#home{display:none}
+#app{position:relative;background-color:var(--primary-color);color:var(--secondary-text-color);flex:1;min-height:0;transform:translateZ(0);overflow:hidden;font-family:var(--app-font-family)}
+button,input,textarea{font-family:inherit;font-size:inherit}
+.icon{flex-shrink:0}
+body .icon::before{display:block}
+#app #root{position:absolute!important}
+#sidebar,#sidebar .resize-bar{height:100%}
+#sidebar .user-icon-container,#sidebar .user-menu{display:none!important}
+#hints{margin-top:calc(-1*var(--top))}
+header.tile>.text{overflow:hidden;line-height:1.15}
+header.tile>.text.sub-text::after{font-size:11px;font-weight:400;line-height:1.25;opacity:.72}
+.context-menu li{cursor:pointer}
+.context-menu li .icon{font-size:1.2em}
+.icon.cancel,.tile[data-type],.open-file-list li,span.icon[role=button]{cursor:pointer}
+.open-file-list li.tile{flex-shrink:0;box-sizing:border-box}
+.open-file-list li.tile>.icon.cancel{opacity:.75}
+#quick-tools button.icon{height:100%;min-width:40px;touch-action:manipulation}
+body #quick-tools .icon.letters{font-family:var(--app-font-family)!important}
+#quick-tools[data-unsaved=true] [data-id=save]::after{right:calc(50% - 16px)!important}
+#quick-tools .section{flex:0 0 100%;min-width:100%}
+#quick-tools .section button{flex:1 1 0!important;min-width:0}
+#quick-tools .button-container{scrollbar-width:none}
+#quick-tools .button-container::-webkit-scrollbar{display:none}
+#quick-tools .button-container>input{flex:2 1 0!important;min-width:0;height:30px;margin:5px;border-bottom-color:currentColor}
+#quick-tools #search_row1>button,#quick-tools #search_row2>button{flex:0 0 40px!important}
+#quick-tools .search-status{flex:0 0 76px!important}
+/* CodeMirror's base rules, for the small editor that stands in for it */
+.editor-container{background:var(--cm-bg)}
+.cm-editor{position:relative;height:100%;background:var(--cm-bg);color:var(--cm-fg);font:12px/var(--cm-height,24px) "Roboto Mono",ui-monospace,Menlo,monospace;user-select:text;-webkit-user-select:text}
+.cm-scroller{display:flex;align-items:flex-start;height:100%;overflow:auto;position:relative;scrollbar-width:thin;scrollbar-color:#80808066 transparent;overscroll-behavior:contain}
+.cm-gutters{position:sticky;left:0;z-index:3;flex:none;min-width:36px;min-height:100%;box-sizing:border-box;padding:4px 8px 0 0;background:var(--cm-bg);color:var(--cm-num);text-align:right;user-select:none;-webkit-user-select:none}
+.cm-gutterElement{box-sizing:border-box;height:var(--cm-height);padding:0 2px 0 5px;min-width:24px}
+.cm-gutterElement.cm-activeLineGutter{color:var(--cm-num-on);background:var(--cm-gutter);margin-right:-8px;padding-right:10px}
+.cm-content{position:relative;flex:1 0 auto;min-height:100%;align-self:stretch}
+.cm-lines{position:relative;padding:4px 0;pointer-events:none;z-index:1}
+.cm-line{height:var(--cm-height);padding:0 2px 0 6px;white-space:pre}
+.cm-line.cm-activeLine{background:var(--cm-line)}
+.cm-layer{position:absolute;inset:0;pointer-events:none}
+.cm-layer i{position:absolute;box-sizing:border-box}
+.cm-searchMatch{background:#72a1ff59;outline:1px solid #457dff}
+.cm-searchMatch-selected{background:#6199ff8c}
+.cm-matchingBracket{background:var(--cm-match)}
+.cm-editor textarea{position:absolute;inset:0 auto auto 0;box-sizing:border-box;margin:0;border:0;border-radius:0;outline:0;resize:none;overflow:hidden;background:none;color:transparent;-webkit-text-fill-color:transparent;caret-color:var(--cm-caret);font-family:"Roboto Mono",ui-monospace,Menlo,monospace;white-space:pre;transform-origin:0 0;tab-size:2;user-select:text;-webkit-user-select:text}
+.cm-editor textarea::selection{background:var(--cm-pick)}
+#sidebar textarea,#sidebar input{font-size:inherit}
+/* xterm, in Acode's terminal theme */
+.terminal-container{height:100%;overflow:hidden}
+.xterm{position:relative;height:100%;box-sizing:border-box;overflow:auto;padding:4px 6px 6px;font-family:"MesloLGS NF Regular",ui-monospace,Menlo,monospace;line-height:1.25;white-space:pre-wrap;word-break:break-all;cursor:text;user-select:text;-webkit-user-select:text;scrollbar-width:thin;scrollbar-color:#f5f5f533 transparent;overscroll-behavior:contain}
+.xterm ::selection{background:var(--pick)}
+.xterm .cursor{font-weight:400;outline:1px solid var(--cursor);outline-offset:-1px}
+.terminal-container.focused .cursor{outline:0;background:var(--cursor);color:var(--cursor-text);animation:acode-blink 1.06s steps(1) infinite}
+@keyframes acode-blink{50%{background:none;color:inherit}}
+.xterm textarea{position:absolute;left:0;width:100%;height:20px;box-sizing:border-box;padding:0;border:0;margin:0;resize:none;opacity:0;font-size:16px;pointer-events:none;overflow:hidden}
+.tab-page-content #welcome-tab{box-sizing:border-box}
+.welcome-page .logo{object-fit:contain}
+iframe.script{position:absolute;width:0;height:0;border:0;visibility:hidden}
+/* Safari's sheet, which Acode opens previews in on iPhone */
+.safari{position:absolute;inset:var(--top) 0 0;z-index:20;display:flex;flex-direction:column;background:#1c1c1e;color:#f5f5f7;font:15px/1 -apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif;animation:acode-rise .32s cubic-bezier(.2,.9,.3,1)}
+.safari.leave{transition:transform .26s ease-in;transform:translateY(100%)}
+@keyframes acode-rise{from{transform:translateY(100%)}}
+.safari header{position:static;flex:none;display:flex;align-items:center;gap:8px;height:44px;padding:0 6px;background:#1c1c1e;border-bottom:1px solid #3a3a3c}
+.safari header button{display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;padding:0 8px;border:0;background:none;color:#409cff;font:inherit;cursor:pointer}
+.safari .done{font-weight:600}
+.safari .address{flex:1;min-width:0;height:32px;padding:0 10px;border-radius:9px;background:#3a3a3c;font-size:14px;line-height:32px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.safari iframe{flex:1;min-height:0;width:100%;border:0;background:#fff}
+html.resting .safari iframe{display:none}
+html.resting *{animation-play-state:paused!important}
+:focus-visible{outline:2px solid var(--active-color,#4285f4)!important;outline-offset:-2px}
+.cm-editor textarea:focus-visible,.xterm textarea:focus-visible,.cm-scroller:focus-visible,#quick-tools:focus-visible,#palette input:focus-visible,.prompt input:focus-visible,#quick-tools input:focus-visible{outline:0!important}
+.safari button:focus-visible{outline-color:#409cff!important}
+html[data-at=tv] .context-menu{max-height:calc(100% - 12px)}
+html[data-at=tv] .context-menu li{height:42px}
+html[data-at=tv] .editor-pane-tabs li.tile{min-width:112px;max-width:112px}
+html[data-at=tv] .prompt{max-height:calc(100% - 12px)}
+@media (min-width:751px){.editor-pane-split .editor-pane{min-width:0}.editor-pane:first-child{flex-grow:1.25}}
+/* On its own page, where no real phone is around it: the strip iOS keeps for its clock, and the one for its home bar */
+@media (max-width:600px) and (pointer:fine){
+html[data-at=page]{--top:44px;--foot:20px}
+html[data-at=page] #bar{display:flex;flex:none;align-items:center;justify-content:space-between;height:44px;padding:0 26px 0 34px;background:var(--bar);color:var(--primary-text-color);font:600 15px/1 -apple-system,BlinkMacSystemFont,Helvetica,Arial,sans-serif}
+html[data-at=page] #bar svg{display:block}
+html[data-at=page] #home{display:flex;flex:none;align-items:center;justify-content:center;height:20px;background:var(--bar)}
+html[data-at=page] #home::after{content:"";width:128px;height:5px;border-radius:3px;background:var(--primary-text-color);opacity:.85}
+}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.terminal-container.focused .cursor{animation:none}}

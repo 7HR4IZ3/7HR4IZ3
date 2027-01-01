@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Each demo is its own small program, with files copied from its project.
+    "demos/**",
+    "public/demos/**",
   ]),
 ]);
 

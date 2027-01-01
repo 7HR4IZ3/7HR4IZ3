@@ -1,0 +1,78 @@
+/* ---------- the board: cm-chessboard's default look ---------- */
+.cm-chessboard{position:relative;display:grid;grid-template-columns:repeat(8,1fr);width:100%;aspect-ratio:1;container-type:inline-size;user-select:none;-webkit-user-select:none}
+.square{position:relative;display:block;aspect-ratio:1;padding:0;touch-action:manipulation;transition:background-color .12s}
+.square.white{background:#ecdab9}.square.black{background:#c5a076}
+.square i{position:absolute;font:500 max(9px,2cqw)/1 ui-sans-serif,system-ui,sans-serif;pointer-events:none}.square.white i{color:#a37d52}.square.black i{color:#f2e4c9}.square .rank{top:5%;left:5%}.square .file{right:6%;bottom:5%}
+.input-enabled .square{cursor:pointer;touch-action:none}
+.square.from{background:#9ccf9f}.square.black.from{background:#7fb486}
+.square.to::after{content:"";position:absolute;inset:34%;border-radius:50%;background:#0b3b2a8c;z-index:4}
+.square.to.take::after{inset:0;border-radius:0;background:none;box-shadow:inset 0 0 0 max(3px,.8cqw) #10b981}
+.square.must{box-shadow:inset 0 0 0 max(2px,.55cqw) #10b981}
+.square:focus-visible{outline:none;box-shadow:inset 0 0 0 max(3px,.7cqw) #047857}
+.piece{position:absolute;top:0;left:0;width:12.5%;height:12.5%;pointer-events:none;transition:transform .18s ease-in-out,opacity .18s;z-index:2;overflow:visible}
+.piece.held{transition:none;z-index:6;filter:drop-shadow(0 4px 5px #0006);scale:1.12}.piece.taken{opacity:0;z-index:1}.quick .piece{transition:none}
+/* ---------- what isn't part of the demo ---------- */
+aside .border-t.px-2,[data-page=play] .mx-auto>section:first-child button:nth-child(3),[data-page=play] .text-center.text-xs{display:none}
+button,a{touch-action:manipulation}button{cursor:pointer}button:disabled{cursor:default}
+a:focus-visible,button:not(.square):focus-visible{outline:2px solid #34d399!important;outline-offset:2px}
+[data-page=play]{max-width:42rem;margin:0 auto}[data-page=play]>section{margin-bottom:1.5rem}
+html[data-glow=arena] body{background:#0a0a0f radial-gradient(70% 60% at 50% 0,#022c2299,transparent),radial-gradient(40% 50% at 80% 100%,#8b5cf614,transparent)}
+.arena .mark{display:flex;width:fit-content}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* ---------- the match and the battle, laid out for a window: the board whole, everything else beside it ---------- */
+:root{--head:56px;--edge:16px;--board:min(calc(100vh - var(--head) - 2*var(--edge)),58vw)}
+header.sticky>div{height:var(--head)}main{padding:var(--edge)!important}
+[data-page=match]>.grid,[data-page=battle]>div{position:relative;display:flex;flex-direction:column;gap:12px;height:var(--board);max-width:1180px;margin:0 auto;padding-left:calc(var(--board) + 20px)}
+[data-page=match] section,[data-page=match] aside,[data-page=battle]>div>.grid,[data-page=battle] .grid>section,[data-page=battle] aside{display:contents}
+[data-page=match]>.grid *,[data-page=battle]>div>*{margin-block-end:0}[data-page=match] section>*,[data-page=match] aside>*,[data-page=battle] .grid>section>*,[data-page=battle] aside>*,[data-page=battle]>div>*{margin-top:0;flex:none}
+section>div:has(>.cm-board-shell){position:absolute;left:0;top:0;width:var(--board)}
+[data-page=match] aside>.overflow-y-auto{flex:1 1 90px;min-height:60px;max-height:none}
+[data-page=battle]>div>section:first-child{order:0;padding:10px 14px}
+[data-page=battle] aside>div:first-child{order:1}[data-page=battle] aside>.overflow-y-auto{order:2;flex:1 1 30%;min-height:0;max-height:none}[data-page=battle] .grid>section>.overflow-y-auto{order:3;flex:1 1 50%;min-height:0;max-height:none}[data-page=battle] .grid>section>div:nth-child(2){order:4;display:flex;justify-content:space-between;align-items:center;gap:12px}[data-page=battle] .grid>section>div:nth-child(2) p{margin:0}
+.overflow-y-auto{scrollbar-width:thin;scrollbar-color:#3f3f46 transparent}
+/* the arena */
+.arena header{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:26px}.arena .mark{margin:0}.arena h1{margin:0;font-size:2.4rem}
+.arena .mark .h-24{width:56px;height:56px;border-radius:18px}.arena .mark svg{width:28px;height:28px}
+main .arena{padding-block:8px}.arena>section:nth-child(2){margin-bottom:28px}.arena .mb-6{margin-bottom:14px}.arena .none-yet{padding-block:22px}
+@media(pointer:coarse){button:not(.square),nav a{min-height:40px;min-width:40px}td button{min-height:36px}}
+@media(max-width:767px) and (min-height:400px){
+  :root{--edge:12px;--board:calc(100vw - 2*var(--edge))}
+  [data-page=match]>.grid,[data-page=battle]>div{height:auto;padding:0;gap:10px}
+  section>div:has(>.cm-board-shell){position:static;padding:5px;order:0}
+  [data-page=match] aside>.overflow-y-auto{max-height:220px}
+  [data-page=battle] .grid>section>.overflow-y-auto{max-height:230px}[data-page=battle] aside>.overflow-y-auto{max-height:200px;order:5}
+  [data-page=match] .grid-cols-2>div{display:flex;align-items:center;justify-content:space-between;padding-block:5px}
+  .arena{padding-inline:0!important}.arena h1{font-size:1.9rem}.arena .mark .h-24{width:44px;height:44px;border-radius:14px}.arena .mark svg{width:22px;height:22px}.arena header{gap:12px;margin-bottom:14px}
+  .arena .ring-side{grid-template-columns:1fr;gap:10px}.arena .ring-side .h-28{width:84px;height:84px}.arena .ring-side .h-10{width:28px;height:28px}.arena .inner{padding:14px}.arena .inner .mb-4{margin-bottom:10px}
+  .arena .model{display:flex;align-items:center;gap:10px}.arena .model>span{margin:0}.arena .choose>span{display:none}
+  [data-page=play] .grid-cols-3{grid-template-columns:repeat(3,1fr)}[data-page=play] section{padding:14px}[data-page=play] section .grid-cols-3>button{padding:10px}
+}
+/* ---------- the television: the board as large as the screen allows, and a narrow column beside it ---------- */
+html[data-at=tv]{--head:40px;--edge:6px;--board:calc(100vh - 12px)}
+html[data-at=tv] aside.fixed{display:none}html[data-at=tv] .md\:pl-16{padding-left:0}html[data-at=tv] header.sticky nav{display:flex}html[data-at=tv] header.sticky>div{padding-inline:8px}html[data-at=tv] header.sticky nav a{height:34px;min-height:34px}
+html[data-at=tv]:has([data-page=match]) header.sticky,html[data-at=tv]:has([data-page=battle]) header.sticky{position:fixed;top:0;right:0;left:100vh;border:0;background:none;backdrop-filter:none}
+html[data-at=tv]:has([data-page=match]) h1,html[data-at=tv]:has([data-page=battle]) h1{font-size:14px}
+html[data-at=tv] [data-page=match]>.grid,html[data-at=tv] [data-page=battle]>div{gap:6px;padding:36px 2px 0 calc(100vh - 2px)}
+html[data-at=tv] section>div:has(>.cm-board-shell){padding:0;border:0}html[data-at=tv] .cm-board-shell{border-radius:6px}html[data-at=tv] .square i{display:none}
+html[data-at=tv] [data-page=match] section>div:first-child .uppercase,html[data-at=tv] [data-page=match] .grid-cols-2,html[data-at=tv] [data-page=match] .flex-wrap button:not(:first-child),html[data-at=tv] [data-page=match] aside>div:first-child,html[data-at=tv] [data-page=match] aside>div:last-child p:first-child{display:none}
+html[data-at=tv] [data-page=match] section>div:first-child p,html[data-at=tv] [data-page=battle]>div>section:first-child p{font-size:12px;line-height:1.3}html[data-at=tv] [data-page=match] section>div:first-child span{padding:2px 6px;font-size:11px}
+html[data-at=tv] [data-page=match] aside>div:last-child{padding:5px 8px;order:1}html[data-at=tv] [data-page=match] aside>div:last-child p{margin:0;font-size:12px;color:#d4d4d8}
+html[data-at=tv] [data-page=match] aside>.overflow-y-auto{order:2;min-height:0}html[data-at=tv] table{font-size:12px}html[data-at=tv] th,html[data-at=tv] td{padding:2px 4px}html[data-at=tv] td button{padding-inline:3px;min-height:24px}html[data-at=tv] thead{display:none}html[data-at=tv] table tr:first-child{border:0}
+html[data-at=tv] [data-page=match] .flex-wrap{order:3}html[data-at=tv] [data-page=match] .flex-wrap button{flex:1;height:34px}
+html[data-at=tv] [data-page=battle]>div>section:first-child{padding:0;border:0;background:none}html[data-at=tv] [data-page=battle]>div>section:first-child .uppercase,html[data-at=tv] [data-page=battle]>div>section:first-child a,html[data-at=tv] [data-page=battle] aside>.overflow-y-auto,html[data-at=tv] [data-page=battle] aside>div:first-child>p{display:none}
+html[data-at=tv] [data-page=battle] aside>div:first-child>div{width:100%;gap:0}html[data-at=tv] [data-page=battle] aside button{flex:1;min-width:0;width:auto;height:34px}
+html[data-at=tv] [data-page=battle] .grid>section>.overflow-y-auto{padding:4px;flex:1}html[data-at=tv] [data-page=battle] .grid>section>.overflow-y-auto>p,html[data-at=tv] [data-page=battle] .grid>section>.overflow-y-auto .justify-between{display:none}html[data-at=tv] [data-page=battle] .grid>section>.overflow-y-auto>div{margin:0 0 4px;padding:3px 6px;font-size:11px;line-height:1.3}html[data-at=tv] [data-page=battle] .grid>section>.overflow-y-auto .mt-1{margin:0}
+html[data-at=tv] [data-page=battle] .grid>section>div:nth-child(2){display:none}
+html[data-at=tv] .arena{padding:0!important}html[data-at=tv] .arena header,html[data-at=tv] .arena .choose>span,html[data-at=tv] .arena .model>span,html[data-at=tv] .arena .side{display:none}html[data-at=tv] .arena>section:nth-child(2){margin:0 0 12px}
+html[data-at=tv] .arena .ring-side{gap:8px;min-height:calc(100vh - 52px)}html[data-at=tv] .arena .inner{padding:8px}html[data-at=tv] .arena .inner .mb-4{margin-bottom:7px}html[data-at=tv] .arena .inner .h-9{width:22px;height:22px;border-radius:7px;font-size:11px}html[data-at=tv] .arena .inner .gap-3{gap:7px}
+html[data-at=tv] .arena .choose{margin-bottom:6px}html[data-at=tv] .arena .choose .grid{grid-template-columns:1fr;gap:5px}html[data-at=tv] .arena .choose button{height:36px;min-height:36px;justify-content:flex-start;font-size:12.5px}html[data-at=tv] .arena .model>div{padding:0;border:0;background:none}html[data-at=tv] .arena .model .truncate{font-size:11px;padding:2px 6px}
+html[data-at=tv] .arena .ring-side .h-28{width:78px;height:78px}html[data-at=tv] .arena .ring-side .h-10{width:26px;height:26px}html[data-at=tv] .arena .tracking-widest{font-size:11px;letter-spacing:.06em}
+html[data-at=tv] [data-page=play]{padding:4px 4px 0}html[data-at=tv] [data-page=play] section{padding:10px;margin-bottom:10px}html[data-at=tv] [data-page=play] h2{margin-bottom:7px}html[data-at=tv] [data-page=play] section button{padding:8px}html[data-at=tv] [data-page=play] .sm\:grid-cols-2{grid-template-columns:1fr 1fr}
+html[data-at=tv] [data-page=play] .space-y-3{position:sticky;bottom:0;padding:6px 0;margin:0;background:hsl(222 14% 8%)}
+html[data-at=tv] .max-w-md .px-5{padding:10px 14px}html[data-at=tv] .max-w-md .p-5{padding:12px 14px}
+html[data-at=tv]:has([data-page=battle]) header.sticky h1{display:none}html[data-at=tv]:has([data-page=battle]) header.sticky nav{margin-left:auto}
+thead{z-index:1}thead.sticky{background:#18181b}section span.rounded{white-space:nowrap}
+html[data-at=tv] [data-page=battle]>div>section:first-child>div{flex-direction:column;align-items:flex-start;gap:4px}html[data-at=tv] [data-page=battle]>div>section:first-child span{padding:1px 6px;font-size:11px}
+/* The glows are painted, not blurred: lighter on a phone, and no seams. */
+.arena .blur-2xl,.arena .group:hover .blur-2xl{filter:none;inset:-46px;border-radius:50%;background:radial-gradient(closest-side,#10b98170 45%,#10b9812e 68%,transparent)}
+.arena .mark .blur-2xl{inset:-26px}
