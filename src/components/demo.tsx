@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/icons";
+import { Preview } from "@/components/preview";
 import { useScene } from "@/components/scene";
 import { demoKind, demos } from "@/content/demos";
 import { kinds } from "@/content/kinds";
@@ -100,6 +101,7 @@ export function DemoStage({ slug, title }: { slug: string; title: string }) {
         <button type="button" className="bcast__key" aria-label="Start the demo again" data-name="Start again" onClick={again}><Icon name="again" size={18} /></button>
       </div>
       <div className="demo-stage__screen">
+        <Preview slug={slug} className="demo-stage__preview" moving />
         {near && !failed && <Demo key={run} slug={slug} title={title} place="page" onFail={() => setFailed(true)} />}
         {failed && <button type="button" className="demo-stage__failed" onClick={again}><Icon name="again" size={34} /><span>It didn’t start. Try again</span></button>}
       </div>

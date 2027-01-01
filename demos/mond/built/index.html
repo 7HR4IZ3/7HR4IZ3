@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mond Clock</title>
+<link rel="stylesheet" href="style.css">
+<main id="screen">
+  <div id="wall"></div>
+  <section id="widget" tabindex="0" role="application" aria-label="Mond Clock" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight + -">
+    <div id="face"></div>
+    <i data-corner="tl"></i><i data-corner="tr"></i><i data-corner="bl"></i><i data-corner="br"></i>
+  </section>
+  <header id="bar">
+    <b>Hologram Desktop</b>
+    <button id="gear" aria-label="Widget settings" aria-controls="panel"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 6h7M15 6h2M3 14h2M10 14h7"/><circle cx="12.500" cy="6" r="2.300"/><circle cx="7.500" cy="14" r="2.300"/></svg></button>
+    <button id="when" aria-controls="week" aria-expanded="false"></button>
+  </header>
+  <div id="week" role="group" aria-label="Day" hidden></div>
+  <section id="panel" aria-label="Mond Clock settings" hidden>
+    <header><h1>Mond Clock</h1><button id="reset" aria-label="Start again"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10a6 6 0 1 0 2-4.500L4 7.500M4 3.500v4h4"/></svg></button><button id="shut" aria-label="Close"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5.500 5.500l9 9M14.500 5.500l-9 9"/></svg></button></header>
+    <div id="themes" role="group" aria-label="Themes"></div>
+    <div id="fields"></div>
+  </section>
+</main>
+<script src="../kit.js"></script>
+<script src="app.js"></script>

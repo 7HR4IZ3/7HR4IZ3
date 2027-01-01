@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BridgeIO</title>
+<link rel="stylesheet" href="style.css">
+<main id="desk">
+  <section id="py" aria-label="Python">
+    <header><div id="files" role="group" aria-label="Programs"></div><button type="button" id="reset" hidden>Reset</button><button type="button" id="run" aria-label="Run the program"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg><span>Run</span></button></header>
+    <div id="code"></div>
+    <pre id="term" role="log" aria-label="Terminal" tabindex="0"></pre>
+  </section>
+  <section id="wire" aria-label="Messages">
+    <header><i id="live"></i><b>BridgeIO</b><span id="total" aria-label="Messages sent">0</span></header>
+    <div id="rail"></div>
+  </section>
+  <section id="js" aria-label="Browser">
+    <header><button type="button" id="reload" aria-label="Reload the page"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M13.2 8a5.2 5.2 0 1 1-1.5-3.7M13.3 1.8v3h-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button><span id="address"></span></header>
+    <iframe id="web" title="The page Python serves"></iframe>
+    <div id="console"><div id="said" role="log" aria-label="Console" tabindex="0"></div><div id="tries"></div><form id="prompt"><label for="entry" aria-hidden="true">›</label><input id="entry" aria-label="JavaScript" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></form></div>
+  </section>
+</main>
+<script src="../kit.js"></script>
+<script src="app.js"></script>

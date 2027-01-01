@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenCode Annotate</title>
+<link rel="stylesheet" href="style.css">
+<main id="desk">
+  <section id="browser"><div id="address"><i></i><i></i><i></i><span>localhost:5173</span></div><iframe id="web" title="Web page being annotated"></iframe></section>
+  <section id="tui" aria-label="OpenCode session">
+    <button type="button" id="bar" aria-expanded="false" aria-label="OpenCode session"><b>▣</b><span id="now" role="status"></span></button>
+    <div id="log" role="log" tabindex="0" aria-label="Session"></div>
+    <form id="prompt"><input id="input" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Prompt" placeholder="Ask anything..."><div><b>Build</b> scripted agent</div></form>
+    <div id="keys"><button type="button" data-type="/undo">/undo</button><button type="button" data-type="/new">/new</button><button type="button" data-type="/annotate">/annotate</button></div>
+    <div id="peek" tabindex="-1" role="dialog" aria-label="Screenshot" hidden></div>
+  </section>
+</main>
+<script src="../kit.js"></script>
+<script src="app.js"></script>

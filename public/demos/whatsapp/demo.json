@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Text a small bot and watch the wrapper run each line of its code. Change the code, and the bot changes with it.",
+  "real": "The wrapper itself, unchanged but for its timer: connecting and reconnecting, watching messages, telling their types apart, reading quotes, and replying, reacting, pinning and deleting. The bot is a short script written for this demo after the project's own test bot.",
+  "standIn": "Baileys and the chat network under it, which pass the same calls, events and message shapes between the phone and the script here. The account is a pretend one that is already linked. The phone and its look were drawn for the demo.",
+  "madeUp": "Pebble, Ama, Kofi, the pier and every message. No numbers are used.",
+  "from": ["index.ts", "messages.ts", "connection.ts", "chats.ts", "store.ts", "utils.ts", "test.ts"]
+}

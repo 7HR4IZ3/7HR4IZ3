@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "phone",
+  "line": "Edit a small web page, press run to see it, and work on the same files in the terminal.",
+  "real": "Acode's own styles, icon fonts, themes and words, and its own code for the header tiles, menus, sidebar, file tree, quick tools, command palette, dialogs, messages and welcome page. The editor's colours come from its editor themes and the terminal's from its terminal theme.",
+  "standIn": "CodeMirror isn't in the repo, so a small editor written for this demo takes its place, without folding, completion or language servers. The tabs and split panes are a short version of Acode's. The terminal is a small shell written here, not the Linux system that runs on the iPhone, and node is a locked frame. Run puts the page in a frame, where the iPhone opens Safari's sheet.",
+  "madeUp": "The moonrise project, its files and everything on the disk.",
+  "from": ["src/main.scss", "src/styles", "src/main.js", "src/components", "src/sidebarApps", "src/theme", "src/cm/themes", "src/cm/rainbowBrackets.ts", "src/handlers/quickToolsInit.js", "src/lib/run.js", "src/dialogs", "src/pages/welcome", "src/plugins/terminal/scripts"]
+}

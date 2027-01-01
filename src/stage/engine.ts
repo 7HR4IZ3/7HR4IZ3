@@ -226,7 +226,7 @@ export class Stage {
         if (same) { same.x0 = Math.min(same.x0, rect.x); same.x1 = Math.max(same.x1, rect.x + rect.w); } else lines.push({ x0: rect.x, x1: rect.x + rect.w, y: rect.y });
       }
     }
-    this.root.sheet.querySelectorAll<HTMLElement>("img, a, button, summary, canvas, video, [role=img], .demo-stage").forEach((el) => { const box = el.getBoundingClientRect(); if (box.width > 8 && box.height > 8 && (el.tagName !== "A" || box.height < 64)) words.push({ x: box.left, y: box.top + top, w: box.width, h: box.height }); });
+    this.root.sheet.querySelectorAll<HTMLElement>("img, a, button, summary, canvas, video, [role=img], .preview, .demo-stage").forEach((el) => { const box = el.getBoundingClientRect(); if (box.width > 8 && box.height > 8 && (el.tagName !== "A" || box.height < 64)) words.push({ x: box.left, y: box.top + top, w: box.width, h: box.height }); });
     [...big].forEach(([el, lines], title) => lines.forEach((line, index) => letters.push({ key: `t${title}:${index}`, el, ...line })));
     this.words = words.sort((a, b) => a.y - b.y);
     this.letters = letters;

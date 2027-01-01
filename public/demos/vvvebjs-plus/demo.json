@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Drag a button, a heading or a whole section onto the page, change its words and styles, and undo it all.",
+  "real": "The project's own editor: selecting, dragging, text editing, styles, undo, page files, the code view, preview, copy and paste, and its Bootstrap components, with its own styles, icons and words. Small faults that got in the way were fixed, such as undo after changing a heading, dropping the same piece twice, the code view, and opening a second page.",
+  "standIn": "The page being edited sits in a shadow tree, because a locked frame can't look inside another frame, and its breakpoints follow the page's own width. Bootstrap's script is a short version written here. Clicking or tapping a tile to add it, and dragging with a finger, were added. Saving opens the editor's own export, since there is no server. Fullscreen, download, media library and zip are left out, and eleven of its eighteen ready-made sections and blocks, and the photos in the rest are drawings.",
+  "madeUp": "The Fern & Fig plant shop, its pages and pictures, and the drawn people.",
+  "from": ["index.html", "lib/builder/esm", "lib/builder/plugins/plugin-utils.js", "lib/builder/plugins/bootstrap/plugin-bootstrap5.js", "lib/builder/icons", "assets/css/editor.css", "assets/demo/album"]
+}

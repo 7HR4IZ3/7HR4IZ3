@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Unlock">
+<link rel="apple-touch-icon" href="/icon.png">
+<link rel="icon" href="/icon.png">
+<title>Unlock laptop</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f4f4f6; --fg: #17171a; --dim: #62626b; --btn: #17171a; --btn-fg: #fff; --bad: #b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #101013; --fg: #f3f3f5; --dim: #a0a0aa; --btn: #f3f3f5; --btn-fg: #101013; --bad: #ff8a80; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--fg); font: 17px/1.45 -apple-system, system-ui, sans-serif;
+    display: flex; flex-direction: column; justify-content: flex-end; padding: 24px 24px calc(40px + env(safe-area-inset-bottom)); }
+  main { width: 100%; max-width: 420px; margin: 0 auto; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 0 0 8px; letter-spacing: -.02em; }
+  p { margin: 0 0 32px; color: var(--dim); min-height: 3em; }
+  p.bad { color: var(--bad); }
+  button { width: 100%; min-height: 60px; border: 0; border-radius: 16px; background: var(--btn); color: var(--btn-fg); font: inherit; font-weight: 600; font-size: 19px; }
+  button:disabled { opacity: .5; }
+  button:focus-visible { outline: 3px solid #4a8cff; outline-offset: 3px; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Unlock laptop</h1>
+  <p id="text" role="status">Keep your iPhone near the laptop.</p>
+  <button id="go">Unlock with Face ID</button>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const toBytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0));
+const toText = (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+let token = new URLSearchParams(location.hash.slice(1)).get('setup');
+
+function show(title, text, bad) {
+  $('title').textContent = title;
+  $('text').textContent = text;
+  $('text').className = bad ? 'bad' : '';
+}
+async function post(path, body = {}) {
+  let res;
+  try {
+    res = await fetch(path, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+  } catch {
+    throw new Error('Can’t reach the laptop. Check that it’s awake and that Tailscale is on.');
+  }
+  const data = await res.json().catch(() => ({ error: 'Can’t reach the laptop right now.' }));
+  if (!res.ok) throw new Error(data.error);
+  return data;
+}
+
+async function register() {
+  const o = await post('/api/register/options', { token });
+  const c = await navigator.credentials.create({ publicKey: { ...o,
+    challenge: toBytes(o.challenge), user: { ...o.user, id: toBytes(o.user.id) },
+    excludeCredentials: (o.excludeCredentials || []).map((x) => ({ ...x, id: toBytes(x.id) })) } });
+  await post('/api/register/verify', { token, response: { id: c.id, rawId: toText(c.rawId), type: c.type, clientExtensionResults: {},
+    response: { clientDataJSON: toText(c.response.clientDataJSON), attestationObject: toText(c.response.attestationObject),
+      transports: c.response.getTransports ? c.response.getTransports() : [] } } });
+  token = null;
+  history.replaceState(null, '', '/');
+  $('go').textContent = 'Unlock with Face ID';
+  show('Passkey saved', 'Now tap Share, then Add to Home Screen, so it’s one tap away.');
+}
+
+// The request for the next visit is fetched ahead of time, so Face ID needn't wait for the network.
+function takeSaved() {
+  try {
+    const { options, expires } = JSON.parse(localStorage.getItem('next'));
+    localStorage.removeItem('next');
+    return Date.now() < expires ? options : null;
+  } catch { return null; }
+}
+function saveNext(options) {
+  try { localStorage.setItem('next', JSON.stringify({ options, expires: Date.now() + 6 * 24 * 3600e3 })); } catch {}
+}
+
+async function unlock() {
+  const saved = takeSaved();
+  // Sent either way: it also starts the laptop's Bluetooth check while Face ID is showing.
+  const fresh = post('/api/unlock/options');
+  if (saved) fresh.then(saveNext, () => {});
+  const o = saved || await fresh;
+  if (!saved) post('/api/unlock/options', { check: false }).then(saveNext, () => {});
+  performance.mark('prompt');
+  const c = await navigator.credentials.get({ publicKey: { ...o, challenge: toBytes(o.challenge),
+    allowCredentials: (o.allowCredentials || []).map((x) => ({ ...x, id: toBytes(x.id) })) } });
+  show('Unlocking…', 'Checking that your iPhone is near the laptop.');
+  const { result } = await post('/api/unlock/verify', { response: { id: c.id, rawId: toText(c.rawId), type: c.type, clientExtensionResults: {},
+    response: { clientDataJSON: toText(c.response.clientDataJSON), authenticatorData: toText(c.response.authenticatorData),
+      signature: toText(c.response.signature), userHandle: c.response.userHandle ? toText(c.response.userHandle) : undefined } } });
+  if (result === 'unlocked') show('Unlocked', 'Your laptop is open.');
+  else show('Already unlocked', 'The laptop wasn’t locked.');
+}
+
+if (navigator.serviceWorker) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+if (token) {
+  $('go').textContent = 'Create passkey';
+  show('Set up unlock', 'Create a passkey on this iPhone. You’ll use Face ID to unlock the laptop.');
+}
+let busy = false;
+async function start(automatic) {
+  if (busy) return;
+  busy = $('go').disabled = true;
+  const setup = !!token;
+  try {
+    await (setup ? register() : unlock());
+  } catch (e) {
+    const failed = setup ? 'Not set up' : 'Still locked';
+    // Safari can refuse a prompt nobody tapped for. That's no error: the button still works.
+    if (e.name === 'NotAllowedError' && automatic) show('Unlock laptop', 'Tap the button to use Face ID.');
+    else if (e.name === 'NotAllowedError') show(failed, 'Face ID was cancelled or timed out.', true);
+    else if (e.name === 'InvalidStateError') show('Already set up', 'This iPhone already has a passkey for the laptop.');
+    else show(failed, e.message, true);
+  }
+  busy = $('go').disabled = false;
+}
+$('go').addEventListener('click', () => start(false));
+
+// Ask as soon as the page opens. A Home Screen page stays open in the background, so when
+// it comes back, reload it: Safari allows one prompt without a tap each time a page loads.
+if (!token) {
+  let wasHidden = document.hidden;
+  if (!wasHidden) start(true);
+  document.addEventListener('visibilitychange', () => {
+    if (busy) return; // the Face ID sheet itself must not cause a reload
+    if (document.hidden) wasHidden = true;
+    else if (wasHidden) location.reload();
+  });
+}
+</script>
+</body>
+</html>

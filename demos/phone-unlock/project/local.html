@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="/icon.png">
+<title>Build the fast shortcut</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f4f4f6; --fg: #17171a; --dim: #62626b; --line: #d9d9de; --btn: #17171a; --btn-fg: #fff; --bad: #b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #101013; --fg: #f3f3f5; --dim: #a0a0aa; --line: #2c2c33; --btn: #f3f3f5; --btn-fg: #101013; --bad: #ff8a80; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 17px/1.45 -apple-system, system-ui, sans-serif; padding: 32px 20px calc(40px + env(safe-area-inset-bottom)); }
+  main { max-width: 460px; margin: 0 auto; }
+  h1 { font-size: 28px; line-height: 1.15; margin: 0 0 8px; letter-spacing: -.02em; }
+  p { margin: 0 0 20px; color: var(--dim); }
+  .bad { color: var(--bad); }
+  ol { margin: 0; padding: 0 0 0 26px; }
+  li { padding: 14px 0 14px 4px; border-top: 1px solid var(--line); }
+  li::marker { font-weight: 600; }
+  button { display: block; width: 100%; min-height: 50px; margin-top: 10px; border: 0; border-radius: 13px; background: var(--btn); color: var(--btn-fg); font: inherit; font-weight: 600; }
+  button:focus-visible { outline: 3px solid #4a8cff; outline-offset: 3px; }
+  [hidden] { display: none; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Build the fast shortcut</h1>
+  <p id="text" role="status">Getting your key…</p>
+  <button id="get" hidden>Try again</button>
+  <ol id="steps" hidden>
+    <li>In <b>Shortcuts</b>, tap <b>+</b>. Add <b>Get Contents of URL</b> and paste this address. Leave its other options alone.<button data-copy="start">Copy first address</button></li>
+    <li>Add <b>Authenticate</b> from the Actions app.</li>
+    <li>Add <b>If</b>, using the result of Authenticate, so it continues when that is <b>true</b>. The next four steps go inside the If.</li>
+    <li>Add <b>Text</b> and paste the key. Right after it, with no space, insert the variable <b>Contents of URL</b>.<button data-copy="key">Copy key</button></li>
+    <li>Add <b>Generate Hash</b> for that Text, and set its type to <b>SHA256</b>.</li>
+    <li>Add a second <b>Get Contents of URL</b> and paste this address. Right after the last slash, insert the variable <b>Hash</b>.<button data-copy="unlock">Copy second address</button></li>
+    <li>Add <b>Show Notification</b> with the second <b>Contents of URL</b> as its text.</li>
+    <li>Name it <b>Unlock laptop fast</b>. In its details, under Privacy, turn off <b>Allow Running When Locked</b>.</li>
+    <li>Lock the laptop and run it. Allow the local network, connections and notifications when asked.</li>
+  </ol>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const values = {};
+// Kept for this tab only, so switching to Shortcuts and back doesn't lose the key.
+const memory = { get() { try { return sessionStorage.getItem('local'); } catch { return null; } }, set(v) { try { sessionStorage.setItem('local', v); } catch {} } };
+
+async function getKey() {
+  const token = new URLSearchParams(location.hash.slice(1)).get('setup');
+  $('get').hidden = true;
+  try {
+    if (!memory.get()) {
+      const res = await fetch('/api/local/key', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ token }) })
+        .catch(() => { throw new Error('Can’t reach the laptop. Check that Tailscale is on.'); });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error);
+      memory.set(JSON.stringify(data));
+    }
+    const { key, url } = JSON.parse(memory.get());
+    Object.assign(values, { key, start: url + '/start', unlock: url + '/unlock/' });
+    history.replaceState(null, '', '/local');
+    $('text').textContent = 'Keep this tab open until you’re done. The key unlocks your laptop, so don’t share it or the shortcut.';
+    $('steps').hidden = false;
+  } catch (e) {
+    $('text').textContent = e.message;
+    $('text').className = 'bad';
+    $('get').hidden = false;
+  }
+}
+$('get').addEventListener('click', getKey);
+for (const b of document.querySelectorAll('[data-copy]')) {
+  const label = b.textContent;
+  b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(values[b.dataset.copy]); b.textContent = 'Copied'; }
+    catch { b.textContent = 'Couldn’t copy, tap again'; }
+    setTimeout(() => { b.textContent = label; }, 1500);
+  });
+}
+getKey();
+</script>
+</body>
+</html>

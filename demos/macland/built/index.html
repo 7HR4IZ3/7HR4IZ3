@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MACLand</title>
+<link rel="stylesheet" href="style.css">
+<div id="stage" tabindex="0" role="application" aria-label="A Notes window from the Mac and the tree it was rebuilt from, in space. Arrow keys look around, resting the gaze selects, Space presses."></div>
+<div id="lens" aria-hidden="true"><div></div><div class="r"></div></div>
+<div id="load">Loading the scene…</div>
+<div id="hint" class="glass" role="status">Drag to look around · rest your gaze to select</div>
+<div id="ctl" class="glass">
+  <button id="bAgain" aria-label="Send the window again" title="Send the window again"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.3-5.2L5 9M5 4.5V9h4.5"/></svg></button>
+  <button id="bRe" aria-label="Recenter (R)" title="Recenter (R)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="1.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg></button>
+  <button id="bSt" aria-pressed="false" aria-label="Cardboard stereo view (S)" title="Stereo (S)"><svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="10" rx="4"/><circle cx="8" cy="12" r="2"/><circle cx="16" cy="12" r="2"/></svg></button>
+</div>
+<script src="../kit.js"></script>
+<script src="app.js"></script>

@@ -1,0 +1,118 @@
+{
+ "define": {
+  "say": "define(name: T, module: AcodeModules[T]): void",
+  "note": "Define a module that can be accessed with `acode.require()`."
+ },
+ "require": {
+  "say": "require(module: T): AcodeModules[T]",
+  "note": "Require a module defined by `acode.define()`."
+ },
+ "exec": {
+  "say": "exec(key: string, val?: any): any",
+  "note": "Execute a command."
+ },
+ "installPlugin": {
+  "say": "installPlugin(pluginId: string, installerPluginName?: string): Promise<void>",
+  "note": "Installs an Acode plugin from the registry."
+ },
+ "exitAppMessage": {
+  "say": "exitAppMessage: string | null",
+  "note": "A message to show when the user tries to exit the app with unsaved files."
+ },
+ "setLoadingMessage": {
+  "say": "setLoadingMessage(message: string): void",
+  "note": "Sets the loading message on the splash screen."
+ },
+ "setPluginInit": {
+  "say": "setPluginInit(id: string, initFunction: (baseUrl: string, $page: HTMLElement, options: any) => void | Promise<void>, settings?: { list: any[], cb: (key: string, value: any) => void }): void",
+  "note": "Sets the initialization function for a plugin."
+ },
+ "setPluginUnmount": {
+  "say": "setPluginUnmount(id: string, unmountFunction: () => void): void",
+  "note": "Sets the unmount function for a plugin."
+ },
+ "initPlugin": {
+  "say": "initPlugin(id: string, baseUrl: string, $page: HTMLElement, options: any): Promise<void>",
+  "note": "Initializes a plugin."
+ },
+ "unmountPlugin": {
+  "say": "unmountPlugin(id: string): void",
+  "note": "Unmounts a plugin."
+ },
+ "registerFormatter": {
+  "say": "registerFormatter(id: string, extensions: string[], format: () => void | Promise<void>): void",
+  "note": "Registers a code formatter."
+ },
+ "unregisterFormatter": {
+  "say": "unregisterFormatter(id: string): void",
+  "note": "Unregisters a code formatter."
+ },
+ "format": {
+  "say": "format(selectIfNull?: boolean): Promise<void>",
+  "note": "Formats the code in the active editor session."
+ },
+ "fsOperation": {
+  "say": "fsOperation(file: string): any",
+  "note": "Get a file system operation object for a given path."
+ },
+ "newEditorFile": {
+  "say": "newEditorFile(filename: string, options?: any): void",
+  "note": "Creates a new editor file."
+ },
+ "formatters": {
+  "say": "formatters: Array<{ id: string, name: string, exts: string[] }>",
+  "note": "A list of all registered formatters."
+ },
+ "getFormatterFor": {
+  "say": "getFormatterFor(extensions: string[]): Array<[string | null, string]>",
+  "note": "Gets a list of formatters compatible with the given file extensions."
+ },
+ "alert": {
+  "say": "alert(title: string, message: string, onhide?: () => void): void",
+  "note": "Shows an alert dialog."
+ },
+ "loader": {
+  "say": "loader(title: string, message: string, cancel?: { id: string, call: () => void }): any",
+  "note": "Creates and shows a loader."
+ },
+ "joinUrl": {
+  "say": "joinUrl(...args: string[]): string",
+  "note": "Joins URL parts into a single URL."
+ },
+ "prompt": {
+  "say": "prompt(message: string, defaultValue?: string, type?: string, options?: any): Promise<string | null>",
+  "note": "Adds a custom icon to be used in the app. /** Shows a prompt dialog."
+ },
+ "confirm": {
+  "say": "confirm(title: string, message: string): Promise<boolean>",
+  "note": "Shows a confirmation dialog."
+ },
+ "select": {
+  "say": "select(title: string, options: any, config?: any): Promise<any>",
+  "note": "Shows a selection dialog."
+ },
+ "multiPrompt": {
+  "say": "multiPrompt(title: string, inputs: any[], help?: string): Promise<any>",
+  "note": "Shows a dialog with multiple input fields."
+ },
+ "fileBrowser": {
+  "say": "fileBrowser(mode: 'file' | 'folder' | 'both', info?: string, openLast?: boolean): Promise<any>",
+  "note": "Opens the file browser."
+ },
+ "toInternalUrl": {
+  "say": "toInternalUrl(url: string): Promise<string>",
+  "note": "Converts a content URI to an internal URL."
+ },
+ "pushNotification": {
+  "say": "pushNotification(title: string, message: string, options?: { icon?: string; autoClose?: boolean; action?: Function; type?: 'info' | 'warning' | 'error' | 'success'; }): void",
+  "note": "Pushes a notification to the user."
+ },
+ "registerFileHandler": {
+  "say": "registerFileHandler(id: string, options: { extensions: string[], handleFile: (file: any) => void }): void",
+  "note": "Registers a custom file handler."
+ },
+ "unregisterFileHandler": {
+  "say": "unregisterFileHandler(id: string): void",
+  "note": "Unregisters a file handler."
+ }
+}

@@ -1,0 +1,1 @@
+export default { vue: "./vue.ts", pinia: "./pinia.ts", "vue-router": "./router.ts", "@capacitor/core": "./phone.ts", "@capacitor/app": "./phone.ts", "@capacitor/dialog": "./phone.ts", "@capacitor/filesystem": "./phone.ts", "@capacitor/filesystem/dist/esm": "./phone.ts" } as Record<string, string>;

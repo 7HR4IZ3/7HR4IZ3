@@ -1,0 +1,9 @@
+{
+  "kind": "logic",
+  "shape": "wide",
+  "line": "Type a title or a story, press Generate, and watch the short video it turns into.",
+  "real": "The story editor is the project's own file: it asks for a draft and a review, and turns away scripts that are too long, too short or full of bait. The way narration becomes captions, the checks on their timing, and the size and place of captions and title are ported from its renderer. The screens are drawn again from its web interface.",
+  "standIn": "The paid writing model is a small set of rules that cuts your text into five beats and adds plain linking lines when it is short. Narration is timed at the editor's 150 words a minute and hums instead of speaking, with sound off until you turn it on. Stock footage is an endless road drawn live, with things your story mentions. The video plays in the page; nothing is saved or uploaded, so the Upload and Settings screens are left out.",
+  "madeUp": "The six ready stories and their authors. The facts in the two Today I Learned ones are true.",
+  "from": ["src/story/editor.ts", "utils/story_render.py", "src/story/cli.ts", "client/src/routes/+page.svelte", "client/src/routes/history/+page.svelte", "client/src/routes/+layout.svelte", "docs/story-generation.md"]
+}

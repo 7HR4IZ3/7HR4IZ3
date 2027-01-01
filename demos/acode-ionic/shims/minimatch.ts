@@ -1,0 +1,1 @@
+export { minimatch } from './small';

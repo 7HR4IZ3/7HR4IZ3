@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>Logscat</title>
+		<link rel="stylesheet" href="styles.css" />
+		<link rel="stylesheet" href="demo.css" />
+	</head>
+	<body>
+		<div class="background-grid"></div>
+
+		<header class="topbar">
+			<div class="brand">
+				<span class="logo"><b>LOG</b></span>
+				<div>
+					<h1><b>Logscat</b></h1>
+					<p>Live logcat viewer</p>
+				</div>
+			</div>
+			<div class="device" id="device" role="group" aria-label="Phone">
+				<button class="cable" id="cable" aria-pressed="true" aria-label="USB cable"><svg viewBox="0 0 44 24" aria-hidden="true"><path d="M0 12h20" /><rect x="18" y="5" width="15" height="14" /><path d="M33 9h6M33 15h6" /></svg></button>
+				<div class="body">
+					<div class="screen">
+						<button id="tapCamera" aria-label="Open the camera"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h4l2-3h6l2 3h4v12H3z" /><circle cx="12" cy="13" r="3.6" /></svg></button>
+						<button id="tapMusic" aria-label="Play music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13" /><circle cx="6.4" cy="18" r="2.8" /><circle cx="17.4" cy="16" r="2.8" /></svg></button>
+						<button id="tapCrash" aria-label="Crash the notes app"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z" /><path d="m12 8-3 5h6l-3 5" /></svg></button>
+					</div>
+				</div>
+			</div>
+			<div class="status-pill" id="connectionStatus">Disconnected</div>
+			<div class="actions">
+				<button class="btn" id="startBtn">Start</button>
+				<button class="btn" id="stopBtn">Stop</button>
+				<button class="btn" id="pauseBtn">Pause</button>
+				<button class="btn" id="clearBtn">Clear</button>
+			</div>
+		</header>
+
+		<main class="layout">
+			<section class="panel filters" id="filtersPanel">
+				<div class="filters-header">
+					<h2>Filters</h2>
+					<button class="btn btn-ghost" id="toggleFiltersBtn">
+						Collapse
+					</button>
+				</div>
+				<div class="filters-body" id="filtersBody">
+					<div class="field">
+						<label for="appFilter">App / Process</label>
+						<input
+							id="appFilter"
+							type="text"
+							placeholder="com.example.app"
+						/>
+					</div>
+					<div class="field">
+						<label for="tagFilter">Tag</label>
+						<input
+							id="tagFilter"
+							type="text"
+							placeholder="ActivityManager"
+						/>
+					</div>
+					<div class="field">
+						<label for="pidFilter">PID</label>
+						<input id="pidFilter" type="text" placeholder="1234" />
+					</div>
+					<div class="field">
+						<label for="levelFilter">Level</label>
+						<select id="levelFilter">
+							<option value="">Any</option>
+							<option value="V">Verbose</option>
+							<option value="D">Debug</option>
+							<option value="I">Info</option>
+							<option value="W">Warn</option>
+							<option value="E">Error</option>
+							<option value="F">Fatal</option>
+						</select>
+					</div>
+					<div class="field">
+						<label for="textFilter">Text</label>
+						<input
+							id="textFilter"
+							type="text"
+							placeholder="search text"
+						/>
+					</div>
+					<div class="checkboxes">
+						<label class="checkbox">
+							<input id="caseSensitive" type="checkbox" />
+							<span>Case sensitive</span>
+						</label>
+						<label class="checkbox">
+							<input id="regexMode" type="checkbox" />
+							<span>Regex</span>
+						</label>
+					</div>
+					<button class="btn" id="applyBtn">Apply filters</button>
+
+					<div class="tail-controls">
+						<h3>Tail controls</h3>
+						<div class="field inline">
+							<label for="maxLines">Max lines</label>
+							<input
+								id="maxLines"
+								type="number"
+								min="200"
+								max="20000"
+								step="100"
+							/>
+						</div>
+						<div class="field inline">
+							<label for="bufferSize">Server buffer</label>
+							<input
+								id="bufferSize"
+								type="number"
+								min="100"
+								max="50000"
+								step="500"
+							/>
+							<button class="btn" id="bufferApplyBtn">Set</button>
+						</div>
+					</div>
+
+					<div class="saved">
+						<h3>Saved filters</h3>
+						<div class="field inline">
+							<input
+								id="filterName"
+								type="text"
+								placeholder="Filter name"
+							/>
+							<button class="btn" id="saveFilterBtn">Save</button>
+						</div>
+						<div class="field inline">
+							<button class="btn" id="exportFiltersBtn">
+								Export
+							</button>
+							<label class="btn file-btn">
+								Import
+								<input
+									id="importFiltersInput"
+									type="file"
+									accept="application/json"
+									hidden
+								/>
+							</label>
+						</div>
+						<div id="savedFilters" class="saved-list"></div>
+					</div>
+				</div>
+			</section>
+
+			<section class="panel logs">
+				<div class="logs-header">
+					<div>
+						<h2>Stream</h2>
+						<p id="stats">0 lines</p>
+					</div>
+					<div class="toggles">
+						<label class="checkbox">
+							<input id="autoScroll" type="checkbox" checked />
+							<span>Auto-scroll</span>
+						</label>
+						<label class="checkbox">
+							<input id="compactMode" type="checkbox" />
+							<span>Compact</span>
+						</label>
+					</div>
+				</div>
+				<div class="log-tools">
+					<div class="legend">
+						<span class="legend-chip level-V">Verbose</span>
+						<span class="legend-chip level-D">Debug</span>
+						<span class="legend-chip level-I">Info</span>
+						<span class="legend-chip level-W">Warn</span>
+						<span class="legend-chip level-E">Error</span>
+						<span class="legend-chip level-F">Fatal</span>
+					</div>
+				</div>
+				<div class="log-table" id="logTable">
+					<div class="log-row log-head">
+						<span>Time</span>
+						<span>PID</span>
+						<span>Level</span>
+						<span>Tag</span>
+						<span>Message</span>
+					</div>
+					<div class="log-body" id="logBody"></div>
+				</div>
+			</section>
+		</main>
+
+		<div class="warning-overlay hidden" id="warningOverlay">
+			<div class="warning-card">
+				<svg
+					class="warning-icon"
+					viewBox="0 0 64 64"
+					aria-hidden="true"
+				>
+					<polygon points="32,6 60,58 4,58" />
+					<rect x="29" y="22" width="6" height="20" />
+					<rect x="29" y="46" width="6" height="6" />
+				</svg>
+				<h2>ADB issue detected</h2>
+				<p id="warningMessage">
+					adb is not available or logcat could not be started.
+				</p>
+				<button class="btn" id="warningRetryBtn">Retry</button>
+			</div>
+		</div>
+
+		<script src="../kit.js"></script>
+		<script src="app.js"></script>
+	</body>
+</html>

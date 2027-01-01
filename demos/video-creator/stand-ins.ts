@@ -1,0 +1,1 @@
+export default { "node:crypto": "./machine.ts", "node:fs/promises": "./machine.ts", "node:path": "./machine.ts", "./opencode": "./opencode.ts", ai: "./opencode.ts", "@openrouter/ai-sdk-provider": "./opencode.ts" } as Record<string, string>;

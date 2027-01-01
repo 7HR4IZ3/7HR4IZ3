@@ -1,0 +1,2 @@
+/** Node, SvelteKit and the made-up services. The sign-in code itself is the project's own, in ./project. */
+export default { "@sveltejs/kit": "kit.ts", crypto: "crypto.ts", "dotenv/config": "nothing.ts", "$lib/try-catch": "project/lib/try-catch.ts", "$lib/integrations/registry": "project/lib/integrations/registry.ts", "$lib/oauth/base-handler": "project/lib/oauth/base-handler.ts", "$lib/oauth/base-callback-handler": "project/lib/oauth/base-callback-handler.ts" };

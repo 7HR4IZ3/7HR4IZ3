@@ -1,0 +1,9 @@
+{
+  "kind": "logic",
+  "shape": "wide",
+  "line": "Copy things on three devices, watch each land in its own lane, and see that passwords and codes stay hidden.",
+  "real": "The rules that spot links, code, colours, passwords and codes, and how clips are kept, searched, pinned, deleted and brought back, ported from Satchel's recorder. The window is drawn again from its own code, with its sizes, colours, icons, keys, words and Inter typeface.",
+  "standIn": "The three devices and the syncing between them, and a list in memory in place of the database on disk. Nothing touches your own clipboard. Code shows in your device's monospace, where Satchel uses Adwaita Mono.",
+  "madeUp": "Every clip, code and password.",
+  "from": ["recorder/satchel.py", "app/state.blood", "app/draw.blood", "app/look.blood", "tests/demo.py"]
+}

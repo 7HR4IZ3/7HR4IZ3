@@ -1,0 +1,54 @@
+/* SQLite's two blues on paper. What a statement touched is lit in the tables: yellow was read, green is new, red is going. */
+:root { --deep: #003b57; --blue: #0f80cc; --ink: #14272f; --dim: #5d717b; --line: #d5dfe4; --paper: #fff; --wash: #eef3f6; --read: #fff3bf; --new: #cdf3d8; --lost: #ffd4d1; --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color-scheme: light; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+body { background: var(--wash); color: var(--ink); font: 400 12px/1.6 var(--mono); }
+button, input, textarea { font: inherit; color: inherit; } button { border: 0; background: none; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+#desk { display: grid; grid-template: minmax(0, 1.75fr) minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.22fr); height: 100%; }
+#desk > section { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+
+/* ---------- models.py ---------- */
+#left { grid-row: 1 / -1; border-right: 1px solid var(--line); background: var(--paper); }
+header { display: flex; flex: none; align-items: center; gap: 6px; height: 44px; padding: 0 8px 0 16px; background: var(--deep); color: #fff; } header b { flex: 1; font-weight: 500; }
+#run, #reset { height: 30px; border-radius: 5px; } #reset { padding: 0 11px; color: #b9d5e3; } #reset:hover { background: #0e5375; color: #fff; }
+#run { display: flex; align-items: center; gap: 7px; padding: 0 13px 0 10px; background: #fff; color: var(--deep); font-weight: 700; } #run:hover { background: #d6ecfa; } #run svg { width: 13px; fill: currentColor; } header :focus-visible { outline-color: #8fd0fb; outline-offset: 2px; }
+.editor { position: relative; flex: 1; min-height: 0; }
+.roll { display: flex; height: 100%; overflow: auto; scrollbar-width: thin; scrollbar-color: #c1ced5 transparent; overscroll-behavior: contain; }
+.lines { position: sticky; z-index: 1; left: 0; flex: none; align-self: flex-start; min-width: 42px; min-height: 100%; padding: 8px 0 16px; background: var(--paper); color: #748790; font: inherit; text-align: right; user-select: none; }
+.lines span { display: block; padding-right: 12px; } .lines .wrong { background: #ffdcd9; color: #a01a12; box-shadow: inset 3px 0 #d8392e; }
+.sheet { position: relative; flex: 1 0 auto; min-height: 100%; }
+.sheet pre, .sheet textarea { padding: 8px 16px 16px 4px; border: 0; font: inherit; letter-spacing: 0; white-space: pre; tab-size: 4; } .sheet pre { min-width: 100%; pointer-events: none; }
+.sheet textarea { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; outline: 0; background: none; color: #0000; caret-color: var(--blue); resize: none; } .sheet textarea::selection { background: #9fd3f766; }
+.editor:focus-within { box-shadow: inset 0 0 0 2px #a9d5f1; }
+i { font-style: normal; } .k { color: #a8326c; } .s { color: #1b7443; } .c { color: #6b7d86; } .d { color: #8a4b00; } .n { color: #8a4b00; } .f { color: #0a62a3; font-weight: 600; } .b { color: #0a62a3; } .p { color: #a8326c; }
+
+/* ---------- the prompt ---------- */
+#shell { background: #f8fafb; }
+#log { flex: 1; min-height: 0; overflow: auto; padding: 10px 14px 6px; scrollbar-width: thin; scrollbar-color: #c1ced5 transparent; overscroll-behavior: contain; }
+#log section { margin-bottom: 12px; } #log section > * { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.typed s { margin-right: 8px; color: var(--dim); text-decoration: none; user-select: none; }
+.sql { width: 100%; margin-top: 3px; padding: 4px 10px; border-left: 3px solid #8fc8ee; border-radius: 0 4px 4px 0; background: #e5f1fa; color: #1f3d4c; text-align: left; } .sql:hover { background: #d8eaf8; } .sql.on { border-color: var(--blue); background: #cde5f7; } .sql b { color: #07568f; font-weight: 700; }
+q { quotes: none; white-space: nowrap; }
+.sql u { margin-left: 3px; padding: 1px 5px; border-radius: 3px; background: var(--deep); color: #fff; font-size: 11px; text-decoration: none; }
+.back { margin-top: 5px; } .print { margin-top: 4px; } .bad { margin-top: 5px; color: #a91b13; }
+#tries { display: flex; flex: none; flex-wrap: wrap; gap: 6px; padding: 6px 12px 9px; } #tries button { flex: none; height: 28px; padding: 0 8px; border: 1px solid #bccbd3; border-radius: 4px; background: #fff; } #tries button:hover { border-color: var(--blue); background: #e5f1fa; }
+#prompt { display: flex; flex: none; align-items: center; padding: 0 14px; border-block: 1px solid var(--line); background: #fff; } #prompt label { margin-right: 8px; color: var(--dim); } #entry { flex: 1; min-width: 0; height: 38px; border: 0; outline: 0; background: none; caret-color: var(--blue); } #prompt:focus-within { box-shadow: inset 0 0 0 2px var(--blue); }
+
+/* ---------- the file ---------- */
+#file { background: var(--wash); } #sheets { display: flex; flex: 1; gap: 12px; min-height: 0; overflow: auto hidden; padding: 12px; scrollbar-width: thin; }
+figure { display: flex; flex: 1 0 auto; flex-direction: column; min-width: 0; height: fit-content; max-height: 100%; overflow: hidden; border: 1px solid #c3d1d8; border-radius: 6px; background: #fff; }
+figcaption { flex: none; padding: 4px 10px; background: var(--deep); color: #fff; font: 600 12px/1.5 var(--sans); } figure div { min-height: 0; overflow: auto; scrollbar-width: thin; }
+table { width: 100%; border-collapse: collapse; } th, td { padding: 3px 10px; border-bottom: 1px solid #e5ecef; text-align: left; white-space: nowrap; } tr:last-child td { border-bottom: 0; }
+th { line-height: 1.35; vertical-align: bottom; position: sticky; z-index: 1; top: 0; background: #f2f6f8; font-weight: 600; } th small { display: block; color: var(--dim); font-weight: 400; font-size: 11px; } .num { font-variant-numeric: tabular-nums; } td.null { color: #72858e; }
+td { transition: background .5s; } tr.read td { background: var(--read); } tr.new td, td.new, tr.read td.new { background: var(--new); } th.new { background: #a9e7ba; } tr.lost td { background: var(--lost); color: #8d1710; text-decoration: line-through; }
+
+@media (pointer: coarse) { #run, #reset, #tries button { height: 40px; } #entry { height: 44px; font-size: 16px; } .sql { padding-block: 6px; } header { height: 48px; } }
+@media (max-width: 760px) { html[data-at="page"] {
+  #desk { grid-template: minmax(0, 1fr) minmax(0, 1.5fr) minmax(0, .86fr) / minmax(0, 1fr); } #left { grid-row: auto; border: 0; } #run span { display: none; } #run { padding: 0 13px; }
+  #tries { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #sheets { padding: 8px; gap: 8px; } figure { flex: none; } th, td { padding-inline: 8px; } } }
+/* ---------- the television: a question, its SQL and the rows ---------- */
+html[data-at="tv"] { body { font-size: 11.5px; line-height: 1.5; }
+  #desk { grid-template: minmax(0, 1.25fr) minmax(0, 1fr) / minmax(0, 1fr); } #left, #prompt { display: none; } #log { padding: 8px 10px 2px; scrollbar-width: none; } #tries { flex-wrap: nowrap; overflow-x: auto; padding: 4px 10px 7px; scrollbar-width: none; } #tries button { height: 28px; } .sql { padding-block: 2px; } .sql u { font-size: 11px; }
+  #file { border-top: 1px solid var(--line); } #sheets { gap: 7px; padding: 7px; scrollbar-width: none; } th, td { padding: 1px 6px; } th small { display: none; } figcaption { padding: 1px 8px; font-size: 11.5px; } }

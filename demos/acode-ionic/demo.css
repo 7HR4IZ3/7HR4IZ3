@@ -1,0 +1,40 @@
+:root{--nav:38px;--bar:#20202c;--tall:calc(100vh - var(--nav));--test-height:45px}
+html[data-at=tv]{--nav:26px}
+html,body{overflow:hidden!important}
+html{background:var(--bar)}
+body{position:fixed;inset:0 0 var(--nav) 0;width:auto!important;height:auto!important}
+body>wc-page{height:var(--tall)}
+[hidden]{display:none!important}
+body,button,input,textarea,footer .icon.letters{font-family:Roboto,system-ui,Helvetica,Arial,sans-serif}
+body .icon.letters{font-family:Roboto,system-ui,Helvetica,Arial,sans-serif!important}
+#toast{bottom:calc(var(--nav) + 10px)}
+/* Android's own bar, under the app */
+#nav{position:fixed;inset:auto 0 0;height:var(--nav);display:flex;justify-content:center;align-items:center;gap:min(22vw,150px);background:var(--bar);color:#ffffffb8;z-index:0}
+#nav button{all:unset;display:grid;place-items:center;width:56px;height:100%;cursor:pointer}
+#nav svg{width:20px;fill:currentColor}
+#nav i,#nav b{width:13px;height:13px;border:2px solid;border-radius:50%;margin:0 20px}
+#nav b{border-radius:3px}
+:where(button,a,input,textarea,[role=button],[role=tab],[role=treeitem],[role=menuitem],[tabindex]):focus-visible{outline:2px solid #69a7ff!important;outline-offset:-2px}
+.ace_text-input:focus-visible,#quick-tools:focus-visible,.main:focus-visible{outline:0!important}
+/* The in-app browser (Browser.java, Menu.java): a 45px bar over the page */
+#browser{position:fixed;inset:0 0 var(--nav);z-index:5;display:flex;flex-direction:column;background:var(--bar);color:var(--ink);animation:browser-in .2s ease-out}
+.no-animation~#browser{animation:none}
+@keyframes browser-in{from{transform:translateY(24px);opacity:0}}
+#browser header{display:flex;align-items:center;height:45px;padding:5px;box-sizing:border-box;flex:none}
+#browser .fav{position:relative;width:35px;height:35px;flex:none;box-sizing:border-box;padding:7px}
+#browser .fav img{width:100%;display:block}
+#browser .fav i{position:absolute;inset:5px;border:3px solid var(--ink);border-top-color:transparent;border-radius:50%;opacity:0;animation:browser-turn .8s linear infinite}
+#browser.loading .fav i{opacity:.9}
+@keyframes browser-turn{to{transform:rotate(1turn)}}
+#browser input{flex:1;min-width:0;height:35px;border:0;background:none;color:inherit;font:15px Roboto,system-ui,sans-serif;text-overflow:ellipsis;user-select:text}
+#browser .icon{all:unset;display:grid;place-items:center;width:40px;height:40px;cursor:pointer;font-family:code-editor-icon!important;font-size:20px}
+#browser iframe{flex:1;border:0;background:#fff;min-height:0}
+#browser .menu{position:absolute;top:5px;right:5px;padding:5px;border-radius:8px;background:var(--pop);color:var(--pop-ink);box-shadow:0 4px 16px #0006}
+#browser .menu button{all:unset;display:flex;align-items:center;height:40px;padding-right:30px;font:15px Roboto,system-ui,sans-serif;cursor:pointer}
+#browser .menu .icon{width:36px;font-size:18px}
+/* A colour box in place of vanilla-picker */
+.picker_wrapper{display:grid;gap:12px;padding:12px}
+.picker_wrapper input[type=color]{width:100%;height:110px;padding:0;border:0;background:none}
+.picker_wrapper output{text-align:center;font-family:"Roboto Mono",monospace}
+/* Left out: they hand the file to another app, a shop or the console page, none of which is here */
+[action=console],[action=share],[action=open-with],[action=edit-with],[data-key=donate],[data-key=rateapp],[data-key=backup-restore]{display:none!important}

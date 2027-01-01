@@ -3,7 +3,31 @@
     "kind": "code",
     "shape": "phone"
   },
+  "acode-ionic": {
+    "kind": "code",
+    "shape": "phone"
+  },
+  "acode-plugins": {
+    "kind": "code",
+    "shape": "phone"
+  },
   "antichess": {
+    "kind": "code",
+    "shape": "wide"
+  },
+  "cashflow": {
+    "kind": "rebuild",
+    "shape": "wide"
+  },
+  "comic-downloader": {
+    "kind": "code",
+    "shape": "phone"
+  },
+  "cultbeauty-scraper": {
+    "kind": "logic",
+    "shape": "wide"
+  },
+  "dlm": {
     "kind": "code",
     "shape": "wide"
   },
@@ -15,8 +39,20 @@
     "kind": "rebuild",
     "shape": "wide"
   },
+  "logscat": {
+    "kind": "code",
+    "shape": "wide"
+  },
   "macland": {
     "kind": "code",
+    "shape": "wide"
+  },
+  "mond": {
+    "kind": "code",
+    "shape": "wide"
+  },
+  "oauth-helper": {
+    "kind": "logic",
     "shape": "wide"
   },
   "opencode-annotate": {
@@ -24,6 +60,18 @@
     "shape": "wide"
   },
   "openhub": {
+    "kind": "code",
+    "shape": "wide"
+  },
+  "passkey-qr": {
+    "kind": "code",
+    "shape": "wide"
+  },
+  "phone-unlock": {
+    "kind": "code",
+    "shape": "wide"
+  },
+  "portfolio": {
     "kind": "code",
     "shape": "wide"
   },
@@ -35,12 +83,44 @@
     "kind": "code",
     "shape": "wide"
   },
+  "socially": {
+    "kind": "rebuild",
+    "shape": "wide"
+  },
+  "sqlite-orm": {
+    "kind": "logic",
+    "shape": "wide"
+  },
+  "time-tracker": {
+    "kind": "code",
+    "shape": "wide"
+  },
   "transferly": {
+    "kind": "code",
+    "shape": "wide"
+  },
+  "video-creator": {
+    "kind": "logic",
+    "shape": "wide"
+  },
+  "vsmobile": {
+    "kind": "rebuild",
+    "shape": "phone"
+  },
+  "vvvebjs-plus": {
+    "kind": "code",
+    "shape": "wide"
+  },
+  "whatsapp": {
     "kind": "code",
     "shape": "wide"
   },
   "whot-arena": {
     "kind": "code",
+    "shape": "wide"
+  },
+  "wsgic-bridgeio": {
+    "kind": "logic",
     "shape": "wide"
   }
 }

@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "phone",
+  "line": "Three Acode plugins you can switch on and off. Change the cat's code and it changes as you type, get errors and completion, or edit with Vim keys.",
+  "real": "Hot Reload, Language Client and Vim are each the plugin's own code from its repo, installed, started and removed by Acode's own plugin page. They run inside the real Acode app (its Ionic version) with the Ace editor and Ace's own Vim keys.",
+  "standIn": "The computer the plugins connect to. Hot Reload's server and the language server are small versions in the page: one watches the folder, zips the plugin and sends it, the other reads JavaScript with acorn and answers over the same protocol as the real one. HTML, CSS and other languages are not checked. Acode's plugin store holds only these three. Two slips in the Vim plugin are put right in this copy, and Language Client is taken away at once when you uninstall it, where a phone needs a restart.",
+  "madeUp": "The cat plugin, its files and everything on the disk.",
+  "from": ["acode-hot-reload/src", "acode-hot-reload/server", "acode-hot-reload/typings/acode.d.ts", "acode-language-client/src", "acode-vim-mode/main.js", "acode-ionic/src"]
+}

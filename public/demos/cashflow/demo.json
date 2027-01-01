@@ -1,0 +1,9 @@
+{
+  "kind": "rebuild",
+  "shape": "wide",
+  "line": "Send a bank alert to the phone and watch it become a record.",
+  "real": "Cashflow is a native Android and iPhone app, so its screens are rebuilt here from its own layouts, words, colours and sizes. Its rules are carried over from the Kotlin: reading the alerts, skipping one time codes, spotting duplicates, learning from your answers, matching transfers, totals, goals, insights and the three charts. The parser tests from the project pass on this version.",
+  "standIn": "The list of waiting alerts and the phone around the app belong to the demo. Goal and habit nudges do not arrive on their own here. Setup, plans and AI, and the privacy page are left out. Nothing is kept after you leave.",
+  "madeUp": "Every bank, account, name, amount, code and goal.",
+  "from": "The current source code, which is newer than the app pictures elsewhere on this site."
+}

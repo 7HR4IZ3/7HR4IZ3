@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Preview } from "@/components/preview";
 import { Fragment } from "react";
 import { useDesk } from "@/components/desk";
 import { ProjectLinks } from "@/components/project-links";
@@ -97,7 +98,7 @@ function WorkingSet() {
     <section className="working-set" data-block="lab" data-cover="" data-ledge="shelf" aria-labelledby="working-set-title">
       <div className="working-set__heading"><h2 id="working-set-title" data-part="text">The working set</h2></div>
       <div className="working-set__list">
-        {labProjects.map((project) => <Link key={project.slug} data-ledge="row" data-kind={kinds[project.slug]} href={`/work/${project.slug}`}><span>{project.index}</span><strong>{project.title}</strong><span>{project.line}</span><span aria-hidden="true">↗</span></Link>)}
+        {labProjects.map((project) => <Link key={project.slug} data-ledge="row" data-kind={kinds[project.slug]} href={`/work/${project.slug}`}><span>{project.index}</span><strong>{project.title}</strong><span>{project.line}</span><Preview slug={project.slug} className="working-set__picture" /><span aria-hidden="true">↗</span></Link>)}
       </div>
       <Link className="working-set__all" href="/lab">The complete lab</Link>
     </section>

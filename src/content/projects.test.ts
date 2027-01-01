@@ -1,5 +1,6 @@
+import { existsSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { broadcastSources, featuredProjectEvidence, featuredProjects, projects } from "@/content/projects";
+import { featuredProjectEvidence, featuredProjects, projects } from "@/content/projects";
 
 describe("project content", () => {
   it("uses unique, URL-safe slugs", () => {
@@ -53,9 +54,9 @@ describe("project content", () => {
     }
   });
 
-  it("keeps every number once, and the picture on the television for each of the six", () => {
+  it("keeps every number once, and has a small picture for every project", () => {
     expect(new Set(projects.map((project) => project.index)).size).toBe(projects.length);
-    for (const project of featuredProjects) expect(broadcastSources[project.slug] ?? project.media).toBeTruthy();
+    for (const project of projects) expect(existsSync(`public/previews/${project.slug}.png`), project.slug).toBe(true);
   });
 
   it("never links to code that is private", () => {

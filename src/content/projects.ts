@@ -422,18 +422,6 @@ export const featuredProjectEvidence = featuredProjects.map((project) => {
   return { slug: project.slug, ...project.media };
 });
 
-// 1-bit broadcast sources: one real capture per featured project, taken by
-// actually running each project (terminal, dev server, CLI, or live host).
-// Kept separate from case-study media; looked up by project.
-export const broadcastSources: Record<string, { src: string; alt: string; width: number; height: number }> = {
-  "kaizen-code": { src: "/projects/broadcast/kaizen-code.png", alt: "Kaizen Code web terminal session streaming a live shell prompt over the agent server", width: 520, height: 325 },
-  snapshot: { src: "/projects/broadcast/snapshot.png", alt: "Snapshot CLI transcript of workspace spawn, status, and diff against a live scratch repository", width: 1200, height: 750 },
-  vrmac: { src: "/projects/broadcast/vrmac.png", alt: "VRMac live signaling exchange with the running mac-host: hello, hello_ack, offer, ICE, answer", width: 1096, height: 685 },
-  "motion-cues": { src: "/projects/broadcast/motion-cues.png", alt: "Motion Cues overlay annotation running on a real Android device during UI motion", width: 720, height: 450 },
-  "opencode-annotate": { src: "/projects/broadcast/opencode-annotate.png", alt: "OpenCode annotate plugin activity panel open over the running annotate-test app", width: 1200, height: 500 },
-  "acode-beyond-android": { src: "/projects/broadcast/acode.png", alt: "Acode web runtime editor surface shown in the browser build", width: 1200, height: 500 },
-};
-
 export const workProjects = projects.filter((project) => !["Early build", "Lab"].includes(project.status));
 export const labProjects = projects.filter((project) => ["Early build", "Lab"].includes(project.status));
 export function getProject(slug: string) { return projects.find((project) => project.slug === slug); }

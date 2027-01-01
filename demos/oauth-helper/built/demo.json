@@ -1,0 +1,9 @@
+{
+  "kind": "logic",
+  "shape": "wide",
+  "line": "Say yes or no to a sign-in, watch every message that follows, then tamper with the answer and see it refused.",
+  "real": "The code that starts a sign-in, checks the answer that comes back, swaps the code for tokens, and lists and deletes them is the project's own server code, unchanged. Every step on the right is what it sent or answered, and the refusals are its own.",
+  "standIn": "The six services don't exist. They live inside the demo and answer a wrong code in plain text. SvelteKit, the cookies and the network are small versions kept in memory. The pages are drawn again from the project's own, with its words and colours, and fitted into smaller windows. The list of messages was made for this demo. Each service has one short file, written the way the project writes them.",
+  "madeUp": "The six services and the sample account. Every code, state and token is random and opens nothing.",
+  "from": ["src/lib/oauth/base-handler.ts", "src/lib/oauth/base-callback-handler.ts", "src/lib/try-catch.ts", "src/lib/integrations/registry.ts", "src/routes/api/tokens", "src/routes/api/oauth/google/tokens/+server.ts", "src/routes/+layout.svelte", "src/routes/+page.svelte", "src/routes/tokens/+page.svelte", "src/routes/oauth/success/+page.svelte", "src/routes/oauth/error/+page.svelte", "src/app.css"]
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Drag and resize a clock on a desktop, then change its fonts and colors and watch it restyle itself.",
+  "real": "The clock is Thraize's own widget for Hologram Desktop: its template, styles and list of settings run here with only the font names and files swapped. The settings panel is made from that list. The idea and the layout come from Mond, a much older skin for Rainmeter by Connect-R, which the project credits. Thraize's part is rebuilding it as a resizable widget with settings.",
+  "standIn": "Hologram Desktop itself, with a small copy of what it gives a widget, so the panel's look is a guess. Two of the original typefaces, Anurati and Aquatico, don't clearly allow reuse, so two new ones were drawn for this demo. Quicksand is the real one. Here the clock in the bar also turns through the week.",
+  "madeUp": "The three wallpapers, drawn for this demo.",
+  "from": ["src/index.js", "src/styles.css", "src/widget.json", "Mond.holotheme/theme.json", "screenshot.png"]
+}

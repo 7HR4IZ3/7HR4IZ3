@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "phone",
+  "line": "Pick a chapter link, watch its pages arrive, then read the comic.",
+  "real": "The screens, the page reader that finds the pictures, the downloader, the library, favourites, the viewer and both themes are the app's own Vue files and run here.",
+  "standIn": "Android's storage, web requests and dialogs, which are kept in memory, and Vuetify, Pinia, Vue Router and the icons, redrawn or rewritten for the parts the app uses. Copied links are offered the way a phone's keyboard does it. Small repairs: search works and ignores capitals, pages you leave out are skipped, a finished download goes back to the list, and the empty Downloads screen and buttons that did nothing are gone.",
+  "madeUp": "All five comics, their characters and the site they come from, drawn for this demo.",
+  "from": ["src/App.vue", "src/router", "src/components", "src/scraper/index.js", "src/stores", "src/themes", "src/workers/filesystem.ts", "src/utils/index.ts"]
+}

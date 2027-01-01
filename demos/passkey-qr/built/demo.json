@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Point the phone's camera at the code to sign in on the computer, then refuse a request, save a new passkey, or try the site with the look-alike address.",
+  "real": "The browser extension is the project's own, unchanged: it takes over the site's passkey request, runs it and shows its own window. The code is a real FIDO QR code with fresh keys, and the phone reads it from the pixels of the camera picture. Everything after that is carried out for real too: the nearby signal, the encrypted connection and the signature, which the site checks.",
+  "standIn": "The native helper can't run in a browser, so its checks and the protocol are ported from Rust, and the phone follows the project's own simulated phone. The browser, the sites, Bluetooth and the relay between the two devices are made for this demo. The helper's list of public suffixes is shortened, and asking a site for its related addresses is left out. Your browser's own passkeys are never touched.",
+  "madeUp": "Both sites, the look-alike, the account and the passkeys.",
+  "from": ["extension/page.js", "extension/bridge.js", "extension/background.js", "extension/dialog.html", "extension/dialog.js", "extension/dialog.css", "host/src/ceremony.rs", "host/vendor/pxp/src/crypto.rs", "host/vendor/pxp/src/protocol.rs", "host/vendor/pxp/src/qr_code_device.rs", "host/vendor/pxp/src/virtual_phone.rs"]
+}

@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sqlite-ORM</title>
+<link rel="stylesheet" href="style.css">
+<main id="desk">
+  <section id="left" aria-label="Models">
+    <header><b>models.py</b><button type="button" id="reset" hidden>Reset</button><button type="button" id="run" aria-label="Run models.py"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9.5-5.5z"/></svg><span>Run</span></button></header>
+    <div id="code"></div>
+  </section>
+  <section id="shell" aria-label="Python prompt">
+    <div id="log" role="log" aria-label="Session" tabindex="0"></div>
+    <div id="tries"></div>
+    <form id="prompt"><label for="entry">&gt;&gt;&gt;</label><input id="entry" aria-label="Python" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></form>
+  </section>
+  <section id="file" aria-label="space.db"><div id="sheets"></div></section>
+</main>
+<script src="../kit.js"></script>
+<script src="app.js"></script>

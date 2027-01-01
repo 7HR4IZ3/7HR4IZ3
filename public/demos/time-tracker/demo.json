@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Filter a month of work by project, round the hours, then turn it into a chart, an invoice or a report.",
+  "real": "The dashboard, filters, chart data, table, rounding, amounts, invoice, exports, sharing and CSV import are the project's own files, with its own sums. Files that read the browser's address run on a small one kept inside the frame, and dates in a shared timesheet are turned back into dates so that it can be exported.",
+  "standIn": "The packages it draws with: the chart, the menus, the calendar, the CSV reader and the PDF writer are small versions written for this demo, and shared timesheets are kept in memory in place of Appwrite. Saved files open on the screen. It opens on Overview, where the app opens on Data. The invoice's bank details are left out, and a few sizes were fixed for phones.",
+  "madeUp": "Both timesheets, their clients, people and amounts, and the two web addresses.",
+  "from": ["src/pages/Index.tsx", "src/components", "src/components/ui", "src/hooks/use-toast.ts", "src/services/snapshotService.ts", "src/utils", "src/types", "src/index.css"]
+}

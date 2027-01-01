@@ -1,0 +1,2 @@
+/** Node's event emitter, for the language client's message list. */
+export default class EventEmitter { private ears: Record<string, ((data: any) => void)[]> = {}; setMaxListeners() {} on(name: string, fn: (data: any) => void) { (this.ears[name] ??= []).push(fn); return this; } off(name: string, fn: (data: any) => void) { this.ears[name] = (this.ears[name] ?? []).filter((one) => one !== fn); return this; } emit(name: string, data: any) { [...(this.ears[name] ?? [])].forEach((fn) => fn(data)); return true; } }

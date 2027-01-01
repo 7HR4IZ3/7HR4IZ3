@@ -40,3 +40,7 @@ Read the project first: its interface code, styles, colours, type, icons, screen
 ## Checks
 From `/home/user/shot` (a server on port 4000 already serves the demos the way the site does):
 `node demo.mjs <slug> [steps.mjs]` opens it at four sizes, saves pictures to `/tmp/demo/<slug>-<size>.png` and lists errors, outside requests and weight. Write a steps file that does the one thing the demo is about and a few others, and takes pictures of each. LOOK at the pictures with Read, and fix what you see, until it is right at every size.
+
+## Last step
+
+`bun demos/one.ts <slug>` folds the built parts into one `index.html` and moves the parts to `demos/<slug>/built`. A locked frame sends no cookies, so behind a sign-in (every preview of this site) a demo can load its own page and nothing else. Then `bun demos/list.ts`.

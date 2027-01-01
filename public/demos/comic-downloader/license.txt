@@ -1,0 +1,1 @@
+Vue 3.2.29: MIT, (c) Evan You. Material Design Icons: Apache 2.0, pictogrammers.com.

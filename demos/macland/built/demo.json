@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Watch a Notes window arrive from the Mac as a tree and turn into a crisp panel in space, then press something and see the tree change.",
+  "real": "The shell is the project's own kitchen sink (design/kitchensink): the lake, glass, reticle, gaze selection, window controls, dock, launcher, Control Center and keyboard. The tree is its sample fixture, read and answered by the rules of its mock host, and every size shown is a real protocol message, written the way the project writes them: a button, an action and a patch come out byte for byte the same as its saved ones.",
+  "standIn": "The mock host and the rule for drawing a window from its tree are carried over from Kotlin. A small renderer replaces the three.js one. No Mac, phone or headset is attached: dragging turns your head, and a tap looks at what you tapped. The flying pieces were added to show the trip, and the map's pixels are drawn here. The other windows are the kitchen sink's own drawings.",
+  "madeUp": "The notes, mail, files and everything else in the windows.",
+  "from": ["design/kitchensink/index.html", "fixtures/ax/sample-notes.json", "client/mock-host AxDump.kt and HostWindow.kt", "client/shared-core Model.kt", "client/shared-ui Panel.kt", "proto/macland/v1"]
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "logic",
+  "shape": "wide",
+  "line": "Slide the edges of the touchpad, press its buttons and draw shapes on it to control a small desktop.",
+  "real": "The gestures and the shape recognizer, which you can teach your own shapes, are ported from Edgepad's source with all their limits and timings. So is the picture of the pad, its movement, its icons and the actions. The settings window is drawn again from its own code, and what you save there takes effect.",
+  "standIn": "The desktop, its windows and the music player are made for this demo and only understand Edgepad's ready-made commands. Here Alt can also be clicked to keep it down, and then the pad steps aside by itself to show what happened. Small screens drop the names under the buttons.",
+  "madeUp": "The songs, the apps and what is in the windows.",
+  "from": ["engine.blood", "shape.blood", "hud.blood", "config.blood", "describe.blood", "main.blood", "settings/Settings.qml"]
+}

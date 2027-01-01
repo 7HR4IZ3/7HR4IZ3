@@ -1,0 +1,5 @@
+/* This demo's own, on top of acode-ionic/demo.css */
+/* Hot Reload's icon is black on nothing, and would be lost on a dark theme */
+.tile[data-plugin-id="acode.hot.reload"]>.icon,[data-id="acode.hot.reload"] .icon{background-color:#e9e9f2;clip-path:inset(4px round 4px);background-size:62%}
+.list-item[data-id="acode.hot.reload"] .icon{background-size:34%;clip-path:inset(12px round 5px)}
+#plugin .logo{filter:drop-shadow(0 0 1px #fff9)}

@@ -1,0 +1,9 @@
+{
+  "kind": "rebuild",
+  "shape": "wide",
+  "line": "Send photos from the phone and accept them on the laptop, then drop a file on Hoot and send it to everyone nearby.",
+  "real": "Hoot's window, drawn again from its own code: the owl, the rings, every screen, size, colour, word and its Inter typeface. What the window knows and how it reacts is ported from its source, and so are its clock, sizes, time left and 15 seconds to answer.",
+  "standIn": "The radio. No files move: a stand-in for Hoot's bridge sends the same messages at about the speeds its README measured. The phone is a plain one drawn for this demo. Dropping a file on the window is also the demo's, as the app takes files through Send files or when it is opened with one.",
+  "madeUp": "Jane's iPhone, the other devices, the photos and the files.",
+  "from": ["app/state.blood", "app/draw.blood", "app/look.blood", "app/shot.blood", "app/state_tests.blood", "owly/crates/owly-cli/src/bridge.rs"]
+}

@@ -1,0 +1,84 @@
+/* ---- for this demo ---- */
+html,body{height:100%;overflow:hidden}
+#dragElement-clone{pointer-events:none}
+.page-frame{display:block}
+.vvveb-builder a:focus-visible,.vvveb-builder button:focus-visible,.modal button:focus-visible{outline:2px solid var(--bs-primary);outline-offset:-2px}
+#left-panel .component-properties .mb-3.row{padding-left:4px;padding-right:4px}
+#left-panel .component-properties .mb-3.row .input{padding:0 4px 4px}
+#left-panel .component-properties .mb-3.row>label{padding-left:4px;padding-right:0}
+#textarea-modal textarea{height:min(58vh,480px);font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.sections-container .section-item .name{overflow:hidden;text-overflow:ellipsis}
+#iframe-wrapper.mobile .page-frame,#iframe-wrapper.tablet .page-frame{margin:0 auto;box-shadow:0 0 0 1px var(--bs-border-color)}
+#iframe-wrapper.mobile .page-frame{width:min(375px,100%)!important}
+#iframe-wrapper.tablet .page-frame{width:min(768px,100%)!important}
+#root{height:100%;overflow:clip}
+.vvveb-builder .drag-elements-sidepane>div,.vvveb-builder #properties .tab-content{padding-bottom:5vh}
+#bottom-panel .breadcrumb{flex-wrap:nowrap;white-space:nowrap}
+#bottom-panel #breadcrumb-navigator{min-width:0;overflow-x:auto;scrollbar-width:none}
+#bottom-panel .btn-group{flex:none}
+#bottom-panel .d-flex{align-items:center;height:100%}
+#bottom-panel .breadcrumb{margin:0}
+li[data-drag-type]{touch-action:pan-y}
+#drag-btn,.resize>div{touch-action:none}
+@media(max-width:767.98px){
+  #left-sidebar.offcanvas-md{--bs-offcanvas-width:min(330px,88vw);padding-bottom:5vh}
+  .vvveb-builder #left-panel{width:100%}
+  #top-panel .btn-group.col-12{display:none}
+  #bottom-panel{--bs-breadcrumb-item-padding-x:.3rem;height:40px}
+  .vvveb-builder #add-section-box{position:fixed;inset:auto 0 40px!important;top:auto!important;left:0!important;width:100%;min-width:0;max-width:none;max-height:70vh}
+  .modal-dialog{margin:.5rem}
+  .vvveb-builder #wysiwyg-editor.default-editor{position:fixed;left:0;right:0;bottom:40px;width:100%;overflow-x:auto;white-space:nowrap}
+}
+@media(pointer:coarse){
+  .vvveb-builder #select-actions{top:auto;bottom:100%;white-space:nowrap;line-height:1}
+  .vvveb-builder #select-actions a{padding:10px 9px;font-size:20px;display:inline-block}
+  .vvveb-builder #select-actions a.la-rotate-180{transform:none}
+  html[data-at=page] #top-panel .btn-group .btn.btn-light,html[data-at=page] #top-panel .btn-dark-mode,html[data-at=page] #top-panel .dropdown-toggle{min-width:40px;min-height:42px}
+}
+/* On the television: one row of tools, the tiles, and the page. */
+[data-at=tv] #top-panel{height:36px;flex-wrap:nowrap!important;overflow:hidden}
+[data-at=tv] #logo{height:24px;margin:0 0 0 8px;flex:none}
+[data-at=tv] #top-panel>.btn-group.me-3{margin:0!important}
+[data-at=tv] #top-panel :is(#toggle-left-column-btn,#designer-mode-btn,#toggle-resize-btn,#copy-button,#cut-button,#paste-button,.dropdown,.btn-group.col-12),[data-at=tv] #bottom-panel{display:none}
+[data-at=tv] #top-panel .btn.btn-light{width:40px;height:34px;display:grid;place-items:center;padding:0}
+[data-at=tv] #top-panel #save-btn{margin:0 4px!important;padding:3px 14px;height:28px}
+[data-at=tv] #top-panel .float-end.me-3.my-auto{margin:0 4px 0 0!important}
+[data-at=tv] #vvveb-main-section>.row{flex-wrap:nowrap;height:calc(100vh - 37px)!important;margin:0!important;width:100%}
+[data-at=tv] #left-sidebar.offcanvas-md{position:static;transform:none;visibility:visible;width:94px;flex:0 0 94px;height:100%;padding:0;z-index:5}
+[data-at=tv] #preview-panel{flex:1 1 0;width:auto;min-width:0;padding:0}
+[data-at=tv] #left-panel :is(#elements-tabs,.sections-tabs,.search,#files,#sections,#properties,#blocks,label.header){display:none!important}
+[data-at=tv] #left-panel .drag-elements>.header>.tab-content,[data-at=tv] #components-tabs,[data-at=tv] #components-tabs>.tab-content{width:100%!important;display:block!important;opacity:1}
+[data-at=tv] #components .drag-elements-sidepane>div{height:calc(100vh - 37px)!important;padding:0;overflow-y:auto;scrollbar-width:none}
+[data-at=tv] #components .drag-elements-sidepane li[data-type]{width:78px;height:74px;min-width:0;margin:7px 7px 0;padding:46px 0 0;background-size:auto 32px;background-position:50% 9px}
+[data-at=tv] #components li.header ol{padding:0 0 8px}
+[data-at=tv] #iframe-wrapper{height:calc(100vh - 37px)}
+[data-at=tv] #section-actions{display:none!important}
+[data-at=tv] #components li.header ol{display:flex;flex-direction:column}
+[data-at=tv] #components li[data-type="html/button"]{order:-3}
+[data-at=tv] #components li[data-type="html/heading"]{order:-2}
+[data-at=tv] #components li[data-type="html/image"]{order:-1}
+.vvveb-builder.preview #left-sidebar,.vvveb-builder.preview #bottom-panel{display:none!important}
+html[data-at=page] .vvveb-builder.preview #vvveb-main-section>.row{height:calc(100vh - 50px)!important}
+@media(max-width:991.98px){
+  html[data-at=page] #left-panel .components-list li.header ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;padding:0 10px 8px}
+  html[data-at=page] #left-panel .components-list li[data-type]{width:auto;min-width:0;margin:0}
+}
+html,body,.vvveb-builder,#vvveb-main-section,#preview-panel{overflow:clip!important}
+.vvveb-builder #iframe-layer{clip-path:inset(0)}
+#vvveb-code-editor textarea{height:calc(95vh - 52px);border-radius:0;resize:none;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media(min-width:768px){html[data-at=page] #left-sidebar{flex:0 0 clamp(230px,25vw,350px);width:auto}html[data-at=page] #preview-panel{flex:1 1 0;width:auto;min-width:0}}
+body{position:fixed;inset:0}
+.css-unit{flex-wrap:nowrap}
+.css-unit input.form-control{min-width:0;flex:1 1 0;padding-left:6px;padding-right:2px;appearance:textfield;-moz-appearance:textfield}
+.css-unit input::-webkit-inner-spin-button{display:none}
+.css-unit .form-select{padding-left:5px;padding-right:15px;background-position:right 4px center;background-size:8px}
+.css-unit.auto input.form-control{display:none}
+.css-unit.auto .input-group-append{width:100%}
+.tree li input+ol{pointer-events:none}
+.tree li input+ol>li{pointer-events:auto}
+#new-page-modal [data-key=type]{display:none}
+#left-sidebar.offcanvas-md{margin-top:0!important;top:0!important}
+[data-at=tv] .modal .modal-header,[data-at=tv] .modal .modal-footer{padding:6px 12px}
+[data-at=tv] .modal .modal-body{padding:8px 12px}
+[data-at=tv] .modal .modal-footer .btn{padding:4px 12px}
+[data-at=tv] #textarea-modal textarea{height:calc(100vh - 150px)}

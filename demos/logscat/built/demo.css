@@ -1,0 +1,85 @@
+/* The demo's part: fonts from here, the phone in the top bar, and windows smaller than Logscat was drawn for. */
+@font-face { font-family: "Space Grotesk"; src: local("Space Grotesk"), url("geist.woff2") format("woff2"); font-weight: 100 900; }
+button, input, select { font: inherit; color: inherit; }
+.btn { color: #fff; } .btn.btn-ghost { color: var(--ink); } .btn:disabled { opacity: 1; background: #d9d4c7; color: #6a665c; cursor: default; transform: none; }
+.btn { border-radius: 0; } input, select { border-radius: 0; }
+.logo b, .brand h1 b { display: inline-block; font-family: "Space Grotesk", sans-serif; font-weight: 900; }
+.logo b { transform: scaleX(1.2); font-size: 15px; letter-spacing: -.02em; }
+.brand h1 { line-height: 1.1; } .brand h1 b { transform: scaleX(1.2); transform-origin: left; letter-spacing: -.02em; padding-right: 22px; }
+:focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; }
+.btn:focus-visible, .log-head :focus-visible { outline-color: var(--ink); }
+html, body { -webkit-text-size-adjust: none; }
+.log-body { scrollbar-width: thin; scrollbar-color: #1b1b1b #fff8e7; }
+.filters { scrollbar-width: none; }
+.log-row span { min-width: 0; }
+.log-row.log-head span:nth-child(3) { width: auto; padding: 0; border: 0; background: none; word-break: normal; }
+.log-table { flex: 1; height: auto; min-height: 0; }
+.filters-body { grid-template-columns: minmax(0, 1fr); } .field.inline input { flex: 1 1 90px; } .field.inline label:not(.btn) { flex: 0 0 96px; } .filters-body .field { margin-bottom: 4px; }
+.logs-header h2, .logs-header p { margin-bottom: 0; } .logs-header p { margin-top: 4px; }
+
+.device { position: relative; z-index: 30; display: flex; align-items: center; margin: 0 auto; }
+.cable { width: 62px; height: 44px; padding: 0; border: 0; background: none; cursor: pointer; transition: transform .18s ease; }
+.cable svg { display: block; width: 62px; height: 34px; overflow: visible; fill: #fff; stroke: #1b1b1b; stroke-width: 3; }
+.cable path:first-child { stroke-width: 5; }
+.out .cable { transform: translateX(-16px) rotate(-5deg); }
+.body { padding: 5px 16px 5px 9px; background: #1b1b1b; border-radius: 11px; box-shadow: 5px 5px 0 #0003; }
+.screen { display: flex; gap: 7px; padding: 6px 8px; border-radius: 4px; background: #bcd6ff; transition: background .15s; }
+.device[data-app="tapCamera"] .screen { background: #fff; } .device[data-app="tapMusic"] .screen { background: #bff1d5; } .device[data-app="tapCrash"] .screen { background: #ff8b8b; }
+.screen button { width: 40px; height: 40px; padding: 0; border: 3px solid #1b1b1b; border-radius: 9px; background: #fff; cursor: pointer; }
+.screen button:active { transform: translate(1px, 1px); }
+.screen svg { display: block; width: 24px; height: 24px; margin: auto; fill: none; stroke: #1b1b1b; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+#tapCamera { background: #ffeaa0; } #tapMusic { background: #c9fdd7; } #tapCrash { background: #ffb6b6; }
+.warning-overlay { z-index: 20; }
+
+@media (min-width: 900px) and (max-width: 1199px) {
+  .topbar { padding: 16px 24px; }
+  .layout { grid-template-columns: 296px 1fr; height: calc(100dvh - 92px); padding-top: 22px; }
+}
+@media (max-width: 1199px) { .log-row, .log-row.compact { grid-template-columns: 82px 46px 40px 128px 1fr; } .log-row span:nth-child(3) { width: 30px; } }
+
+/* narrow: each line of the log takes two */
+@media (max-width: 719px) {
+  :root { --shadow: 4px 4px 0 #1b1b1b; }
+  .topbar { flex-flow: row wrap; gap: 10px 12px; padding: 12px 14px; align-items: center; }
+  .brand p { display: none; } .brand { gap: 10px; } .logo { width: 40px; height: 40px; } .logo b { font-size: 11px; } .brand h1 { font-size: 1.2rem; }
+  .status-pill { padding: 5px 9px; font-size: .8rem; margin-left: auto; }
+  .device { order: 3; margin: 0; } .cable { margin-left: -14px; }
+  .actions { order: 4; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; } .actions .btn { padding: 0; height: 40px; font-size: .9rem; }
+  .layout { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px 16px 12px; height: auto; position: absolute; inset: 188px 0 0; }
+  .filters { flex: none; height: auto; max-height: 100%; padding: 8px 12px; } .filters-header { padding: 0; border: 0; } .filters-header h2 { margin: 0; } .filters-header .btn { height: 40px; }
+  .filters:not(.collapsed) { flex: 1; min-height: 0; overflow: auto; } .filters:not(.collapsed) + .logs { display: none; }
+  .logs { flex: 1; padding: 10px; } .logs-header { align-items: center; } .logs-header h2, .logs-header p { margin: 0; } .logs-header p { font-size: .8rem; }
+  .log-tools { margin-top: 8px; } .legend { gap: 5px; flex-wrap: nowrap; } .legend-chip { box-shadow: none; padding: 2px 5px; font-size: .68rem; border-width: 2px; }
+  .checkbox { min-height: 40px; } .toggles { flex-wrap: nowrap; gap: 10px; } .toggles .checkbox { font-size: .84rem; gap: 6px; white-space: nowrap; } .logs-header p { white-space: nowrap; }
+  .log-table { flex: 1; height: auto; margin-top: 8px; min-height: 0; }
+  .log-head { display: none; }
+  .log-row, .log-row.compact { grid-template-columns: auto minmax(0, 1fr) auto auto; gap: 2px 8px; padding: 5px 7px; font-size: .74rem; border-bottom-width: 1px; }
+  .log-row span:nth-child(3) { order: -2; width: 24px; padding: 0; } .log-row span:nth-child(4) { order: -1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .log-row span:nth-child(5) { grid-column: 1 / -1; order: 3; overflow-wrap: anywhere; }
+  .log-row span:nth-child(1) { white-space: nowrap; order: 2; } 
+  input, select { font-size: 16px; height: 44px; }
+}
+/* the site's television: the phone, one row of filters, and the stream */
+[data-at="tv"] .topbar { flex-wrap: nowrap; padding: 6px 10px; gap: 8px; box-shadow: none; }
+[data-at="tv"] .brand h1, [data-at="tv"] .status-pill, [data-at="tv"] #startBtn, [data-at="tv"] #stopBtn { display: none; }
+[data-at="tv"] .actions { display: flex; width: auto; margin-left: auto; } [data-at="tv"] .actions .btn { width: 66px; height: 38px; font-size: .82rem; }
+[data-at="tv"] .device { order: 0; margin: 0 0 0 4px; } [data-at="tv"] .screen { padding: 3px 6px; } [data-at="tv"] .screen button { width: 36px; height: 36px; } [data-at="tv"] .body { padding: 4px 13px 4px 7px; } [data-at="tv"] .cable { width: 50px; } [data-at="tv"] .cable svg { width: 50px; height: 28px; }
+[data-at="tv"] .layout { inset: 64px 0 0; gap: 7px; padding: 8px 12px 11px 9px; }
+[data-at="tv"] .filters, [data-at="tv"] .filters:not(.collapsed) { flex: none; padding: 0; border: 0; box-shadow: none; background: none; overflow: visible; } [data-at="tv"] .filters-header { display: none; }
+[data-at="tv"] .filters:not(.collapsed) + .logs { display: flex; }
+[data-at="tv"] .filters-body { display: flex; gap: 7px; padding: 0; } [data-at="tv"] .filters-body > * { display: none; } [data-at="tv"] .filters-body > .field:nth-child(4), [data-at="tv"] .filters-body > .field:nth-child(5), [data-at="tv"] #applyBtn { display: block; }
+[data-at="tv"] .field { margin: 0; } [data-at="tv"] .field label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } [data-at="tv"] .field:nth-child(4) { width: 104px; } [data-at="tv"] .field:nth-child(5) { flex: 1; } [data-at="tv"] .filters select, [data-at="tv"] .filters input { height: 36px; padding: 0 8px; font-size: 13px; } [data-at="tv"] #applyBtn { height: 36px; padding: 0 10px; font-size: .8rem; }
+[data-at="tv"] .logs { padding: 0; border: 0; box-shadow: none; } [data-at="tv"] .logs-header, [data-at="tv"] .log-tools { display: none; } [data-at="tv"] .log-table { margin: 0; box-shadow: var(--shadow); }
+[data-at="tv"] .log-row { font-size: 11.5px; padding: 3px 7px; }
+@media (pointer: coarse) { [data-at="tv"] .filters select, [data-at="tv"] .filters input { font-size: 16px; height: 40px; } [data-at="tv"] #applyBtn { height: 40px; } }
+@media (max-width: 430px) { [data-at="tv"] .logo { display: none; } [data-at="tv"] .device { margin-left: 8px; } }
+/* ADB trouble: the phone stays in reach, so the cable can go back in */
+.topbar { z-index: 25; }
+.warning-overlay { top: 90px; }
+@media (max-width: 719px) { .warning-overlay { top: 180px; } }
+[data-at="tv"] .warning-overlay { top: 56px; } [data-at="tv"] .warning-card { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 2px 12px; padding: 12px; text-align: left; }
+[data-at="tv"] .warning-icon { width: 46px; height: 46px; margin: 0; grid-row: 1 / 3; } [data-at="tv"] .warning-card h2, [data-at="tv"] .warning-card p { margin: 0; font-size: .95rem; } [data-at="tv"] .warning-card p { font-size: .8rem; } [data-at="tv"] .warning-card .btn { grid-area: 1 / 3 / 3 / 4; }
+.filters-header { top: -18px; margin-top: -18px; padding: 18px 0 10px; }
+.saved-item { gap: 7px; padding: 7px; } .saved-item span { flex: 1; min-width: 0; line-height: 1.15; } .saved-item .btn { padding: 6px 8px; font-size: .84rem; box-shadow: 3px 3px 0 #1b1b1b; }
+/* a locked frame can't save or open files */
+.saved .field.inline:has(#exportFiltersBtn) { display: none; }
+@media (max-width: 719px) { .filters-header { margin-top: 0; top: -8px; padding: 0; } .filters:not(.collapsed) .filters-header { padding: 8px 0; margin-top: -8px; } .saved-item .btn { height: 40px; } }

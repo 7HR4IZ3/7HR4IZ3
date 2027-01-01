@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "phone",
+  "line": "The Ionic version of Acode running in your browser: edit the garden, press play to see it, browse the files and change the theme.",
+  "real": "The app is the project's own code, started from its own main.js: the editor and its tabs, file tree, file browser, find in file and in all files, command palette, quick tools, settings, themes, dialogs and syntax colours. It uses the Ace editor, styles and icon fonts that are in the repo.",
+  "standIn": "The phone underneath. A small disk in memory takes the place of Capacitor's file system, a frame takes the place of the in app browser that play opens, and the small libraries the app imports (the JSX helper, templates, zip) are short versions written for this demo. The Android buttons at the bottom are drawn here. Console, sharing, the plugin store, remote servers and backups are left out, and only English is included.",
+  "madeUp": "The Pocket garden project and everything on the disk.",
+  "from": ["src/lib", "src/components", "src/pages", "src/sidebarApps", "src/handlers", "src/fileSystem", "src/settings", "src/theme", "src/styles", "src/palettes", "src/assets/js/ace", "src/lang/en-us.json", "src/plugins/browser"]
+}

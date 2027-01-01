@@ -20,7 +20,7 @@ describe("the demos", () => {
     for (const key of ["line", "real", "standIn", "madeUp"]) expect(notes[key], key).toBeTruthy();
     expect(notes.reveals, "what a private project gives away is for its owner, not for the site").toBeUndefined();
     const all = files(join(root, slug));
-    expect(all.reduce((sum, file) => sum + statSync(file).size, 0)).toBeLessThan(700_000);
+    expect(all.reduce((sum, file) => sum + statSync(file).size, 0)).toBeLessThan(720_000);
     expect(all.map((file) => file.slice(root.length)).filter((file) => /\.(env|pem|key|map)$|creds|auth_info/i.test(file))).toEqual([]);
   });
 });

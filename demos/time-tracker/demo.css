@@ -1,0 +1,66 @@
+/* The day picker's ends, and the finger sizes. */
+.day{display:inline-flex;align-items:center;justify-content:center;border-radius:6px}
+.day-blank{width:2.25rem}
+.day-nav{display:inline-flex;align-items:center;justify-content:center;border-radius:6px;border:1px solid hsl(var(--input))}
+.day:hover:not([aria-selected=true]){background:hsl(var(--accent))}
+.day:focus-visible,.day-nav:focus-visible,[role=button]:focus-visible,.recharts-wrapper svg:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}
+.recharts-wrapper svg{outline-offset:2px}
+.legend{color:inherit;filter:brightness(.72)}
+.opened{position:fixed;inset:0;z-index:110;background:rgb(0 0 0/.8);display:flex;flex-direction:column;animation:enter .15s;--eo:0}
+.opened-bar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;background:hsl(var(--background));border-bottom:1px solid hsl(var(--border));font-size:14px;font-weight:500}
+.opened-bar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opened-bar button{width:40px;height:40px;display:grid;place-items:center;border-radius:6px}
+.opened-bar button:hover{background:hsl(var(--accent))}
+.opened-bar button:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:-2px}
+.opened-in{flex:1;overflow:auto;padding:20px;overscroll-behavior:contain}
+.paper{width:min(100%,660px);margin:0 auto 20px;background:#fff;box-shadow:0 8px 30px rgb(0 0 0/.4)}
+.paper svg{width:100%;height:auto;font-family:Helvetica,Arial,sans-serif;white-space:pre}
+.opened-in pre{width:min(100%,900px);margin:0 auto;background:#fff;padding:16px;border-radius:6px;font-size:12px;line-height:1.6;overflow:auto;min-height:100%}
+@media (prefers-reduced-motion:reduce){*,::before,::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* The hours badge is near white on white in the app. */
+.bg-secondary\/10.text-secondary{color:hsl(var(--secondary-foreground));background:hsl(var(--secondary))}
+[role=tablist]{max-width:100%}
+@media (max-width:639px){
+.flex-row.justify-between{flex-direction:column;align-items:flex-start;gap:12px}.flex-row.justify-between>.gap-2{flex-wrap:wrap}.flex-row.justify-between .mr-2{margin-right:0}
+.grid-cols-3{gap:8px}.grid-cols-3>button{padding:14px 4px}.grid-cols-3>button .text-xs{display:none}
+[role=tablist]{display:flex}[role=tab]{flex:1;min-width:0;padding-inline:4px;gap:5px;font-size:13px}
+h1+p{flex-wrap:wrap;font-size:14px}h1+p span{white-space:nowrap}
+h1{font-size:28px;line-height:36px}
+.flex.flex-wrap>.h-9{height:40px;gap:0;padding-inline:10px}
+[role=dialog].max-w-lg{width:calc(100% - 24px);border-radius:var(--radius)}
+.p-6{padding:16px}.p-6.pt-0{padding-top:0}.pt-6.p-6,.p-6.pt-6{padding-top:16px}
+}
+/* One column on a phone: in the app the period row still asks for three, which squeezes the client box away. */
+@media (max-width:767px){.col-span-3{grid-column:auto}}
+@media (pointer:coarse){
+.cursor-pointer[role=button]{min-height:36px;padding-inline:14px}
+[role=option]{min-height:40px}.day,.day-blank,th.w-9,td.p-0{width:40px;height:40px;flex:none}th.w-9{height:auto}
+}
+/* The small television: the totals, the projects to press, and the chart. */
+[data-at=tv],[data-at=tv] body{height:100%;overflow:hidden}
+[data-at=tv] #root>.min-h-screen>.min-h-screen{height:100vh;min-height:0;padding:10px}
+[data-at=tv] .max-w-\[1920px\]{height:100%;display:flex;flex-direction:column;gap:8px}
+[data-at=tv] .max-w-\[1920px\]>*{margin:0!important;padding:0;flex:none}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(1){border:0;background:none;box-shadow:none}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(1)>:first-child,[data-at=tv] .max-w-\[1920px\]>:nth-child(1) .grid>:nth-child(n+4){display:none}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(1) .grid{grid-template-columns:repeat(3,1fr);gap:8px}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(1) .grid>*{padding:7px 10px}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(1) .grid>*>:first-child{margin:0;font-size:12px;line-height:16px;gap:6px;white-space:nowrap}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(1) .grid>*>:first-child svg{width:13px;height:13px}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(1) .grid>*>:last-child{font-size:20px;line-height:24px}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(2){border:0;background:none;box-shadow:none}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(2) .pt-6{padding:0}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(2) .space-y-6>:not(:nth-child(2)),[data-at=tv] .max-w-\[1920px\]>:nth-child(2) .space-y-6>:nth-child(2)>:nth-child(2),[data-at=tv] .max-w-\[1920px\]>:nth-child(2) label{display:none}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(2) .space-y-6>*,[data-at=tv] .max-w-\[1920px\]>:nth-child(2) .space-y-3>*{margin:0}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(2) .bg-muted\/50{padding:0;background:none}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(2) .flex-wrap{flex-wrap:nowrap;gap:8px}
+[data-at=tv] .cursor-pointer[role=button]{flex:1;justify-content:center;height:36px;padding-inline:4px;font-size:13px;background-color:hsl(var(--background));white-space:nowrap}
+[data-at=tv] .cursor-pointer[aria-pressed=true]{background-color:hsl(var(--primary))}
+[data-at=tv] .max-w-\[1920px\]>:nth-child(3){flex:1;min-height:0}
+[data-at=tv] [role=tablist],[data-at=tv] [role=tabpanel] h3{display:none}
+[data-at=tv] [role=tabpanel],[data-at=tv] [role=tabpanel] *:not(.recharts-wrapper *):not(.recharts-wrapper):not(h3):not(.h-\[400px\]>*){height:100%;margin:0!important;padding:0}
+[data-at=tv] [role=tabpanel]>.space-y-6>.rounded-lg{padding:4px 2px 0}
+[data-at=tv] [role=tabpanel]>.space-y-6>.rounded-lg>:first-child{display:none}
+[data-at=tv] .recharts-wrapper .p-3{padding:6px 8px;font-size:12px;line-height:16px}
+[data-at=tv] ol[role=region]{display:none}

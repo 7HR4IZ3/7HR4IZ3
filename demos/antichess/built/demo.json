@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Play anti-chess, where you must take and want to lose every piece, or send two players into the arena and read why they chose each move.",
+  "real": "The chess engine with its four rule sets, the match page, the battle viewer with its replay, the new game page, the app frame and the theme are the project's own files. The arena page is the project's too, cut down to choosing two players and starting a battle.",
+  "standIn": "The AI models. Three small players written for this demo (greedy, careful and random) answer in the form the project asks a model for: a short reason and one legal move. Memory answers for the online database, and a small board with the same look answers for the chessboard package, adding marks for legal moves. In Blind Chess the engine's own visibility rule hides the other side, which the project's match page doesn't call yet. Sign-in, friends, events and keys are left out.",
+  "madeUp": "The opening position and every game.",
+  "from": ["packages/engine/src", "packages/shared/src/schemas.ts", "packages/server/src/ai/orchestration.ts", "packages/web/src/components/match/match-desk.tsx", "packages/web/src/app/arena", "packages/web/src/app/play/page.tsx", "packages/web/src/components/layout/app-shell.tsx", "packages/web/src/app/globals.css"]
+}

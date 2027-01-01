@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop scraper</title>
+<style>:root { --mono: ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; --ui: system-ui, -apple-system, "Segoe UI", Roboto, "Liberation Sans", sans-serif; --red: #e2562b; }
+* { box-sizing: border-box; margin: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; overflow: hidden; }
+body { background: #1e1e1e; color: #d4d4d4; font: 13px/1.4 var(--ui); -webkit-text-size-adjust: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, #json:focus-visible { outline: 2px solid #3794ff; outline-offset: -2px; }
+#desk { display: grid; grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); height: 100%; }
+/* the browser */
+#web { display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #ece7de; color: #2c2722; }
+.bar { display: flex; align-items: center; gap: 8px; flex: none; padding: 8px 10px; }
+.bar button { height: 30px; border: 0; border-radius: 6px; background: none; } #home { width: 32px; padding: 0; } #home:hover { background: #0000000f; }
+svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } #home svg { display: block; width: 18px; margin: auto; }
+#address { flex: 1; min-width: 0; padding: 6px 12px; border-radius: 15px; background: #fff; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } #address.hit { background: var(--red); color: #fff; }
+.flip { display: flex; padding: 2px; border-radius: 8px; background: #dbd4c7; } .flip button { height: 26px; padding: 0 11px; } .flip [aria-pressed="true"] { background: #fff; box-shadow: 0 1px 2px #0003; }
+#view, #code { flex: 1; min-height: 0; } #view { container-type: inline-size; overflow: auto; }
+#code { position: relative; overflow: auto; background: #fff; font: 12px/1.6 var(--mono); scrollbar-width: thin; }
+#paint { width: max-content; min-width: 100%; padding: 10px 14px; white-space: pre; color: #333; tab-size: 2; } #paint b { font-weight: 400; color: #8a1b6b; } #paint i { font-style: normal; color: #9a4b00; } #paint u { text-decoration: none; color: #1a3fb0; } #paint .hit { background: #ffd9cc; box-shadow: -14px 0 0 #ffd9cc, 14px 0 0 #ffd9cc; }
+#text { position: absolute; top: 0; left: 0; min-width: 100%; padding: 10px 14px; border: 0; outline: 0; resize: none; overflow: hidden; background: none; color: transparent; caret-color: #000; font: inherit; white-space: pre; tab-size: 2; } #text::selection { background: #3794ff44; }
+#edits { display: flex; flex-wrap: wrap; gap: 6px; flex: none; padding: 9px 10px; border-top: 1px solid #d8d0c1; }
+#edits button { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 10px; border: 1px solid #c9bfae; border-radius: 6px; background: #fff; font: 12px var(--mono); white-space: nowrap; } #edits button:hover { border-color: #8f836d; }
+#edits s { text-decoration: none; color: #2c2722; } #edits em { font-style: normal; color: #6d6252; } #edits em::before { content: "→"; margin-right: 7px; color: #a3967f; }
+#edits [aria-pressed="true"] { border-color: var(--red); background: #fdeae3; } #edits [aria-pressed="true"] s { text-decoration: line-through; color: #8b6a5d; } #edits [aria-pressed="true"] em { color: #b93a14; font-weight: 700; } #edits [aria-pressed="true"]:not(:has(em)) s { color: #b93a14; }
+/* the editor */
+#editor { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.tabs { display: flex; align-items: center; flex: none; height: 46px; background: #252526; padding-right: 8px; } .tab { display: flex; align-items: center; gap: 8px; height: 100%; padding: 0 16px; background: #1e1e1e; border-top: 1px solid #3794ff; color: #fff; } .tab i { font: 700 12px var(--mono); color: #cbcb41; }
+#count { margin: 0 auto 0 12px; min-width: 24px; padding: 1px 7px; border-radius: 9px; background: #3a3d41; text-align: center; font-size: 12px; } #count.less { background: var(--red); color: #fff; }
+.tabs button { width: 34px; height: 32px; padding: 0; border: 0; border-radius: 5px; background: none; } .tabs button:hover:not(:disabled) { background: #ffffff1a; } .tabs button:disabled { opacity: .3; cursor: default; } .tabs svg { display: block; width: 18px; margin: auto; } #run { color: #89d185; }
+#json { position: relative; flex: 1; min-height: 0; overflow: auto; padding: 8px 0; font: 12px/1.6 var(--mono); scrollbar-width: thin; scrollbar-color: #4a4a4a transparent; }
+.brace { padding-left: 14px; } .row { padding: 0 12px 0 calc(14px + 4ch); text-indent: -2ch; white-space: pre-wrap; overflow-wrap: anywhere; cursor: pointer; border-left: 3px solid transparent; } .row:hover { background: #2a2d2e; }
+.sub { padding-left: 2ch; } .end { padding-left: 0; } .row .sub, .row .end { text-indent: -2ch; } .row .sub { padding-left: 4ch; text-indent: -2ch; }
+.key { color: #9cdcfe; } .string { color: #ce9178; } .number { color: #b5cea8; } .null { color: #569cd6; }
+.changed { border-left-color: #e2c08d; background: #e2c08d1f; } .new .row { border-left-color: #73c991; } .picked, .picked:hover { background: var(--red); color: #fff; } .picked span { color: #fff; }
+#wrong { flex: none; padding: 7px 14px; background: #5a1d1d; color: #ffd4cc; font: 12px/1.45 var(--mono); overflow-wrap: anywhere; }
+.panel { flex: none; padding: 8px 14px 4px; border-top: 1px solid #3c3c3c; font-size: 11px; letter-spacing: .03em; color: #e7e7e7; }
+#log { flex: none; height: 27%; overflow: auto; padding: 2px 14px 10px; font: 11.5px/1.5 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: #4a4a4a transparent; }
+#log .debug { color: #9da3a8; } #log .error { color: #f48771; } #log .warn { color: #e2c08d; } #log .typed { color: #fff; margin-top: 2px; } #log time { color: #7f868b; }
+@media (pointer: coarse) { .bar button, .flip button { height: 40px; } #home { width: 40px; } .tabs button { width: 42px; height: 42px; } #edits button { height: 40px; } .row { padding-block: 3px; } #text { font-size: 12px; } }
+/* narrow: the shop above, the file below */
+@media (max-width: 719px) {
+  #desk { grid-template: minmax(0, 56fr) minmax(0, 44fr) / minmax(0, 1fr); }
+  #edits { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } #edits button { flex: none; }
+  .tabs { height: 42px; } .panel, #log { display: none; }
+}
+/* the site's television: the shop and the file side by side */
+[data-at="tv"] #desk { grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1fr); }
+[data-at="tv"] .bar, [data-at="tv"] .panel, [data-at="tv"] #log { display: none; }
+[data-at="tv"] #edits { flex-wrap: wrap; gap: 5px; padding: 6px; } [data-at="tv"] #edits button { flex: 1 1 auto; justify-content: center; height: 30px; padding: 0 7px; font-size: 11px; gap: 5px; } [data-at="tv"] #edits em::before { margin-right: 5px; } [data-at="tv"] #edits button:nth-child(n + 4) { display: none; }
+[data-at="tv"] .tabs { height: 32px; padding-right: 3px; } [data-at="tv"] .tab { padding: 0 9px; font-size: 12px; gap: 6px; } [data-at="tv"] #count { margin-left: 7px; } [data-at="tv"] .tabs button { height: 28px; width: 28px; }
+[data-at="tv"] #json { font-size: 11px; line-height: 1.5; padding: 4px 0; } [data-at="tv"] .row { padding: 0 6px 0 calc(6px + 3ch); } [data-at="tv"] .brace { padding-left: 7px; }
+[data-at="tv"] #wrong { padding: 5px 8px; font-size: 11px; }
+@media (pointer: coarse) { [data-at="tv"] .tabs { height: 38px; } [data-at="tv"] .tabs button { width: 34px; height: 36px; } [data-at="tv"] #edits button { height: 36px; } [data-at="tv"] #edits button:nth-child(n + 3) { display: none; } }
+</style>
+<main id="desk">
+  <section id="web" aria-label="Shop page">
+    <div class="bar">
+      <button type="button" id="home" aria-label="Shop home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 10 3.5l7 6M5 8.5v8h10v-8"/></svg></button>
+      <div id="address"></div>
+      <div class="flip"><button type="button" id="asPage" aria-pressed="true">Page</button><button type="button" id="asSource" aria-pressed="false">Source</button></div>
+    </div>
+    <div id="view"></div>
+    <div id="code" hidden><div id="paint" aria-hidden="true"></div><textarea id="text" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Page source"></textarea></div>
+    <div id="edits" role="group" aria-label="Changes to the page"></div>
+  </section>
+  <section id="editor" aria-label="Scraper">
+    <div class="tabs"><span class="tab"><i>{}</i>products.json</span><output id="count" aria-label="Items"></output><button type="button" id="again" aria-label="Put the shop back" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10a5.8 5.8 0 1 1 1.7 4.1M4.5 4.6V10h5.3"/></svg></button><button type="button" id="run" aria-label="Run the spider"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z"/></svg></button></div>
+    <div id="json" role="listbox" tabindex="0" aria-label="products.json"></div>
+    <div id="wrong" role="status" hidden></div>
+    <div class="panel">TERMINAL</div>
+    <div id="log" role="log" tabindex="-1"></div>
+  </section>
+</main>
+<script>/* Loaded first by every demo. It keeps a demo quiet when nobody is looking, and tells the site when something happens. */
+(function () {
+  var place = new URLSearchParams(location.search);
+  var up = function (message) { try { parent.postMessage(Object.assign({ demo: true }, message), "*"); } catch (e) { /* opened on its own */ } };
+  var awake = true;
+  var loops = new Set();
+  var waits = new Set();
+  var ears = {};
+  var run = function (loop) { if (awake && loop.on && !loop.id) loop.id = requestAnimationFrame(function step(at) { loop.id = 0; if (!awake || !loop.on) return; loop.fn(at, Math.min(0.05, (at - (loop.was || at)) / 1000)); loop.was = at; run(loop); }); };
+  var tick = function (wait) { if (awake && wait.on && !wait.id) wait.id = setTimeout(function () { wait.id = 0; if (!wait.on) return; if (!wait.every) { wait.on = false; waits.delete(wait); } wait.fn(); tick(wait); }, wait.ms); };
+  var sleep = function (on) {
+    if (awake === !on) return;
+    awake = !on;
+    loops.forEach(function (loop) { if (on) { cancelAnimationFrame(loop.id); loop.id = 0; loop.was = 0; } else run(loop); });
+    waits.forEach(function (wait) { if (on) { clearTimeout(wait.id); wait.id = 0; } else tick(wait); });
+    document.documentElement.classList.toggle("resting", on);
+    (ears[on ? "rest" : "wake"] || []).forEach(function (fn) { fn(); });
+  };
+  var wait = function (ms, fn, every) { var one = { ms: ms, fn: fn, every: every, on: true, id: 0 }; waits.add(one); tick(one); return function () { one.on = false; clearTimeout(one.id); waits.delete(one); }; };
+  window.Demo = {
+    /** "tv": the small television, about 390 to 486 wide and 244 to 306 high. "page": the project's own page. */
+    place: place.get("at") === "tv" ? "tv" : "page",
+    /** True when the visitor asked for less movement. */
+    still: matchMedia("(prefers-reduced-motion: reduce)").matches,
+    /** Call fn(now, seconds) every frame. Pauses by itself. Returns a function that stops it. */
+    frame: function (fn) { var loop = { fn: fn, on: true, id: 0, was: 0 }; loops.add(loop); run(loop); return function () { loop.on = false; cancelAnimationFrame(loop.id); loops.delete(loop); }; },
+    /** setInterval and setTimeout that pause with the demo. Each returns a function that stops it. */
+    every: function (ms, fn) { return wait(ms, fn, true); },
+    after: function (ms, fn) { return wait(ms, fn, false); },
+    /** "rest" and "wake" */
+    on: function (what, fn) { (ears[what] = ears[what] || []).push(fn); },
+    /** The first picture is on the screen. */
+    ready: function () { up({ ready: true }); },
+    /** The one thing this demo is about has just happened, so the crew can react. mood: "yes", "no" or "wow". */
+    did: function (mood) { up({ did: mood || "yes" }); }
+  };
+  document.documentElement.dataset.at = window.Demo.place;
+  addEventListener("message", function (event) { if (event.source !== parent || !event.data) return; if (event.data.demo === "rest") sleep(true); if (event.data.demo === "wake") sleep(document.hidden); });
+  document.addEventListener("visibilitychange", function () { sleep(document.hidden); });
+  addEventListener("error", function (event) { if (event.message) up({ failed: String(event.message).slice(0, 200) }); });
+  addEventListener("unhandledrejection", function (event) { up({ failed: String(event.reason).slice(0, 200) }); });
+  addEventListener("keydown", function (event) { if (event.key === "Escape" && !event.defaultPrevented) up({ escape: true }); });
+})();
+</script>
+<script>var process=globalThis.process||{env:{},stdin:{isTTY:true},stdout:{isTTY:true},platform:"linux"};
+(()=>{var P=window.Demo;class y extends Error{kind;line;constructor(e,t,n=0){super(t);this.kind=e;this.line=n}}class k{value;constructor(e){this.value=e}toString(){let{value:e}=this;return Number.isInteger(e)&&Math.abs(e)<10000000000000000?e.toFixed(1):String(e)}}var K=(e)=>typeof e==="object"&&e!==null&&!Array.isArray(e)&&!(e instanceof k),j=(e)=>e===null||e===void 0?"NoneType":typeof e==="string"?"str":typeof e==="boolean"?"bool":e instanceof k?"float":typeof e==="number"?"int":Array.isArray(e)?"list":"dict",w=(e,t,n=null)=>{if(!K(e))throw new y("AttributeError",`'${j(e)}' object has no attribute 'get'`);return Object.hasOwn(e,t)?e[t]:n},ae=(e,t)=>{if(typeof t==="string")return t.includes(e);if(Array.isArray(t))return t.includes(e);if(K(t))return Object.hasOwn(t,e);throw new y("TypeError",`argument of type '${j(t)}' is not iterable`)},we=(e)=>{if(Array.isArray(e))return e;if(typeof e==="string")return[...e];if(K(e))return Object.keys(e);throw new y("TypeError",`'${j(e)}' object is not iterable`)},ve=(e)=>e.includes("'")&&!e.includes('"')?`"${e}"`:`'${e.replaceAll("\\","\\\\").replaceAll("'","\\'").replaceAll(`
+`,"\\n")}'`;function Z(e){if(typeof e==="number")return e;if(e instanceof k)return Math.trunc(e.value);if(typeof e==="boolean")return Number(e);if(typeof e!=="string")throw new y("TypeError",`int() argument must be a string, a bytes-like object or a real number, not '${j(e)}'`);if(!/^\s*[+-]?\d+(_\d+)*\s*$/.test(e))throw new y("ValueError",`invalid literal for int() with base 10: ${ve(e)}`);return Number(e.replaceAll("_",""))}function ce(e){if(e instanceof k)return e;if(typeof e==="number"||typeof e==="boolean")return new k(Number(e));if(typeof e!=="string")throw new y("TypeError",`float() argument must be a string or a real number, not '${j(e)}'`);if(!/^\s*[+-]?(\d+(_\d+)*\.?\d*|\.\d+)(e[+-]?\d+)?\s*$/i.test(e))throw new y("ValueError",`could not convert string to float: ${ve(e)}`);return new k(Number(e.replaceAll("_","")))}var T=(e,t)=>{if(t===void 0)return e.replace(/^\s+|\s+$/g,"");let n=0,i=e.length;while(n<i&&t.includes(e[n]))n+=1;while(i>n&&t.includes(e[i-1]))i-=1;return e.slice(n,i)};function ke(e){let t=(r,c)=>{let o=e.slice(0,c),f=o.split(`
+`).length;throw new y("json.decoder.JSONDecodeError",`${r}: line ${f} column ${c-o.lastIndexOf(`
+`)} (char ${c})`)},n=(r)=>{while(r<e.length&&` 	
+\r`.includes(e[r]))r+=1;return r},i=(r)=>{let c="",o=r+1;for(;;){if(o>=e.length)t("Unterminated string starting at",r);let f=e[o];if(f==='"')return[c,o+1];if(f==="\\"){let p=e[o+1],v={'"':'"',"\\":"\\","/":"/",b:"\b",f:"\f",n:`
+`,r:"\r",t:"\t"};if(p===void 0)t("Unterminated string starting at",r);if(p==="u"){let E=e.slice(o+2,o+6);if(!/^[\da-f]{4}$/i.test(E))t("Invalid \\uXXXX escape",o+1);c+=String.fromCharCode(parseInt(E,16)),o+=6;continue}if(!(p in v))t("Invalid \\escape",o);c+=v[p],o+=2;continue}if(f<" ")t("Invalid control character at",o);c+=f,o+=1}},s=(r)=>{let c=e[r];if(c==='"')return i(r);if(c==="{"){let f={};if(r=n(r+1),e[r]==="}")return[f,r+1];if(e[r]!=='"')t("Expecting property name enclosed in double quotes",r);for(;;){let[p,v]=i(r);if(r=n(v),e[r]!==":")t("Expecting ':' delimiter",r);let[E,h]=s(n(r+1));if(f[p]=E,r=n(h),e[r]==="}")return[f,r+1];if(e[r]!==",")t("Expecting ',' delimiter",r);let S=r;if(r=n(r+1),e[r]!=='"'){if(e[r]==="}")t("Illegal trailing comma before end of object",S);t("Expecting property name enclosed in double quotes",r)}}}if(c==="["){let f=[];if(r=n(r+1),e[r]==="]")return[f,r+1];for(;;){let[p,v]=s(r);if(f.push(p),r=n(v),e[r]==="]")return[f,r+1];if(e[r]!==",")t("Expecting ',' delimiter",r);let E=r;if(r=n(r+1),e[r]==="]")t("Illegal trailing comma before end of array",E)}}for(let[f,p]of[["null",null],["true",!0],["false",!1]])if(e.startsWith(f,r))return[p,r+f.length];let o=/^-?(?:0|[1-9]\d*)(\.\d+)?([eE][-+]?\d+)?/.exec(e.slice(r,r+64));if(o)return[o[1]||o[2]?new k(Number(o[0])):Number(o[0]),r+o[0].length];return t("Expecting value",r)},[d,l]=s(n(0)),a=n(l);if(a!==e.length)t("Extra data",a);return d}function O(e,t=""){let n=`${t}    `;if(e===null||e===void 0)return"null";if(e instanceof k)return e.toString();if(Array.isArray(e))return e.length?`[
+${e.map((i)=>n+O(i,n)).join(`,
+`)}
+${t}]`:"[]";if(K(e)){let i=Object.keys(e);return i.length?`{
+${i.map((s)=>`${n}${JSON.stringify(s)}: ${O(e[s],n)}`).join(`,
+`)}
+${t}}`:"{}"}return JSON.stringify(e)}var Ue=(e)=>{let t=/::(text|attr\((["']?)([\w-]+)\2\))$/.exec(e.trim());return{steps:(e.trim().slice(0,t?-t[0].length:void 0)||"*").match(/(?:\[[^\]]*\]|[^\s[])+/g)??["*"],take:t?t[1]==="text"?"text":t[3]:""}},qe=(e,t)=>e===t?0:e.compareDocumentPosition(t)&Node.DOCUMENT_POSITION_FOLLOWING?-1:1;class I{roots;seen;texts;constructor(e,t,n=null){this.roots=e;this.seen=t;this.texts=n}css(e){let{steps:t,take:n}=Ue(e),i=this.roots;for(let[l,a]of t.entries()){let r=new Set;for(let c of i){if(l===0&&c.nodeType===1&&c.matches(a))r.add(c);for(let o of c.querySelectorAll(a))r.add(o)}i=[...r]}let s=i.sort(qe);if(!n){for(let l of s)this.seen(l,e);return new I(s,this.seen)}let d=[];for(let l of s)if(n==="text"){let a=[...l.childNodes].filter((r)=>r.nodeType===3).map((r)=>r.nodeValue??"");if(a.length)this.seen(l,e);d.push(...a)}else{let a=l.getAttribute(n);if(a!==null)this.seen(l,e),d.push(a)}return new I([],this.seen,d)}get(e=null){return this.texts?.[0]??e}getall(){return this.texts??[]}get length(){return this.texts?.length??this.roots.length}*[Symbol.iterator](){for(let e of this.roots)yield new I([e],this.seen)}slice(e){return new I(this.roots.slice(0,e),this.seen)}attrib(e){let t=this.roots[0].getAttribute(e);if(t===null)throw Object.assign(Error(e),{missing:!0});return t}}var C="https://www.quietotter.example",A=`${C}/elysium.search?search=`,Ve="aside.responsiveProductListPage_facets div.responsiveFacets_content div.responsiveFacets_sectionContainer",Ge="div.responsiveFacets_sectionHeadWrapper h3.responsiveFacets_sectionTitle::text",Be="div.responsiveFacets_sectionContentWrapper span.responsiveFacets_sectionItem",We="#mainContent div.responsiveProductListPage_topPaginationli a.responsivePaginationButton--last::attr(data-page-number)",Je="#mainContent div.athenaProductVariations div[data-product-variation]",Xe="#mainContent div.athenaProductPage_productVariations button.athenaProductVariations_box[data-selected]::text",Ye="*[data-product-variation-type]::attr(data-product-variation-type)",Qe=".athenaProductVariations_dropdown option",Ke="#mainContent div.athenaProductPage_productPrice p[data-product-price='price']::text",Ze="#mainContent div.athenaProductPage_productDetails p.productPrice_rrp::text",et="#athenaProductReviewsComponent div.athenaProductReviews_summary_reviewContainer div.athenaProductReviews_topReviewSingle",tt="p.athenaProductReviews_topReviewsExcerpt::text",_=(e,t)=>{try{return t()}catch(n){if(n instanceof y)throw n.line||=e,n;if(n.missing)throw new y("KeyError",`'${n.message}'`,e);throw n}},nt=(e)=>e.split("?")[0];class le{productIds=new Set;*parse(e){let t=["Category","Product Type","Products"],n=null,i="";for(let s of e.css(Ve)){n=s.css(Ge).get();let d=!1;for(let l of t)if(_(28,()=>ae(l,n))){d=!0;break}if(!d)continue;for(let l of s.css(Be)){let a=_(36,()=>T(l.attrib("data-facet-key"))),r=_(37,()=>T(l.attrib("data-facet-value")));i=`${nt(e.url)}?facetFilters=${a}:${r}`,yield{follow:i,name:"parse_products",callback:(c)=>this.parseProducts(c,this.cleanupCategory(n),i)}}}}*parseProducts(e,t,n){for(let i of e.css("li.productListProducts_product").slice(3)){let s=i.css(".productBlock_link::attr(href)").get();if(s===null)throw new y("TypeError",'can only concatenate str (not "NoneType") to str',56);yield{follow:C+s,name:"parse_product",callback:(d)=>this.parseProduct(d,t)}}if(n){let i=e.css(We).get("1");for(let s=2;s<Z(i)+1;s+=1)yield{follow:`${n}&pageNumber=${s}`,name:"parse_products",callback:(d)=>this.parseProducts(d,t)}}}*parseProduct(e,t){let n=e.css("#productSchema::text").get("{}"),i=n?_(84,()=>ke(n)):{},s=_(88,()=>w(i,"@id"));if(s&&this.productIds.has(s))return;this.productIds.add(s);let d=_(95,()=>we(w(i,"offers",[]))).filter((p)=>_(96,()=>w(p,"priceCurrency"))==="GBP"),l=d.length?d[0]:{},a=_(103,()=>w(w(i,"brand",{}),"name")),r=_(104,()=>ce(w(l,"price",0))),c=_(106,()=>ae("InStock",w(l,"availability")))?"In Stock":"Out Of Stock",o={name:w(i,"name",""),price:r,stock:c,brand:a,shipping_cost:r.value>25?0:new k(3.95),identifier:_(117,()=>Z(s)),sku:w(i,"sku"),image_url:w(i,"image"),page_url:e.url,category:t,...this.extractMetadata(e,i)},f=e.css(Je);for(let p of f.css('::attr("aria-label")').getall()){let v=T(p);if(v==="Size"){o.product_size=T(e.css(Xe).get(""));continue}let E=f.css(`[aria-label="${p}"]`);if(E.css(Ye).get("")!=="dropdown")continue;let S=E.css(Qe),D={...o},ye=S.css("*::attr(value)").getall(),xe=S.css("*::text").getall();for(let X=0;X<Math.min(ye.length,xe.length);X+=1){let Y=ye[X];if(Y&&this.productIds.has(Y))continue;this.productIds.add(Y);let Q=T(T(T(xe[X])," - Out of stock"));if(Q.toLowerCase().includes("please choose"))continue;if(Object.assign(D,{name:`${o.name} - ${Q}`,identifier:_(178,()=>Z(Y)),price:_(179,()=>ce(T(e.css(Ke).get("£0")).slice(1)))}),v==="Shade"||v==="Colour")D.colour=Q;else if(v==="Option")D.product_size=Q;yield{item:{...D}}}}yield{item:o}}extractMetadata(e,t){let n=e.css(Ze).get(),i={description:w(t,"description"),reviews:[...e.css(et)].map((d)=>T(d.css(tt).get(""))),rrp:n?T(n):n,color:null,product_size:null,promotional_text:null},s={mpn:["supplier_code","model_number","part_number","partno","code","manufacturer part number","manufacturer number"],ean:["upc","gtin","barcode"],asin:[],isbn:[],sku:["id","partno","code","supplier_code"]};for(let[d,l]of Object.entries(s)){let a=w(t,d);for(let r of l){if(a)break;a=w(t,r)}i[d]=a}return i}cleanupCategory(e){return"Products"}}var rt={28:"if item in category_name:",36:"key = sub_category.attrib['data-facet-key'].strip()",37:"value = sub_category.attrib['data-facet-value'].strip()",56:"settings.SHOP_URL + product_link,",84:"schema = json.loads(schema)",88:"identifier = schema.get('@id')",95:"item for item in schema.get('offers', [])",96:`if item.get('priceCurrency') == "GBP"`,103:"brand_name = schema.get('brand', {}).get('name')",104:"price = float(offer.get('price', 0))",106:`if "InStock" in offer.get('availability'):`,117:"'identifier': int(identifier),",178:"'identifier': int(option_id),",179:"'price': float(response.css("},_e=(e)=>decodeURI(e);function Ee(e,t){let n=new le,i=[],s=new Set([A]),d=[{follow:A,name:"parse",callback:(a)=>n.parse(a),from:"None"}],l=!1;while(d.length){let{follow:a,callback:r,name:c,from:o}=d.shift(),f=e.get(_e(a)),p={url:_e(a),items:[],lines:[]};if(i.push(p),!f){p.lines.push({kind:"debug",text:`[scrapy.core.engine] DEBUG: Crawled (404) <GET ${a}> (referer: ${o})`},{kind:"info",text:`[scrapy.spidermiddlewares.httperror] INFO: Ignoring response <404 ${a}>: HTTP status code is not handled or not allowed`});continue}p.lines.push({kind:"debug",text:`[scrapy.core.engine] DEBUG: Crawled (200) <GET ${a}> (referer: ${o})`});let v={url:a,css:(h)=>new I([f],(S,D)=>t(p.url,S,D)).css(h)},E=[];try{for(let h of r(v)){if("item"in h){p.items.push({item:h.item,page:p.url}),p.lines.push({kind:"debug",text:`[scrapy.core.scraper] DEBUG: Scraped from <200 ${a}>`});continue}let S=encodeURI(h.follow);if(s.has(S)){if(!l)p.lines.push({kind:"debug",text:`[scrapy.dupefilters] DEBUG: Filtered duplicate request: <GET ${S}> - no more duplicates will be shown (see DUPEFILTER_DEBUG to show all duplicates)`});l=!0;continue}s.add(S),E.push({...h,follow:S,from:a})}}catch(h){if(!(h instanceof y))throw h;p.failed=h,p.lines.push({kind:"error",text:`[scrapy.core.scraper] ERROR: Spider error processing <GET ${a}> (referer: ${o})
+Traceback (most recent call last):
+  File "spiders/__init__.py", line ${h.line}, in ${c}
+    ${rt[h.line]??""}
+${h.kind}: ${h.message}`})}d.unshift(...E)}return i}var L={cream:{id:"71040112",slug:"moon-butter-hand-cream-75ml",name:"Moon Butter Hand Cream 75ml",brand:"Lull Works",price:"18.00",rrp:"22.00",art:"tube",mpn:"LW-075",text:"A slow, heavy cream for hands that have been outside all day.",review:["Soaks in before the kettle boils.","Smells like a library, in a good way."],size:["75ml","30ml"]},tint:{id:"71040127",slug:"soft-focus-cheek-tint",name:"Soft Focus Cheek Tint",brand:"Fennimore Clay",price:"24.00",art:"pot",mpn:"FC-310",text:"One dab, blended with a thumb. Sheer first, then as much as you like.",review:["Amber looks like I slept."],shades:[["90211","Clay"],["90212","Amber"],["90213","Rosewood",!0]]},salts:{id:"71040133",slug:"tide-pool-bath-salts-500g",name:"Tide Pool Bath Salts 500g",brand:"Otter & Reed",price:"32.00",rrp:"40.00",stock:!1,art:"jar",mpn:"OR-500",text:"Coarse grey salt with seaweed and a little mint.",review:["The cat sat and watched. Five stars."]},soap:{id:"71040140",slug:"gravel-soap-bar",name:"Gravel Soap Bar",brand:"Otter & Reed",price:"9.00",art:"bar",mpn:"OR-090",text:"Gritty, plain and good.",review:[]},candle:{id:"71040158",slug:"night-bus-candle",name:"Night Bus Candle",brand:"Lull Works",price:"28.00",art:"candle",mpn:"LW-220",text:"Rain on warm pavement, orange peel, the last seat upstairs.",review:["Burns evenly to the very end."]}},ee=(e)=>e.replaceAll("&","&amp;"),de=(e,t)=>`<!doctype html>
+<html lang="en">
+<head><title>${ee(e)}</title></head>
+<body>
+<header><a class="mark" href="/">Quiet Otter</a></header>
+${t}
+</body>
+</html>`,Le=(e)=>`/${e.slug}/${e.id}.html`,$e=(e,t)=>`${C}/elysium.search?facetFilters=${e}:${t}`,Pe=(e,t,n)=>`    <div class="responsiveFacets_sectionContainer">
+      <div class="responsiveFacets_sectionHeadWrapper"><h3 class="responsiveFacets_sectionTitle">${e}</h3></div>
+      <div class="responsiveFacets_sectionContentWrapper">
+${n.map((i)=>`        <span class="responsiveFacets_sectionItem" data-facet-key="${t}" data-facet-value="${ee(i)}">${ee(i)}</span>`).join(`
+`)}
+      </div>
+    </div>`,Re=(e)=>`    <li class="productListProducts_product">
+      <a class="productBlock_link" href="${Le(e)}">
+        <i data-art="${e.art}"></i>
+        <b>${e.name}</b> <span>£${e.price}</span>
+      </a>
+    </li>`,it=de("Quiet Otter",`<div class="browse">
+<aside class="responsiveProductListPage_facets">
+  <div class="responsiveFacets_content">
+${Pe("Brand","en_brand",["Lull Works","Fennimore Clay","Otter & Reed"])}
+${Pe("Product Type","en_type",["Skin","Home"])}
+  </div>
+</aside>
+<main id="mainContent">
+  <ul>
+${[L.candle,L.cream,L.salts,L.soap].map((e)=>Re(e).replace("productListProducts_product","featured")).join(`
+`)}
+  </ul>
+</main>
+</div>`),Se=(e,t)=>de(e,`<main id="mainContent">
+  <h1>${e}</h1>
+  <ul class="productListProducts">
+${t.map(Re).join(`
+`)}
+  </ul>
+</main>`),ot=(e)=>JSON.stringify({"@type":"Product","@id":e.id,sku:e.id,mpn:e.mpn,name:e.name,brand:{"@type":"Brand",name:e.brand},description:e.text,image:`https://static.quietotter.example/${e.id}.jpg`,offers:[{"@type":"Offer",price:e.price,priceCurrency:"GBP",availability:`https://schema.org/${e.stock===!1?"OutOfStock":"InStock"}`}]},null,2),st=(e)=>e.size?`
+    <div class="athenaProductPage_productVariations"><div class="athenaProductVariations">
+      <div aria-label="Size" data-product-variation data-product-variation-type="radio">
+${e.size.map((t,n)=>`        <button class="athenaProductVariations_box"${n?"":" data-selected"}>${t}</button>`).join(`
+`)}
+      </div>
+    </div></div>`:e.shades?`
+    <div class="athenaProductPage_productVariations"><div class="athenaProductVariations">
+      <div aria-label="Shade" data-product-variation data-product-variation-type="dropdown">
+        <select class="athenaProductVariations_dropdown">
+          <option value="">Please choose...</option>
+${e.shades.map(([t,n,i])=>`          <option value="${t}">${n}${i?" - Out of stock":""}</option>`).join(`
+`)}
+        </select>
+      </div>
+    </div></div>`:"",at=(e)=>de(e.name,`<main id="mainContent">
+  <figure data-art="${e.art}"></figure>
+  <div class="athenaProductPage_productDetails">
+    <p class="maker">${ee(e.brand)}</p>
+    <h1>${e.name}</h1>
+    <div class="athenaProductPage_productPrice">
+      <p data-product-price="price">£${e.price}</p>
+    </div>${e.rrp?`
+    <p class="productPrice_rrp">RRP: £${e.rrp}</p>`:""}${st(e)}
+    <button class="buy">${e.stock===!1?"Sold out":"Add to basket"}</button>
+  </div>
+  <section id="athenaProductReviewsComponent">
+    <div class="athenaProductReviews_summary_reviewContainer">
+${e.review.map((t)=>`      <div class="athenaProductReviews_topReviewSingle"><p class="athenaProductReviews_topReviewsExcerpt">${t}</p></div>`).join(`
+`)}
+    </div>
+  </section>
+</main>
+<script type="application/ld+json" id="productSchema">
+${ot(e)}
+<\/script>`),ct=(e)=>[e.shades?{from:'class="athenaProductPage_productPrice"',to:'class="price"'}:e.rrp?{from:'class="productPrice_rrp"',to:'class="was"'}:{from:'class="athenaProductReviews_topReviewsExcerpt"',to:'class="quote"'},e.stock===!1?{from:"OutOfStock",to:"InStock"}:{from:"schema.org/InStock",to:"schema.org/OutOfStock"},{from:`"price": "${e.price}"`,to:`"price": "${Number(e.price)>25?"12.50":"26.00"}"`},{from:'"GBP"',to:'"EUR"'}],Te=[{from:'class="productListProducts_product"',to:'class="card"'}],lt=(e,t)=>({key:t,url:C+Le(e),title:e.name,html:at(e),edits:ct(e)}),te=()=>[{key:"home",url:A,title:"Quiet Otter",html:it,edits:[{from:">Product Type<",to:">Shop by room<"},{from:' data-facet-key="en_type"',to:""}]},{key:"skin",url:$e("en_type","Skin"),title:"Skin",html:Se("Skin",[L.cream,L.tint,L.salts,L.soap]),edits:Te},{key:"house",url:$e("en_type","Home"),title:"Home",html:Se("Home",[L.candle,L.salts]),edits:Te},...Object.entries(L).map(([e,t])=>lt(t,e))],z=(e,t,n)=>`<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="${n}"/>${t.replaceAll("FILL",e)}</svg>`,Oe={tube:z("#5d7f9e",'<path d="M42 20h36l6 66H36z" fill="FILL"/><path d="M42 20h36l-1-7H43z" fill="#3f5c76"/><rect x="40" y="86" width="40" height="17" rx="3" fill="#f6efe2"/><circle cx="60" cy="50" r="12" fill="#f6efe2"/><circle cx="65" cy="47" r="10" fill="FILL"/>',"#dbe5ea"),pot:z("#c9694a",'<ellipse cx="60" cy="98" rx="36" ry="6" fill="#00000018"/><rect x="28" y="56" width="64" height="40" rx="8" fill="#fbf4ea"/><rect x="25" y="38" width="70" height="23" rx="6" fill="FILL"/><path d="M34 76h52" stroke="FILL" stroke-width="4"/>',"#f3dccb"),jar:z("#7fa6a0",'<ellipse cx="60" cy="102" rx="34" ry="6" fill="#00000018"/><rect x="32" y="32" width="56" height="70" rx="9" fill="#ffffffaa"/><path d="M32 60q14-8 28 0t28 0v33a9 9 0 0 1-9 9H41a9 9 0 0 1-9-9z" fill="FILL"/><rect x="36" y="18" width="48" height="16" rx="4" fill="#8b6b4a"/><g fill="#fff"><circle cx="45" cy="76" r="2.5"/><circle cx="58" cy="86" r="2"/><circle cx="73" cy="74" r="3"/><circle cx="66" cy="93" r="2"/></g>',"#d7e6e1"),bar:z("#8d8677",'<ellipse cx="60" cy="88" rx="42" ry="6" fill="#00000018"/><path d="M22 50 74 36l26 16v24L48 90 22 74z" fill="FILL"/><path d="M22 50 74 36l26 16-52 14z" fill="#a9a293"/><g fill="#5f594d"><circle cx="40" cy="74" r="2"/><circle cx="60" cy="78" r="2.4"/><circle cx="82" cy="68" r="2"/><circle cx="62" cy="50" r="2"/></g>',"#e8e3d8"),candle:z("#e9b64c",'<ellipse cx="60" cy="102" rx="32" ry="6" fill="#00000030"/><rect x="34" y="50" width="52" height="52" rx="5" fill="#f4e9d2"/><rect x="34" y="66" width="52" height="20" fill="#33415c"/><path d="M60 50V40" stroke="#33302a" stroke-width="3"/><path d="M60 14q13 15 0 27-13-12 0-27z" fill="FILL"/>',"#4b5a78")};var g=(e)=>document.getElementById(e),b=(e,t="",n="")=>{let i=document.createElement(e);if(t)i.className=t;if(n)i.textContent=n;return i},re=g("address"),F=g("view"),G=g("code"),dt=g("edits"),m=g("json"),R=g("log"),U=g("count"),Fe=g("again"),M=g("text"),V=g("paint"),B=F.attachShadow({mode:"open"}),H=te(),ue=new Map,N=[],ne=new Map,fe=null,u=H.find((e)=>e.key==="tint"),W=!1,x=null,Ce=te();function He(){ne=new Map,ue=new Map(H.map((t)=>[t.url,new DOMParser().parseFromString(t.html,"text/html")])),N=Ee(ue,(t,n,i)=>{let s=ne.get(n)??new Set;s.add(i),ne.set(n,s)});let e=N.flatMap((t)=>t.items);return fe??=new Map(e.map((t)=>[ge(t),t.item])),e}var ge=(e)=>`${e.page}|${e.item.identifier}`,pt=`
+:host { display: block; height: 100%; overflow: auto; scrollbar-width: thin; scrollbar-color: #cdbfa8 transparent; background: #fbf6ee; color: #2c2722; font: 400 14px/1.45 Georgia, "Times New Roman", serif; }
+* { box-sizing: border-box; margin: 0; } a { color: inherit; text-decoration: none; } ul { list-style: none; padding: 0; } button, select { font: inherit; color: inherit; }
+header { display: flex; justify-content: center; padding: 13px 18px; border-bottom: 1px solid #e6dac6; } .mark { font-size: 19px; letter-spacing: .01em; }
+main { padding: 20px 22px; } svg { display: block; width: 100%; }
+main:has(figure) { display: grid; grid-template-columns: minmax(110px, 36%) 1fr; gap: 0 22px; } figure { border-radius: 4px; overflow: hidden; } section { grid-column: 1 / -1; margin-top: 16px; }
+.maker { color: #80725f; } h1 { font-weight: 400; font-size: 23px; line-height: 1.2; margin: 1px 0 9px; } main > h1 { font-size: 24px; margin-bottom: 14px; }
+.athenaProductPage_productPrice, .price { font-size: 19px; } .productPrice_rrp, .was { color: #80725f; font-size: 13px; } 
+[aria-label] { display: flex; gap: 7px; } .athenaProductPage_productVariations { margin: 12px 0 0; width: fit-content; }
+.athenaProductVariations_box { padding: 6px 12px; border: 1px solid #cdbfa8; border-radius: 3px; background: none; } .athenaProductVariations_box[data-selected] { border-color: #2c2722; }
+select { height: 34px; padding: 0 8px; border: 1px solid #cdbfa8; border-radius: 3px; background: #fff; min-width: 170px; }
+.buy { display: block; margin-top: 12px; padding: 9px 18px; border: 0; border-radius: 3px; background: #3c5a4c; color: #fff; }
+blockquote, .athenaProductReviews_topReviewSingle { padding: 3px 0 3px 12px; border-left: 2px solid #e6dac6; font-style: italic; margin-bottom: 6px; width: fit-content; max-width: 100%; }
+.browse { display: grid; grid-template-columns: 170px 1fr; } .browse main { padding-left: 8px; } aside { padding: 20px 0 20px 22px; } h3 { font-weight: 400; font-size: 16px; width: fit-content; } .responsiveFacets_sectionContainer { padding: 6px 8px 8px; margin-bottom: 8px; } .responsiveFacets_sectionContentWrapper { display: grid; justify-items: start; margin-top: 4px; font-size: 13px; } .responsiveFacets_sectionItem { padding: 4px 8px; margin-left: -4px; cursor: pointer; }
+main ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 14px; } li { padding: 5px; } li a { display: block; font-size: 13px; line-height: 1.3; } li i { display: block; border-radius: 4px; overflow: hidden; margin-bottom: 7px; } li b { font-weight: 400; display: block; } li span { color: #80725f; }
+.schema { margin: 2px 22px 20px; padding: 10px 12px; border-radius: 4px; background: #20262b; color: #b9c6cf; font: 11.5px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, "DejaVu Sans Mono", monospace; overflow: hidden; } .schema div { white-space: pre-wrap; overflow-wrap: anywhere; padding-left: 2ch; text-indent: -2ch; border-radius: 2px; }
+[data-seen] { outline: 1.5px dashed #0a8f7f; outline-offset: 2px; border-radius: 2px; }
+a[data-seen] { outline-color: #0a8f7f88; outline-offset: 0; }
+.athenaProductReviews_topReviewSingle[data-seen]:has([data-seen]) { outline: 0; }
+.schema[data-seen] { outline-offset: 3px; }
+.hit { outline: 2.5px solid #e2562b !important; outline-offset: 2px; } .schema .hit { outline: 0 !important; background: #e2562b; color: #fff; }
+a:focus-visible, button:focus-visible, select:focus-visible, .responsiveFacets_sectionItem:focus-visible { outline: 3px solid #1f6feb; outline-offset: 2px; }
+@container (max-width: 420px) { .browse { grid-template-columns: 126px 1fr; } aside { padding-left: 12px; } main { padding: 14px; } .schema { margin: 2px 14px 16px; } h1 { font-size: 18px; } main ul { grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); } main:has(figure) { gap: 0 14px; } }
+:host([data-tv]) { font-size: 12.5px; } :host([data-tv]) header { display: none; } :host([data-tv]) main { padding: 10px; } :host([data-tv]) main:has(figure) { grid-template-columns: 62px 1fr; gap: 0 11px; } :host([data-tv]) h1 { font-size: 15.5px; margin-bottom: 4px; } :host([data-tv]) .athenaProductPage_productPrice, :host([data-tv]) .price { font-size: 15px; } :host([data-tv]) .buy { display: none; } :host([data-tv]) .athenaProductPage_productVariations { margin-top: 8px; } :host([data-tv]) select { min-width: 0; width: 100%; max-width: 150px; height: 30px; } :host([data-tv]) section { margin-top: 9px; } :host([data-tv]) .schema { margin: 0 10px 10px; padding: 7px 9px; font-size: 11px; } :host([data-tv]) .browse { grid-template-columns: 112px 1fr; } :host([data-tv]) aside { padding: 8px 0 8px 8px; } :host([data-tv]) main ul { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 8px; }
+`;if(P.place==="tv")F.dataset.tv="";function ut(){let e=ue.get(u.url),t=document.importNode(e.body,!0),n=e.body.querySelectorAll("*"),i=t.querySelectorAll("*");n.forEach((l,a)=>{let r=i[a];for(let{name:o}of[...r.attributes])if(o.startsWith("on"))r.removeAttribute(o);let c=ne.get(l);if(c)r.dataset.seen=[...c].at(-1),r.title=[...c].at(-1);if(r.dataset.art)r.innerHTML=Oe[r.dataset.art]??"";if(r.classList.contains("responsiveFacets_sectionItem"))r.tabIndex=0,r.setAttribute("role","link")});for(let l of t.querySelectorAll("script")){if(!l.dataset.seen){l.remove();continue}let a=b("div","schema");a.dataset.seen=l.dataset.seen,a.title=l.title;for(let r of(l.textContent??"").replace(/^\n|\n\s*$/g,"").split(`
+`)){let c=b("div","",r),o=/^( *)"([^"]+)":/.exec(r);if(o)c.dataset.key=`${o[1].length/2}${o[2]}`;a.append(c)}l.replaceWith(a)}let s=document.createElement("style");s.textContent=pt;let d=F.scrollTop;B.replaceChildren(s,...t.childNodes),F.scrollTop=d,re.textContent=u.url.replace("https://",""),re.title=u.url}B.addEventListener("click",(e)=>{let t=e.target,n=t.closest("a"),i=t.closest(".responsiveFacets_sectionItem");if(n){e.preventDefault();let s=n.getAttribute("href")??"";ie(s==="/"?A:C+s)}else if(i)ie(`${C}/elysium.search?facetFilters=${i.dataset.facetKey}:${i.dataset.facetValue}`)});B.addEventListener("keydown",(e)=>{if(e.key==="Enter"&&e.target.classList.contains("responsiveFacets_sectionItem"))e.target.click()});function ie(e,t=!1){let n=H.find((i)=>i.url===e);if(!n||n===u)return;if(u=n,!t)x=null,J();if(F.scrollTop=0,G.scrollTop=0,be(),!t)P.after(0,()=>he(u.url))}var ft=(e)=>e.replaceAll("&","&amp;").replaceAll("<","&lt;"),mt=(e)=>ft(e).replace(/(&lt;\/?)([\w!-]+)/g,"$1<b>$2</b>").replace(/([\w-]+)=("[^"]*")/g,"<i>$1</i>=<u>$2</u>").replace(/^(\s*)("[^"]+")(:)/,"$1<i>$2</i>$3");function oe(){if(M.value!==u.html)M.value=u.html;V.innerHTML=u.html.split(`
+`).map((e)=>`<div>${mt(e)||" "}</div>`).join(""),M.style.height=`${V.offsetHeight}px`,M.style.width=`${Math.max(V.scrollWidth,G.clientWidth)}px`}var Ae=()=>{};M.addEventListener("input",()=>{u.html=M.value,oe(),Ae(),Ae=P.after(350,()=>se())});M.addEventListener("keydown",(e)=>{if(e.key==="Escape")e.preventDefault(),M.blur()});var Me=(e)=>e.replace(/^ ?class=|^>|<$/g,"").replaceAll('"',"").replace("schema.org/","").replace(/^athenaProductPage_|^athenaProductReviews_|^productListProducts_/,"").trim();function gt(){dt.replaceChildren(...u.edits.map((e)=>{let t=!u.html.includes(e.from)&&(e.to===""||u.html.includes(e.to)),n=b("button");if(n.type="button",n.setAttribute("aria-pressed",String(t)),n.setAttribute("aria-label",`Change ${e.from} to ${e.to||"nothing"}`),n.append(b("s","",Me(e.from))),e.to)n.append(b("em","",Me(e.to)));return n.onclick=()=>{let i=Ce.find((s)=>s.key===u.key).html;if(t)if(e.to)u.html=u.html.replaceAll(e.to,e.from);else u.html=i;else u.html=u.html.replaceAll(e.from,e.to);se(!0)},n})),Fe.disabled=H.every((e,t)=>e.html===Ce[t].html)}var ht=(e,t="")=>{let n=document.createDocumentFragment(),i=e===null||e===void 0?"null":typeof e==="number"||e instanceof k?"number":typeof e==="string"?"string":"";if(i)n.append(b("span",i,O(e)));else O(e,t).split(`
+`).forEach((s,d,l)=>{let a=s.trim(),r=d===0?n:n.appendChild(b("div",d===l.length-1?"end":"sub"));for(let c of a.split(/("(?:[^"\\]|\\.)*")/))if(c)r.append(c.startsWith('"')?b("span","string",c):c)});return n};function me(e){let t=m.scrollTop,n=U.textContent;if(m.replaceChildren(...e.map((s,d)=>{let l=ge(s),a=fe.get(l),r=b("div",`item${a?"":" new"}`);r.dataset.page=s.page,r.dataset.id=l;let c=Object.keys(s.item);return r.append(b("div","brace",d?"{":"[{")),c.forEach((o,f)=>{let p=b("div","row");if(p.dataset.key=o,p.setAttribute("role","option"),p.id=`r${d}-${f}`,p.append(b("span","key",JSON.stringify(o)),": ",ht(s.item[o],"    ")),(p.querySelector(".end")??p).append(f<c.length-1?",":""),a&&O(a[o])!==O(s.item[o]))p.classList.add("changed"),p.title=O(a[o]);r.append(p)}),r.append(b("div","brace",d<e.length-1?"},":"}]")),r})),!e.length)m.append(b("div","brace","[]"));let i=N.find((s)=>s.failed&&s.url===u.url)??N.find((s)=>s.failed);if(g("wrong").textContent=i?`${i.failed.kind.split(".").pop()}: ${i.failed.message}`:"",g("wrong").hidden=!i,U.textContent=String(e.length),U.className=e.length<fe.size?"less":"",n!==U.textContent)U.dataset.was=n??"";m.scrollTop=t,J()}var he=(e,t=!1)=>{let n=[...m.querySelectorAll(".item")].find((l)=>l.dataset.page===e&&(!t||l.querySelector(".changed")))??[...m.querySelectorAll(".item")].find((l)=>l.dataset.page===e);if(!n)return;let i=t?n.querySelector(".changed"):null,d=(i??n).offsetTop-(i?m.clientHeight*0.4:6);if(P.still)m.scrollTop=d;else m.scrollTo({top:d,behavior:"smooth"})},Ie={name:"1name",price:"3price",stock:"3availability",brand:"2name",shipping_cost:"3price",identifier:"1@id",sku:"1sku",image_url:"1image",description:"1description",mpn:"1mpn"};function bt(e,t,n){let i=(d)=>[...e.querySelectorAll(d)],s=i(`option[value="${t.identifier}"]`)[0];if(s&&["name","identifier","colour"].includes(n)){let d=s.parentElement;return d.value=s.value,[d]}if(s&&n==="price")return i("[data-seen*='data-product-price']");if(n==="product_size"&&t.product_size)return i("button[data-selected]");if(n==="rrp"&&t.rrp)return i("[data-seen*='productPrice_rrp']");if(n==="reviews")return i(".athenaProductReviews_topReviewsExcerpt[data-seen]");return Ie[n]?i(`.schema [data-key="${Ie[n]}"]`):[]}function J(e=!1){if(m.querySelector(".picked")?.classList.remove("picked"),B.querySelectorAll(".hit").forEach((o)=>o.classList.remove("hit")),V.querySelector(".hit")?.classList.remove("hit"),re.classList.remove("hit"),m.removeAttribute("aria-activedescendant"),!x)return;let n=[...m.querySelectorAll(".item")].find((o)=>o.dataset.id===x.id)?.querySelector(`[data-key="${x.key}"]`);if(!n)return;n.classList.add("picked"),m.setAttribute("aria-activedescendant",n.id);let i=N.flatMap((o)=>o.items).find((o)=>ge(o)===x.id).item;if(x.key==="page_url")re.classList.add("hit");let s=bt(B,i,x.key);if(s.forEach((o)=>o.classList.add("hit")),e&&s[0])s[0].scrollIntoView({block:"center",behavior:P.still?"auto":"smooth"});let d={product_size:"data-selected>",rrp:"productPrice_rrp",reviews:"topReviewsExcerpt",name:'"name":',price:'"price":',stock:'"availability":',shipping_cost:'"price":',identifier:'"@id":',sku:'"sku":',image_url:'"image":',description:'"description":',mpn:'"mpn":'},l=i.colour&&u.html.includes(`value="${i.identifier}"`),a=l&&["name","identifier","colour"].includes(x.key)?`value="${i.identifier}"`:l&&x.key==="price"?'data-product-price="price"':d[x.key],r=u.html.split(`
+`),c=x.key==="brand"?r.findIndex((o)=>o.includes('"brand":'))+2:a?r.findIndex((o)=>o.includes(a)):-1;if(c>0){let o=V.children[c];if(o?.classList.add("hit"),e&&W&&o)G.scrollTop=o.offsetTop-G.clientHeight*0.4}}function Ne(e){let t=e.closest(".item");if(x={page:t.dataset.page,id:t.dataset.id,key:e.dataset.key},u.url!==x.page)ie(x.page,!0);J(!0),P.did("yes")}m.addEventListener("click",(e)=>{let t=e.target.closest(".row");if(t)Ne(t)});m.addEventListener("keydown",(e)=>{if(!["ArrowDown","ArrowUp"].includes(e.key))return;e.preventDefault();let t=[...m.querySelectorAll(".row")];if(!t.length)return;let n=t.findIndex((s)=>s.classList.contains("picked")),i=t[Math.max(0,Math.min(t.length-1,n+(e.key==="ArrowDown"?1:-1)))];Ne(i),i.scrollIntoView({block:"nearest"})});var De=0,q=(e)=>String(e).padStart(2,"0"),yt=()=>{let e=new Date;return`${e.getFullYear()}-${q(e.getMonth()+1)}-${q(e.getDate())} ${q(e.getHours())}:${q(e.getMinutes())}:${q(e.getSeconds())} `};function pe(e,t=!0){let n=b("div",e.kind);if(t)n.append(b("time","",yt()));n.append(e.text),R.append(n);while(R.childElementCount>120)R.firstElementChild.remove();R.scrollTop=R.scrollHeight}function je(e,t){let n=De+=1;pe({kind:"info",text:"$ scrapy crawl shop -o products.json"},!1),R.lastElementChild.className="typed";let i=N.flatMap((c)=>c.lines.map((o)=>({line:o,step:c}))),s=i.filter((c)=>c.line.kind==="error").length,d=[{kind:"info",text:"[scrapy.core.engine] INFO: Closing spider (finished)"},{kind:e.length?"info":"warn",text:`[scrapy.extensions.feedexport] INFO: Stored json feed (${e.length} items) in: products.json`}],l=0,a=0,r=()=>{if(n!==De)return;if(a<i.length){let{line:o}=i[a];if(pe(o),a+=1,t&&o.text.includes("Scraped from"))l+=1,me(e.slice(0,l)),m.scrollTop=m.scrollHeight;if(P.still)r();else P.after(o.kind==="error"?160:t?75:34,r);return}d.forEach((o)=>pe(o));let c=s?[...R.querySelectorAll(".error")].at(-1):null;if(c)R.scrollTop=c.offsetTop-R.offsetTop-4;if(t)me(e),he(u.url),P.ready();P.did(s?"no":"yes")};r()}function be(){if(ut(),gt(),W)oe();J()}function se(e=!1){let t=He();if(be(),me(t),je(t,!1),e||W)P.after(20,()=>he(u.url,!0))}function ze(e){if(W=e,F.hidden=e,G.hidden=!e,g("asPage").setAttribute("aria-pressed",String(!e)),g("asSource").setAttribute("aria-pressed",String(e)),e)oe();J(!0)}g("asPage").onclick=()=>ze(!1);g("asSource").onclick=()=>ze(!0);g("home").onclick=()=>ie(A);g("run").onclick=()=>{R.replaceChildren(),se()};Fe.onclick=()=>{H=te(),u=H.find((e)=>e.key===u.key),x=null,se()};addEventListener("resize",()=>{if(W)oe()});var xt=He();be();je(xt,!0);})();
+</script>

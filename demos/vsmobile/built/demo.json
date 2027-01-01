@@ -1,0 +1,9 @@
+{
+  "kind": "rebuild",
+  "shape": "phone",
+  "line": "A phone sets up Linux, starts VS Code on it and opens it. Press run, preview the harbour, then change the waves.",
+  "real": "The start is the app's own code: its set up card with every step and message, its checks for Alpine Linux and the server, and the screen that loads VS Code.",
+  "standIn": "VS Code itself is drawn again for this demo with the Ace editor and plain icons, since the app loads Microsoft's page from a server inside Alpine. The project adds no phone layout or gestures of its own: here the side bar lies over the code on a narrow screen and rows are taller for fingers, which the app doesn't do. Alpine is a small shell, node runs in a locked frame, git is a short version, and the download and unpacking are short waits. There are no extensions, and completion only knows words in the file and JavaScript's own.",
+  "madeUp": "The harbour project and everything on the disk.",
+  "from": ["src/main.ts", "src/services/filesystem.ts", "src/services/rootfs-manager.ts", "src/services/environment-manager.ts", "src/plugins/alpine-terminal/src", "src/plugins/alpine-terminal/android/src/main/assets/setup-code-server.sh"]
+}

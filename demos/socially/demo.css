@@ -1,0 +1,42 @@
+.still{display:block;width:64px;height:64px}.still.big{width:100%;height:auto;aspect-ratio:16/10}.still.wide{width:100%;height:auto;aspect-ratio:16/11}
+.pic-col{width:80px}.views{font-variant-numeric:tabular-nums}
+.nets{display:flex;gap:9px;color:hsl(var(--muted-foreground)/.55)}.nets>span{display:grid;transition:color .2s}.nets [data-done]{color:hsl(var(--foreground))}
+[data-sending] .nets [data-done]{animation:pop .35s}@keyframes pop{40%{transform:scale(1.35)}}
+.under{display:none}.name [role=progressbar]{margin-top:8px;height:6px;max-width:220px}
+.name-link{text-align:left;padding-block:3px;margin-block:-3px;font-weight:500}.name-link:hover{text-decoration:underline;text-underline-offset:4px}
+.list-in{padding-bottom:12px}.list tbody tr:last-child{border:0}
+.tip{position:relative}.tip::after{content:attr(data-tip);position:absolute;left:calc(100% + 8px);top:50%;transform:translateY(-50%);padding:6px 12px;border-radius:6px;background:hsl(var(--primary));color:hsl(var(--primary-foreground));font-size:12px;line-height:1.3;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s .1s}
+@media (hover:hover){.tip:hover::after{opacity:1}}.tip:focus-visible::after{opacity:1}
+.menu,.fade{animation:enter .15s;--eo:0;--es:.95}.fade{--es:1;background:rgb(0 0 0/.55)}
+.modal[data-side=right],.modal[data-side=left]{top:0;bottom:0;width:min(86%,384px);overflow-y:auto;display:flex;flex-direction:column}
+.modal[data-side=right]{right:0;border-left:1px solid hsl(var(--border));animation:enter .3s cubic-bezier(.2,.8,.3,1);--ex:100%}.modal[data-side=left]{left:0;width:min(75%,320px);border-right:1px solid hsl(var(--border));animation:enter .3s cubic-bezier(.2,.8,.3,1);--ex:-100%}
+.modal[data-side=middle]{left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100% - 24px),460px);display:grid;border:1px solid hsl(var(--border));border-radius:8px;animation:fade-in .15s}@keyframes fade-in{from{opacity:0}}
+.modal pre{white-space:pre;overflow:auto;line-height:1.7}.modal .close{width:32px;height:32px;right:10px;top:10px;display:grid;place-items:center;background:hsl(var(--background))}
+.bar-row{margin-bottom:6px}
+.upload-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px}
+.clips{display:flex;gap:8px}.clips button{flex:1;min-width:0;border-radius:6px;overflow:hidden;opacity:.6;transition:opacity .15s}.clips .still{width:100%;height:auto;aspect-ratio:1}.clips button:hover{opacity:1}.clips [aria-pressed=true]{opacity:1;box-shadow:0 0 0 2px hsl(var(--background)),0 0 0 4px hsl(var(--primary))}.clips button:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:3px}
+.field{display:grid;gap:7px}
+.to{display:flex;flex-wrap:wrap;gap:8px}.to button{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;border-radius:6px;border:1px solid hsl(var(--input));font-size:13px;font-weight:500;color:hsl(var(--muted-foreground));transition:background .15s,color .15s}.to button:hover{background:hsl(var(--accent))}.to [aria-pressed=true]{background:hsl(var(--primary));border-color:hsl(var(--primary));color:hsl(var(--primary-foreground))}.to [aria-pressed=true]:hover{background:hsl(var(--primary)/.9)}.to button:disabled{opacity:.45}.to small{font-size:11px;opacity:.75;font-variant-numeric:tabular-nums}.to [data-long]{background:hsl(var(--destructive))!important;border-color:hsl(var(--destructive))}.to button:focus-visible{outline:2px solid hsl(var(--ring));outline-offset:2px}
+.send select{background:hsl(var(--background))}
+.shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.shelf button{position:relative}.shelf .still{width:100%;height:auto;aspect-ratio:4/3}.shelf span{position:absolute;right:8px;bottom:8px;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:hsl(var(--background));transition:transform .15s}.shelf button:hover span{transform:scale(1.12)}
+.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.links p+p{margin-top:5px}
+@media (max-width:767px){
+.under{display:block;margin-top:7px}.name{min-width:0}.links,.upload-in{grid-template-columns:minmax(0,1fr)}.shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.p-6{padding:16px}.p-6.pb-0{padding-bottom:0}.p-6.pt-0{padding-top:0}.upload .wide{aspect-ratio:16/9}
+}
+@media (max-width:639px){
+.list-in{padding-inline:8px}.list table,.list tbody{display:block}.list thead{display:none}
+.list tr{display:grid;grid-template-columns:52px minmax(0,1fr) auto;grid-template-areas:"pic name acts" "pic state acts";column-gap:10px;align-items:center;padding:10px 4px}
+.list td{padding:0;display:block}.list td.hidden,.list td.views{display:none}.list .pic-col{grid-area:pic;width:auto;align-self:start}.list .still{width:52px;height:52px}.list .name{grid-area:name;line-height:1.3}.list .state{grid-area:state;margin-top:7px}.list .acts{grid-area:acts}
+[data-at=page] [role=tab]:last-child{display:none}
+.name{position:relative}.name [role=progressbar]{position:absolute;left:0;bottom:-5px;margin:0;height:3px}
+.tool{width:36px;height:36px;padding:0}[role=tab]{padding-inline:9px}.top-row .gap-2{gap:6px}.list .acts .gap-1{gap:0}.list .post{padding-inline:11px}
+}
+@media (pointer:coarse){.menu-item{min-height:40px}.post,.links button{height:40px;padding-inline:14px}.acts .w-9{width:40px;height:40px}.to button,.send>*{height:40px}[role=tablist]{height:42px}[role=tab]{height:34px}.tool{height:40px;width:40px}header .h-9{height:40px}header .w-9{width:40px}header svg.absolute{top:12px}}
+@media (max-width:359px){.nets{gap:5px}.under svg{width:14px;height:14px}}
+/* The small television: the list, and the button that sends. */
+[data-at=tv] header{display:none}[data-at=tv] aside{display:none}[data-at=tv] main{padding:8px}[data-at=tv] .sm\:pl-14{padding:0}
+[data-at=tv] .list{margin-top:7px;border-radius:9px}[data-at=tv] .card-head,[data-at=tv] .foot{display:none}[data-at=tv] .list-in{padding:2px 8px}
+[data-at=tv] .list tr{grid-template-columns:42px minmax(0,1fr) auto auto;grid-template-areas:"pic name state acts";padding:7px 2px;column-gap:9px}[data-at=tv] .list .still{width:42px;height:42px}[data-at=tv] .list .name{font-size:13.5px}[data-at=tv] .name-link{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}[data-at=tv] .under{margin-top:5px}[data-at=tv] .list .state{margin:0;min-width:56px;text-align:right}[data-at=tv] .acts button:not(.post){display:none}[data-at=tv] .acts{min-width:0}
+[data-at=tv] .list td.views{display:block;grid-area:acts;min-width:66px;text-align:right;font-weight:600;font-size:13.5px}[data-at=tv] .list tr:has(.post) td.views{display:none}[data-at=tv] .list tr:not(:has(.post)) .acts{display:none}[data-at=tv] .list tr:has(.post) .state{display:none}[data-at=tv] .list tr:has(.post){grid-template-columns:42px minmax(0,1fr) auto}[data-at=tv] .list tr:has(.post){grid-template-areas:"pic name acts"}[data-at=tv] .post{height:36px;padding-inline:14px;font-size:13px}
+[data-at=tv] .name [role=progressbar]{bottom:-5px;height:3px}[data-at=tv] .upload-in{padding:10px;gap:10px}[data-at=tv] .still.wide{display:none}
+@media (prefers-reduced-motion:reduce){*,::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

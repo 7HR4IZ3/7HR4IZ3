@@ -12,9 +12,14 @@ const visit = async (page: Page, path = "/") => {
 const chapter = async (page: Page, at: number) => {
   await page.evaluate((to) => { const box = document.querySelector(`[data-chapter="${to}"]`)!.getBoundingClientRect(); window.scrollTo({ top: window.scrollY + box.top + box.height / 2 - window.innerHeight * 0.48, behavior: "instant" }); }, at);
 };
-/** The channels with a demo. The others show the project's own capture. */
+/** The channels with a demo. The others keep their picture. */
 const tried = { 3: "snapshot", 6: "opencode-annotate", 7: "acode-beyond-android" };
 const live = (page: Page) => page.locator(".bcast__live");
+/** Ask the television for the demo, and wait until it has drawn something. */
+const use = async (page: Page) => {
+  await page.getByRole("button", { name: /^Try / }).click();
+  await expect(live(page)).toHaveAttribute("data-demo", "on", { timeout: 20_000 });
+};
 
 test("home keeps its sections, in the order they have always had", async ({ page }) => {
   await visit(page);
@@ -32,8 +37,8 @@ test("the television changes channel with the page, and each channel works", asy
     await chapter(page, at);
     await expect(channel).toContainText(`CH 0${at}`);
     await expect(channel).toContainText(name);
-    if (at in tried) await expect(live(page)).toHaveAttribute("data-demo", "on", { timeout: 20_000 });
-    else await expect(page.getByRole("img", { name: /a real capture in 1-bit dither/ })).toBeVisible();
+    await expect(page.locator(".bcast__preview i")).toHaveCSS("background-image", /previews/);
+    if (at in tried) await use(page);
   }
 });
 
@@ -43,7 +48,7 @@ const demo = (page: Page) => live(page).frameLocator("iframe");
 test("OpenCode Annotate sends a wish to the agent, and the page comes back changed", async ({ page }) => {
   await visit(page);
   await chapter(page, 6);
-  await expect(live(page)).toHaveAttribute("data-demo", "on", { timeout: 20_000 });
+  await use(page);
   const inside = demo(page).frameLocator("iframe");
   await expect(inside.getByPlaceholder(/./).first().or(inside.getByRole("textbox").first()).first()).toBeVisible();
   await inside.getByRole("textbox").first().press("Enter");
@@ -64,18 +69,32 @@ test("a demo opens up, and Escape puts it away", async ({ page }) => {
 });
 
 test("a demo is locked away from the page, and one that fails leaves its picture", async ({ page }) => {
-  await page.route("**/demos/snapshot/app.js*", (route) => route.fulfill({ contentType: "text/javascript", body: "throw new Error('broken on purpose')" }));
+  await page.route("**/demos/snapshot/index.html*", (route) => route.fulfill({ contentType: "text/html", body: "<script>throw new Error('broken on purpose')</script>" }));
   await visit(page);
   await chapter(page, 6);
-  await expect(live(page)).toHaveAttribute("data-demo", "on", { timeout: 20_000 });
+  await use(page);
   const frame = await live(page).locator("iframe").getAttribute("sandbox");
   expect(frame).not.toContain("allow-same-origin");
   await chapter(page, 3);
   await expect(page.locator(".bcast__channel")).toContainText("SNAPSHOT");
+  await page.getByRole("button", { name: "Try Snapshot" }).click();
+  await expect(page.getByRole("button", { name: "Try Snapshot" })).toHaveCount(0);
   await expect(live(page)).toHaveCount(0, { timeout: 15_000 });
-  await expect(page.locator(".bcast__tube")).toBeVisible();
+  await expect(page.locator(".bcast__preview")).toBeVisible();
   await chapter(page, 7);
-  await expect(live(page)).toHaveAttribute("data-demo", "on", { timeout: 20_000 });
+  await use(page);
+});
+
+test("a demo asks for nothing but its own page, so a sign-in in front of the site can't leave it blank", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", (request) => { if (/\/demos\//.test(request.url())) asked.push(new URL(request.url()).pathname); });
+  for (const slug of ["hoot", "whot-arena"]) {
+    await page.goto(`/work/${slug}`);
+    await page.locator(".demo-stage").scrollIntoViewIfNeeded();
+    await expect(page.locator(".demo-stage .demo[data-ready]")).toBeVisible({ timeout: 20_000 });
+    await page.waitForTimeout(1000);
+  }
+  expect([...new Set(asked)]).toEqual(["/demos/hoot/index.html", "/demos/whot-arena/index.html"]);
 });
 
 test("a project's page runs its demo and says what is real in it", async ({ page }) => {
@@ -271,7 +290,7 @@ test("the page needs no 3D graphics", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.locator(".puppet:visible").first()).toBeVisible();
   await chapter(page, 3);
-  await expect(live(page)).toHaveAttribute("data-demo", "on", { timeout: 20_000 });
+  await use(page);
   await expect(demo(page).getByRole("button").first()).toBeVisible();
 });
 

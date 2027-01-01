@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Video Creator</title>
+<link rel="stylesheet" href="style.css">
+<header id="bar">
+  <h1>🎬 Video Creator</h1><i class="badge">Web Interface</i>
+  <nav><button data-tab="generate">Dashboard</button><button data-tab="history">History</button></nav>
+</header>
+<div id="alert" role="status" hidden><span></span><button id="shut" aria-label="Close">×</button></div>
+<main>
+  <section data-page="generate" id="make">
+    <div class="tabs"><button class="btn" data-tab="generate">Generate Video</button><button class="btn line" data-tab="stories">Browse Stories</button></div>
+    <form id="form" class="card">
+      <header><h2>Generate Video</h2><p>Create a video from a Reddit story</p></header>
+      <label class="wide" for="sub">Subreddit</label><span class="pick wide"><select id="sub"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span>
+      <label for="title">Title</label><span class="row"><input id="title" maxlength="140" autocomplete="off" required><button type="button" id="next" class="btn line" aria-label="Another story"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg></button></span>
+      <label class="wide" for="story">Story</label><textarea class="wide" id="story" maxlength="4000"></textarea>
+      <label class="wide split" for="long">Length <output id="longout"></output></label><input class="wide" id="long" type="range" min="30" max="45" step="5" value="30">
+      <button class="btn" id="go">Generate Video</button>
+    </form>
+    <section class="card" id="words" aria-label="Script"><header><h2>Script</h2><p id="count"></p></header><ol id="script"></ol><ol id="steps" aria-live="polite"></ol></section>
+  </section>
+  <section data-page="stories" id="browse" hidden><div class="tabs"><button class="btn line" data-tab="generate">Generate Video</button><button class="btn" data-tab="stories">Browse Stories</button></div><div id="stories"></div></section>
+  <section data-page="history" id="old" hidden><h2>Video History</h2><p id="found"></p><div id="past"></div></section>
+  <section id="player" aria-label="Video">
+    <div class="film"><canvas id="film"></canvas></div>
+    <div id="veil" hidden><i class="spin"></i><b></b><span><u></u></span></div>
+    <div class="controls"><button id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="p" d="M7 4.500v15l13-7.500z"/><path class="s" d="M6 4.500h4.500v15H6zM13.500 4.500H18v15h-4.500z"/></svg></button><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position"><span id="clock"></span><button id="sound" aria-label="Sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="w" d="M16.500 9a4.500 4.500 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/><path class="x" d="M17 9.500l5 5M22 9.500l-5 5"/></svg></button></div>
+  </section>
+</main>
+<script src="../kit.js"></script>
+<script src="app.js"></script>

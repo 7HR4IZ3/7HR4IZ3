@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Two Transferly screens in one page: type one's code on the other, accept, and send real files both ways.",
+  "real": "The whole interface, the pairing messages and their encryption, the file transfer, the history and the QR pairing are the project's own files, unchanged, and so is the pairing Worker, which runs inside the page. The two screens are joined by a real WebRTC connection.",
+  "standIn": "Cloudflare around the Worker, file storage on the device, and the camera, which sees the other screen's code. A saved file opens on the screen instead of going to a downloads folder. Where a browser refuses a WebRTC connection inside the page, a channel in the page takes its place.",
+  "madeUp": "The four files already on the screens: two drawings, a packing list and a recording of waves. The codes are random.",
+  "from": ["components/transferly-app.tsx", "components/transfer-panel.tsx", "components/history-panel.tsx", "components/file-row.tsx", "components/qr.tsx", "lib/pairing.ts", "lib/peer.ts", "lib/files.ts", "lib/history.ts", "lib/zip.ts", "lib/qr-signal.ts", "worker/src/index.ts", "app/globals.css"]
+}

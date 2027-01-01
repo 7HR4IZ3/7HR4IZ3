@@ -1,0 +1,9 @@
+{
+  "kind": "logic",
+  "shape": "wide",
+  "line": "Press the button, change a line of Python or type some JavaScript, and watch every call, reply and error cross between the two languages.",
+  "real": "The JavaScript half is the project's own file, running in the page that the Python program serves, with only its comments and spaces taken out. The messages are the project's real ones: the same actions, fields, order and JSON, and open to read in full. The Python half of the bridge (connection, proxies, message handling, page building) was carried over from pybridge.py, and its messages were checked against the original on the same programs.",
+  "standIn": "Python itself: a small interpreter written for this demo that knows the everyday part of the language, not the whole of it. Also the web server and the WebSocket, which here is messages between two frames, each held back a moment so it can be seen. Error text leaves out the library's own lines. An error from JavaScript is raised where the Python program was waiting for it, and an error inside an async function is sent back too.",
+  "madeUp": "The three programs, written in the style of the project's own examples, and the look of their pages.",
+  "from": ["bridgeio/io/js_bridge.js", "bridgeio/io/pybridge.py", "bridgeio/io/__init__.py", "bridgeio/io/ui.py", "PybridgeWeb/README.md"]
+}

@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Look around an early portfolio, built on an agency template, and search its blog.",
+  "real": "The pages, the routing, the paging and the blog search are the project's own Vue 2 files, running on the same Vue, Vue Router, jQuery and carousel it shipped with. The design and most of the words are a free agency template by MACode ID (CC BY 4.0). Thraize's part was turning that template into Vue pages and writing the Python backend behind the blog. The filler text was never replaced.",
+  "standIn": "The Python backend, whose answers are worked out in the page by the same rules from the same sample posts. The forms look as they did but send nothing. Stock photos became drawings, and the client logos, a quote, the phone numbers and the email addresses are gone. A few broken links, the empty counters and the About page's hidden carousel were mended.",
+  "madeUp": "The posts are the project's own sample rows, and the two people quoted are invented.",
+  "from": ["index.html", "src/App.js", "src/router/index.js", "src/components", "assets/css/theme.css", "assets/js/theme.js", "backend/bottle/main.py", "backend/bottle/models.py"]
+}

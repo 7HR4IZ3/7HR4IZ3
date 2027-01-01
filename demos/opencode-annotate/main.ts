@@ -83,7 +83,7 @@ async function runSession() {
   /* ---------- the page ---------- */
   const begin = () => {
     files = page(web.clientWidth < 560); past = []; queue.length = 0;
-    web.srcdoc = `<!doctype html><html lang="en" data-role="page"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Updraft kites</title><style>${base}</style><style id="css">${files["styles.css"]}</style></head><body>${files["index.html"]}<script src="${new URL("app.js", document.baseURI)}"></script></body></html>`;
+    web.srcdoc = `<!doctype html><html lang="en" data-role="page"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Updraft kites</title><style>${base}</style><style id="css">${files["styles.css"]}</style></head><body>${files["index.html"]}<script>${document.getElementById("app-code")!.textContent}</script></body></html>`;
   };
   addEventListener("message", ({ data, source }) => {
     if (source !== web.contentWindow || !data) return;

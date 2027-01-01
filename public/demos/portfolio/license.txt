@@ -1,0 +1,2 @@
+Design and words: DigiGram / One-health template by MACode ID, https://macodeid.com, CC BY 4.0, changed. MAIcons: MIT.
+Vue 2.6.14, Vue Router 3.5.3, jQuery 3.5.1, Bootstrap, animate.css, Owl Carousel 2.3.4 and WOW: MIT.

@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "dlm itself, downloading real bytes from a made up server. Pause it, slow it down, cut a connection, and watch the pieces join up and pass their checksum.",
+  "real": "The project's own code: its daemon, scheduler, download engine, database layer, rules, parser for links, curl, fetch and HAR, the socket API, the command line and the full-screen window. Files of 32 MB or more split into four pieces, and each finished file is checked with SHA-256. Changed for the demo: its timers stop when nobody is looking, the details follow the list as it updates, and Enter sends the forms that end in a choice.",
+  "standIn": "Bun's database, disk, socket and terminal, each in memory or drawn as HTML. The right side, with its map of pieces and the scissors, belongs to the demo and not to dlm.",
+  "madeUp": "Both servers, the four files and every byte in them.",
+  "from": ["src/daemon/service.ts", "src/downloads/engine.ts", "src/downloads/planner.ts", "src/storage", "src/postprocess/pipeline.ts", "src/intake/parser.ts", "src/api", "src/cli", "src/tui/app.tsx"]
+}

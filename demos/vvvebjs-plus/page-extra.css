@@ -1,0 +1,13 @@
+/* A shadow tree stands in for the frame, so its <html> has to be told to behave like a page. */
+:host{display:block;position:relative;overflow:hidden;background:#fff}
+html{display:block;height:100%;overflow:auto;container-type:inline-size;scrollbar-width:thin;scrollbar-color:#0003 transparent;font-size:16px;-webkit-text-size-adjust:100%}
+body{display:block;min-height:100%}
+html[data-rest] *{animation-play-state:paused!important}
+[contenteditable]{cursor:text}
+/* The project's own pages and blocks ask for Font Awesome from another site. Line Awesome has the same signs. */
+.fa,.fas{font:900 1em/1 "Line Awesome Free";font-style:normal;display:inline-block}
+.fa-desktop:before{content:"\f108"}
+.fa-check:before{content:"\f00c"}
+.fa-long-arrow-alt-right:before{content:"\f30b"}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:where(body *){scroll-margin:46px 0 16px}

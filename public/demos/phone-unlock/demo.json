@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Unlock the laptop with Face ID on the phone, then move the phone away, send an old reply again, or take its passkey off the laptop.",
+  "real": "The laptop's service, its phone-unlock command and the two pages the phone opens are the project's own files, unchanged. They make the challenges and setup links, check every reply once, decide what counts as near and write the log. The passkey, its signature and the shortcut's SHA-256 answer are real cryptography, and the phone's camera reads the setup code from the picture.",
+  "standIn": "The hardware and the systems around it. The phone, its Face ID and passkey sheets, the lock screen and the desktop are drawn for this demo, and the laptop's Bluetooth, lock and cable answer in the way the project's tests have them answer. The check on a passkey's signature stands in for the package the project uses, and watching the cable is ported from Python. The phone builds its shortcut by itself once the key is copied. A phone out of range is noticed sooner than the real 8 seconds. Any password opens the lock screen. The Tailscale shortcut is left out.",
+  "madeUp": "The laptop's address, the phone and its Bluetooth address.",
+  "from": ["src/server.js", "src/lib.js", "src/cli.js", "src/page.html", "src/local.html", "src/usb.py", "src/near.py", "tests/bin", "docs/how-it-works.md"]
+}

@@ -1,0 +1,1 @@
+dejavu-bold.ttf is DejaVu Sans Bold, cut down to Latin letters. Fonts are (c) Bitstream. DejaVu changes are in public domain. Free to use, copy, merge, embed and share: https://dejavu-fonts.github.io/License.html

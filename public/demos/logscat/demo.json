@@ -1,0 +1,9 @@
+{
+  "kind": "code",
+  "shape": "wide",
+  "line": "Logscat itself, reading a made up phone. Open its camera, crash its notes app or pull the cable, then filter down to the lines you want.",
+  "real": "The project's own server and page, both running here: how it starts adb, reads each log line, looks up app names, keeps the buffer, filters, searches and recovers when adb stops. The page and its stylesheet are the project's, with extra rules for small windows, the unreadable Level heading and a table that fills its panel.",
+  "standIn": "adb, the network between server and page, and browser storage. Its fonts, Space Grotesk and Unbounded, come from Google, which a demo can't reach, so Geist stands in. Exporting and importing filters is left out, as the demo can't save files.",
+  "madeUp": "The phone, its apps and every log line, written in the format adb uses.",
+  "from": ["server.ts", "public/app.js", "public/index.html", "public/styles.css"]
+}

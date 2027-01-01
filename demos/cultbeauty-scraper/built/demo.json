@@ -1,0 +1,9 @@
+{
+  "kind": "logic",
+  "shape": "wide",
+  "line": "A small shop and the file the scraper makes from it. Press a line of the file to see where it came from, or change the page and watch what breaks.",
+  "real": "The spider's own rules, moved from Python line by line: its selectors, how it walks from categories to products, and how it reads prices, stock, shipping, shades, sizes and reviews. Checked against the project's real Python on 55 versions of these pages, with the same items and the same errors each time.",
+  "standIn": "Scrapy and the network. The shop's pages are in the demo, the log is written the way Scrapy writes it, and the browser and editor around them were drawn for the demo.",
+  "madeUp": "The shop, its brands, products, pictures, prices and reviews.",
+  "from": ["spiders/__init__.py", "settings.py"]
+}

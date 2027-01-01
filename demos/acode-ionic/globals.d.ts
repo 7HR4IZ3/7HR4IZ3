@@ -1,0 +1,1 @@
+declare const Demo: { place: "tv" | "page"; still: boolean; frame: (fn: (at: number, seconds: number) => void) => () => void; every: (ms: number, fn: () => void) => () => void; after: (ms: number, fn: () => void) => () => void; on: (what: string, fn: () => void) => void; ready: () => void; did: (mood?: string) => void };

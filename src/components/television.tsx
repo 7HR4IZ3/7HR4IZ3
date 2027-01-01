@@ -4,14 +4,13 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Demo, DemoDialog } from "@/components/demo";
 import { useDesk } from "@/components/desk";
 import { Icon, type IconName } from "@/components/icons";
+import { Preview } from "@/components/preview";
 import { useScene } from "@/components/scene";
 import { CodeLine, CodeScreen, CodeText } from "@/models/code";
 import type { Stage } from "@/stage/engine";
 import { demos, demoKind, hasDemo } from "@/content/demos";
-import { broadcastSources } from "@/content/projects";
 
-// Broadcast device geometry. The evidence is broadcast at 224×140 and upscaled
-// with pixelated rendering — the dither pattern is the resolution.
+// What the set draws by itself, static and the test card, is 224 by 140 and scaled up hard.
 const SCREEN_W = 224;
 const SCREEN_H = 140;
 
@@ -20,56 +19,8 @@ const BONE_RGB = [247, 241, 225] as const;
 const INK = "#14110c";
 const INK_RGB = [20, 17, 12] as const;
 
-// 8×8 Bayer matrix, normalized to (0..1).
-const BAYER_8 = [
-  0, 32, 8, 40, 2, 34, 10, 42,
-  48, 16, 56, 24, 50, 18, 58, 26,
-  12, 44, 4, 36, 14, 46, 6, 38,
-  60, 28, 52, 20, 62, 30, 54, 22,
-  3, 35, 11, 43, 1, 33, 9, 41,
-  51, 19, 59, 27, 49, 17, 57, 25,
-  15, 47, 7, 39, 13, 45, 5, 37,
-  63, 31, 55, 23, 61, 29, 53, 21,
-].map((value) => (value + 0.5) / 64);
-
 const STATIC_BURST_MS = 140; // ~6–8 frames of noise per channel change
 const POWER_ON_MS = 480; // longer burst when the device first receives a channel
-const RESOLVE_MS = 1500; // how long the 1-bit picture shows before the working demo is loaded
-
-// Pictures are kept between visits to a channel, so none is decoded twice.
-const pictures = new Map<string, HTMLImageElement>();
-let imageLoadRevision = 0;
-function pictureOf(src: string) {
-  let image = pictures.get(src);
-  if (!image) {
-    image = new Image();
-    image.onload = image.onerror = () => { imageLoadRevision += 1; window.dispatchEvent(new Event("tv")); };
-    image.src = src;
-    pictures.set(src, image);
-  }
-  return image;
-}
-
-// Some assets decode (onload, naturalWidth set) but paint nothing into a canvas —
-// those are pulled from rotation and the channel falls back to live tuning noise.
-const blankImages = new WeakSet<HTMLImageElement>();
-
-function isBlankDraw(frame: ImageData, image: HTMLImageElement): boolean {
-  const data = frame.data;
-  let high = 0;
-  let low = 255;
-  for (let index = 0; index < data.length; index += 4) {
-    const level = (data[index] * 0.299 + data[index + 1] * 0.587 + data[index + 2] * 0.114) | 0;
-    if (level < low) low = level;
-    if (level > high) high = level;
-  }
-  if (high - low <= 2) {
-    blankImages.add(image);
-    return true;
-  }
-  return false;
-}
-
 function drawStatic(off: CanvasRenderingContext2D, density = 0.42) {
   const noise = off.createImageData(SCREEN_W, SCREEN_H);
   const data = noise.data;
@@ -147,66 +98,6 @@ function drawTestCard(off: CanvasRenderingContext2D) {
   off.fillText("CH 00", centerX + 1, SCREEN_H - 30);
 }
 
-function drawEvidence(off: CanvasRenderingContext2D, image: HTMLImageElement) {
-  const naturalWidth = image.naturalWidth;
-  const naturalHeight = image.naturalHeight;
-  if (!naturalWidth || !naturalHeight) return false;
-  off.fillStyle = BONE;
-  off.fillRect(0, 0, SCREEN_W, SCREEN_H);
-  const scale = Math.max(SCREEN_W / naturalWidth, SCREEN_H / naturalHeight);
-  const drawWidth = naturalWidth * scale;
-  const drawHeight = naturalHeight * scale;
-  off.drawImage(image, (SCREEN_W - drawWidth) / 2, (SCREEN_H - drawHeight) / 2, drawWidth, drawHeight);
-
-  const frame = off.getImageData(0, 0, SCREEN_W, SCREEN_H);
-  if (isBlankDraw(frame, image)) return false;
-  const data = frame.data;
-
-  // Auto-levels: stretch luminance between its 8th and 88th percentiles so
-  // pale captures and dark screenshots both land in a readable middle tonality.
-  const histogram = new Array<number>(256).fill(0);
-  for (let index = 0; index < data.length; index += 4) {
-    const level = (data[index] * 0.299 + data[index + 1] * 0.587 + data[index + 2] * 0.114) | 0;
-    histogram[level] += 1;
-  }
-  const pixelCount = SCREEN_W * SCREEN_H;
-  let low = 0;
-  let high = 255;
-  let accumulated = 0;
-  for (let value = 0; value < 256; value++) {
-    accumulated += histogram[value];
-    if (accumulated >= pixelCount * 0.08) { low = value; break; }
-  }
-  accumulated = 0;
-  for (let value = 255; value >= 0; value--) {
-    accumulated += histogram[value];
-    if (accumulated >= pixelCount * 0.12) { high = value; break; }
-  }
-  const span = Math.max(8, high - low);
-
-  for (let y = 0; y < SCREEN_H; y++) {
-    const bayerRow = (y & 7) * 8;
-    for (let x = 0; x < SCREEN_W; x++) {
-      const index = (y * SCREEN_W + x) * 4;
-      const level = data[index] * 0.299 + data[index + 1] * 0.587 + data[index + 2] * 0.114;
-      const tone = Math.min(1, Math.max(0, (level - low) / span));
-      const ink = tone + (BAYER_8[bayerRow + (x & 7)] - 0.5) * 0.58 < 0.5;
-      if (ink) {
-        data[index] = INK_RGB[0];
-        data[index + 1] = INK_RGB[1];
-        data[index + 2] = INK_RGB[2];
-      } else {
-        data[index] = BONE_RGB[0];
-        data[index + 1] = BONE_RGB[1];
-        data[index + 2] = BONE_RGB[2];
-      }
-      data[index + 3] = 255;
-    }
-  }
-  off.putImageData(frame, 0, 0);
-  return true;
-}
-
 /** Where each channel sits in the page: 0 is the test card, then the record, then a channel for each project. */
 function useChannel(stage: Stage | null) {
   const [chapter, setChapter] = useState(0);
@@ -253,8 +144,8 @@ function useFix(stage: Stage | null) {
 
 /**
  * The television. It changes channel as you read down the page, the way it
- * always has: static, then the real capture in 1-bit dither, and then a working
- * demo of the project. The coder sits on top of it, so it is also
+ * always has: static, then the project in a few big pixels. Press it and the
+ * picture gives way to a working demo, as sharp as the app itself. The coder sits on top of it, so it is also
  * where the page's own code is typed.
  */
 export function Television() {
@@ -263,8 +154,9 @@ export function Television() {
   const chapter = useChannel(stage);
   const tube = useRef<HTMLCanvasElement>(null);
   const chassis = useRef<HTMLDivElement>(null);
-  const state = useRef({ channel: -1, src: "", slug: "", burst: 0, drawn: "", tiltX: 0, tiltY: 0, x: 0, y: 0 });
-  const [resolved, setResolved] = useState<string | null>(null);
+  const state = useRef({ channel: -1, slug: "", burst: 0, drawn: "", tiltX: 0, tiltY: 0, x: 0, y: 0 });
+  const [tuned, setTuned] = useState<string | null>(null); // the channel whose static has cleared
+  const [wanted, setWanted] = useState<string | null>(null); // the demo someone has asked for
   const [up, setUp] = useState<string | null>(null); // the demo that has drawn its first picture
   const [broken, setBroken] = useState<string[]>([]); // those that wouldn't start: their picture stays
   const [open, setOpen] = useState(false);
@@ -273,11 +165,11 @@ export function Television() {
 
   const entry = chapter >= 2 ? desk.projects[chapter - 2] : undefined;
   const project = entry?.project;
-  const src = project ? broadcastSources[project.slug]?.src ?? project.media?.src ?? "" : "";
   const channel = chapter === 1 ? 1 : project ? chapter : 0;
   const demo = project && hasDemo(project.slug) && !broken.includes(project.slug) ? project.slug : null;
   const showCode = desk.editing || desk.opening;
-  const showDemo = !!demo && !showCode && desk.line === null && !open && resolved === entry!.id;
+  const showDemo = !!demo && !showCode && desk.line === null && !open && wanted === entry!.id;
+  const showPreview = !!project && !showCode && desk.line === null && tuned === entry!.id;
 
   useEffect(() => {
     const now = state.current;
@@ -285,11 +177,11 @@ export function Television() {
     if (now.channel === channel && now.slug === slug) return;
     const first = now.channel === -1;
     const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    Object.assign(now, { channel, src, slug, drawn: "", burst: calm ? 0 : Math.max(performance.now(), now.burst) + (first ? POWER_ON_MS : STATIC_BURST_MS) });
+    Object.assign(now, { channel, slug, drawn: "", burst: calm ? 0 : Math.max(performance.now(), now.burst) + (first ? POWER_ON_MS : STATIC_BURST_MS) });
     window.dispatchEvent(new Event("tv"));
-    const wait = setTimeout(() => setResolved(slug), calm ? 0 : RESOLVE_MS);
+    const wait = setTimeout(() => { setTuned(slug); setWanted(null); setUp(null); }, calm ? 0 : first ? POWER_ON_MS : STATIC_BURST_MS);
     return () => clearTimeout(wait);
-  }, [channel, src, entry?.id]);
+  }, [channel, entry?.id]);
 
   useEffect(() => {
     const canvas = tube.current;
@@ -328,14 +220,10 @@ export function Television() {
         if (!timer) timer = window.setTimeout(() => { timer = 0; wake(); }, cover ? 400 : 80);
         return;
       }
-      const key = `${set.slug}:${set.channel}:${imageLoadRevision}`;
+      const key = `${set.slug}:${set.channel}`;
       if (key === set.drawn) return;
       set.drawn = key;
-      if (!set.src) drawTestCard(pen!);
-      else {
-        const image = pictureOf(set.src);
-        if (!image.complete || !image.naturalWidth || blankImages.has(image) || !drawEvidence(pen!, image)) drawStatic(pen!);
-      }
+      if (set.channel === 0) drawTestCard(pen!); else drawStatic(pen!);
       screen!.drawImage(off, 0, 0);
     }
     window.addEventListener("tv", wake);
@@ -366,7 +254,9 @@ export function Television() {
           <span className="bcast__lamp" data-busy={!desk.built || undefined} />
         </div>
         <div className="bcast__screen">
-          <canvas ref={tube} className="bcast__tube" width={SCREEN_W} height={SCREEN_H} role="img" aria-label={project ? `${project.title}, a real capture in 1-bit dither` : "A test card"} aria-hidden={live && (!showDemo || up === demo) ? true : undefined} />
+          <canvas ref={tube} className="bcast__tube" width={SCREEN_W} height={SCREEN_H} role="img" aria-label={project ? `${project.title}, in a few big pixels` : "A test card"} aria-hidden={live && (!showDemo || up === demo) ? true : undefined} />
+          {showPreview && <Preview key={`picture-${entry!.id}`} slug={project!.slug} className="bcast__preview" moving />}
+          {showPreview && demo && !showDemo && !open && <button type="button" className="bcast__try" aria-label={`Try ${project!.title}`} onClick={() => setWanted(entry!.id)}><span><Icon name="play" size={22} /></span></button>}
           {live && <div className="bcast__live" key={showCode ? "code" : desk.line !== null ? "line" : entry?.id} data-demo={showDemo ? (up === demo ? "on" : "wait") : undefined} role="group" aria-label={showCode ? "The code of this page" : project ? `A working demo of ${project.title}` : undefined}>{live}</div>}
           <span className="bcast__scanlines" aria-hidden="true" />
           <span className="bcast__tint" aria-hidden="true" />

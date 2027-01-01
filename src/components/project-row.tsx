@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { Preview } from "@/components/preview";
 import { kinds } from "@/content/kinds";
 import type { Project } from "@/content/projects";
 
@@ -9,7 +9,7 @@ export function ProjectRow({ project }: { project: Project }) {
       <span className="project-row__index">{project.index}</span>
       <span className="project-row__identity"><strong>{project.title}</strong><span>{project.status}</span></span>
       <span className="project-row__premise">{project.line}</span>
-      <span className="project-row__picture">{project.media && <Image src={project.media.src} alt="" width={project.media.width} height={project.media.height} sizes="180px" />}</span>
+      <Preview slug={project.slug} className="project-row__picture" />
       <span className="project-row__arrow" aria-hidden="true">↗</span>
     </Link>
   );

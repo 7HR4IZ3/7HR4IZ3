@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop scraper</title>
+<link rel="stylesheet" href="style.css">
+<main id="desk">
+  <section id="web" aria-label="Shop page">
+    <div class="bar">
+      <button type="button" id="home" aria-label="Shop home"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 9.5 10 3.5l7 6M5 8.5v8h10v-8"/></svg></button>
+      <div id="address"></div>
+      <div class="flip"><button type="button" id="asPage" aria-pressed="true">Page</button><button type="button" id="asSource" aria-pressed="false">Source</button></div>
+    </div>
+    <div id="view"></div>
+    <div id="code" hidden><div id="paint" aria-hidden="true"></div><textarea id="text" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Page source"></textarea></div>
+    <div id="edits" role="group" aria-label="Changes to the page"></div>
+  </section>
+  <section id="editor" aria-label="Scraper">
+    <div class="tabs"><span class="tab"><i>{}</i>products.json</span><output id="count" aria-label="Items"></output><button type="button" id="again" aria-label="Put the shop back" disabled><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10a5.8 5.8 0 1 1 1.7 4.1M4.5 4.6V10h5.3"/></svg></button><button type="button" id="run" aria-label="Run the spider"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l10-6z"/></svg></button></div>
+    <div id="json" role="listbox" tabindex="0" aria-label="products.json"></div>
+    <div id="wrong" role="status" hidden></div>
+    <div class="panel">TERMINAL</div>
+    <div id="log" role="log" tabindex="-1"></div>
+  </section>
+</main>
+<script src="../kit.js"></script>
+<script src="app.js"></script>

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width">
+  <title>Passkey</title>
+  <link rel="stylesheet" href="dialog.css">
+  <script src="dialog.js" defer></script>
+</head>
+<body data-state="starting">
+  <header>
+    <h1 id="title"></h1>
+    <p id="site"></p>
+    <p id="embedder" hidden></p>
+    <p id="account" hidden></p>
+  </header>
+
+  <main>
+    <svg id="qr" role="img" aria-label="QR code to scan with your phone" shape-rendering="crispEdges"><path></path></svg>
+    <div id="progress" aria-hidden="true"></div>
+    <div id="status" role="status">
+      <p id="headline"></p>
+      <p id="detail"></p>
+    </div>
+  </main>
+
+  <footer>
+    <button id="retry" class="primary">Try again</button>
+    <button id="cancel">Cancel</button>
+    <button id="native" class="link">Use a security key instead</button>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,9 @@
+{
+  "kind": "rebuild",
+  "shape": "wide",
+  "line": "Send a post to several networks with one press, watch the views come in, then write and schedule your own.",
+  "real": "The layout, colours, sidebar, header, menus, tabs, table and panels are drawn again from the project's own interface, with the same classes and sizes.",
+  "standIn": "The published code is the interface alone. Its table lists sample products, its buttons don't do anything yet, and its Videos, Upload and Settings pages are missing or empty. Posting, scheduling, views, connecting accounts and those three pages were made for this demo, from what the project sets out to do. Nothing is sent anywhere, and the networks are played by the page.",
+  "madeUp": "Every post, picture, view and account.",
+  "from": ["src/components/Sidebar.svelte", "src/components/Header.svelte", "src/routes/+layout.svelte", "src/routes/+page.svelte", "src/lib/components/ui", "src/app.css", "tailwind.config.ts"]
+}

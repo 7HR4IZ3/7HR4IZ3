@@ -1,0 +1,9 @@
+{
+  "kind": "logic",
+  "shape": "wide",
+  "line": "Define models in Python, save, filter and relate them, and see the exact SQL each line becomes and the rows it touches.",
+  "real": "The library's own rules, carried over method by method from its Python: how a model becomes columns, what each call sends and in what order, how values are checked and read back, and how a changed model alters a table that is already there. Checked against the original by running both on the same programs and comparing every statement and result.",
+  "standIn": "SQLite itself, which here is a small table engine in memory that knows the SQL the library writes and a little more, one table at a time. Python is a small interpreter written for these demos, not the whole language. File and image columns are left out. A model may start with an explicit column here, and a column always takes the type of its own annotation.",
+  "madeUp": "The two models, and the lines to try. The planets and moons are real ones.",
+  "from": ["sqlite_orm/base.py", "sqlite_orm/models.py", "sqlite_orm/columns.py", "sqlite_orm/helpers.py", "readme.md"]
+}
